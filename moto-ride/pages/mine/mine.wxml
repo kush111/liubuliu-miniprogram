@@ -6,7 +6,7 @@
 
     <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
         <view class="brand">
-            <text class="brand-name">溜不溜</text>
+            <text class="brand-name">溜车不</text>
             <text class="brand-slogan">登录后查看你报名和发起的活动</text>
         </view>
         <login-panel bind:signedin="onSignedIn" />
@@ -41,7 +41,7 @@
         <view class="empty-mine" wx:if="{{activeRides.length === 0 && historyRides.length === 0}}">
             <text class="empty-icon">🏍️</text>
             <text class="empty-title">还没有报名活动</text>
-            <button class="empty-button" bindtap="goDiscover">去发现溜不溜</button>
+            <button class="empty-button" bindtap="goDiscover">去发现溜车不</button>
         </view>
 
         <block wx:else>

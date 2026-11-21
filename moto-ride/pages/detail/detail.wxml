@@ -158,7 +158,7 @@
         <!-- 来自好友分享：显示邀请提示 -->
         <view class="share-invite-tip" wx:if="{{fromShare && !ended}}">
             <text class="share-invite-icon">🤝</text>
-            <text>好友邀请你加入这场溜不溜，报名后一起出发</text>
+            <text>好友邀请你加入这场溜车不，报名后一起出发</text>
         </view>
 
         <!-- 无法到达：已报名未出发、且未进入任何终态时显示，点击直接判违约、全员同步 -->

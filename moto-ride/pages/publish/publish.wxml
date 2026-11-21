@@ -6,7 +6,7 @@
 
     <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
         <view class="brand">
-            <text class="brand-name">登录后可发起溜不溜</text>
+            <text class="brand-name">登录后可发起溜车不</text>
             <text class="brand-slogan">登录后才能发布和报名活动</text>
         </view>
         <login-panel bind:signedin="onSignedIn" />
@@ -15,7 +15,7 @@
     <view class="form-page" wx:else>
         <view class="hero">
             <text class="hero-eyebrow">CREATE A RIDE</text>
-            <text class="hero-title">发起溜不溜</text>
+            <text class="hero-title">发起溜车不</text>
             <text class="hero-sub">把计划写清楚，队友才好加入</text>
         </view>
 
@@ -145,7 +145,7 @@
             </view>
 
             <button class="submit-button" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">
-                发布溜不溜
+                发布溜车不
             </button>
         </view>
     </view>

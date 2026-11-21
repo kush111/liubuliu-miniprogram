@@ -46,7 +46,7 @@
             <!-- 全国入口 -->
             <view class="nationwide" data-city="全国" bindtap="onCityTap">
                 <text class="nationwide-icon">🌐</text>
-                <text class="nationwide-text">全国 · 查看所有城市的溜不溜</text>
+                <text class="nationwide-text">全国 · 查看所有城市的溜车不</text>
                 <text class="nationwide-arrow">›</text>
             </view>
 

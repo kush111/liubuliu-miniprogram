@@ -476,7 +476,7 @@ Page({
         wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
     },
 
-    // 点击参加者头像：查看对方溜不溜资料
+    // 点击参加者头像：查看对方溜车不资料
     openMember(event) {
         const d = event.currentTarget.dataset;
         const id = encodeURIComponent(d.id || '');
@@ -506,7 +506,7 @@ Page({
         const d = fromButton && event.currentTarget ? event.currentTarget.dataset : {};
         if (!d.id) {
             return {
-                title: '溜不溜 · 找到同路的骑友，这个周末一起出发',
+                title: '溜车不 · 找到同路的骑友，这个周末一起出发',
                 path: '/pages/index/index',
             };
         }
@@ -515,8 +515,8 @@ Page({
         if (d.date) parts.push(d.date);
         if (d.city) parts.push(d.city);
         const title = parts.length
-            ? '溜不溜 · ' + parts.join(' · ') + '，一起来！'
-            : '溜不溜 · 发现一场活动，邀请你一起出发';
+            ? '溜车不 · ' + parts.join(' · ') + '，一起来！'
+            : '溜车不 · 发现一场活动，邀请你一起出发';
         return {
             title: title,
             path: '/pages/detail/detail?id=' + d.id + '&from=share',
@@ -526,7 +526,7 @@ Page({
     // 分享到朋友圈：从卡片或菜单进入均直达发现页（朋友圈不便携带单场活动上下文）。
     onShareTimeline() {
         return {
-            title: '溜不溜 · 找到同路的骑友，一起出发',
+            title: '溜车不 · 找到同路的骑友，一起出发',
             query: 'from=share',
         };
     },

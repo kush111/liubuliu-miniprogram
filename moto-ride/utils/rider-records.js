@@ -163,7 +163,7 @@ function settleDeparture(rideId, checkinList, ride) {
     });
     const entry = {
         rideId: key,
-        rideTitle: ride && ride.title ? ride.title : '溜不溜活动',
+        rideTitle: ride && ride.title ? ride.title : '溜车不活动',
         rideDate: ride && ride.rideDate ? ride.rideDate : '',
         outcomes,
     };
@@ -233,7 +233,7 @@ function recordsOf(userId) {
                 const status = settled || 'upcoming';
                 history.push({
                     id: 'join_' + rideId,
-                    title: u.rideTitle || (departed[rideId] && departed[rideId].rideTitle) || '溜不溜活动',
+                    title: u.rideTitle || (departed[rideId] && departed[rideId].rideTitle) || '溜车不活动',
                     date, role: '参加者', status, rideId: String(rideId), settled: !!settled,
                 });
                 seen[rideId] = true;
@@ -246,7 +246,7 @@ function recordsOf(userId) {
             if (!rec || !rec.status) return;
             history.push({
                 id: 'join_' + rideId,
-                title: entry.rideTitle || '溜不溜活动',
+                title: entry.rideTitle || '溜车不活动',
                 date: entry.rideDate || '',
                 role: '参加者', status: rec.status, rideId: String(rideId), settled: true,
             });

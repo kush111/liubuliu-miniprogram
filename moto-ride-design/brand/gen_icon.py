@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""溜不溜 · 小程序图标生成器（纯 PIL 绘制，无外部依赖）。
+"""溜车不 · 小程序图标生成器（纯 PIL 绘制，无外部依赖）。
 输出：
   liubuliu_icon_1024.png  主图标（带安全区，可上交公众平台）
   liubuliu_icon_512.png   通用预览
@@ -88,7 +88,7 @@ def draw_logo_lockup():
         except Exception:
             pass
     if font:
-        d.text((408, 78), "溜不溜", fill=WHITE, font=font)
+        d.text((408, 78), "溜车不", fill=WHITE, font=font)
         small = ImageFont.truetype(fp, 42)
         d.text((416, 256), "约上队友，一起出发", fill=GREY, font=small)
     return img

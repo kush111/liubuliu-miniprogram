@@ -1,7 +1,7 @@
 {
   "name": "liuche",
   "version": "1.0.0",
-  "description": "溜不溜小程序",
+  "description": "溜车不小程序",
   "private": true,
   "dependencies": {
     "@tencent-ai/workbuddy-cloud-sdk": "dev"

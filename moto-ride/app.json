@@ -8,7 +8,7 @@
     "pages/mine/mine"
   ],
   "window": {
-    "navigationBarTitleText": "溜不溜",
+    "navigationBarTitleText": "溜车不",
     "navigationBarBackgroundColor": "#1b1d21",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f7f6f3",
@@ -36,7 +36,7 @@
   "lazyCodeLoading": "requiredComponents",
   "permission": {
     "scope.userLocation": {
-      "desc": "用于自动定位你所在的城市、选择溜不溜集合地点，方便队友导航"
+      "desc": "用于自动定位你所在的城市、选择溜车不集合地点，方便队友导航"
     }
   },
   "requiredPrivateInfos": [
