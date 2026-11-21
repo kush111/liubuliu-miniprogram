@@ -541,7 +541,7 @@
     height: 84rpx;
     margin-right: 20rpx;
     flex-shrink: 0;
-    border: 3rpx solid transparent;
+    border: 5rpx solid transparent;
     border-radius: 50%;
     box-sizing: border-box;
 }

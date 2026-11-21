@@ -296,7 +296,7 @@ Page({
                 // 昵称头像优先取云端最新资料（用户改过资料后各处一致），快照兜底。
                 name: p.nickname || u.name || '摩友',
                 avatarUrl: p.avatarUrl || u.avatarUrl || '',
-                initial: genderSymbol || (p.nickname || u.name || '摩').slice(0, 1),
+                initial: (p.nickname || u.name || '摩').slice(0, 1),
                 gender: p.gender || '',
                 genderSymbol: genderSymbol,
                 genderClass: genderClass,
