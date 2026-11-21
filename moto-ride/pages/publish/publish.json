@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "发起溜不溜",
+  "usingComponents": {
+    "login-panel": "../../components/login-panel/login-panel"
+  }
+}

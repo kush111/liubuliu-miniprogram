@@ -1,0 +1,102 @@
+<view class="page">
+    <!-- 搜索框 -->
+    <view class="search-bar">
+        <text class="search-icon">🔍</text>
+        <input
+            class="search-input"
+            placeholder="搜索城市 / 拼音首字母"
+            placeholder-class="search-ph"
+            value="{{keyword}}"
+            bindinput="onSearchInput"
+            confirm-type="search"
+        />
+        <text class="search-clear" wx:if="{{keyword}}" bindtap="clearSearch">×</text>
+    </view>
+
+    <!-- 搜索结果 -->
+    <view class="search-result" wx:if="{{keyword}}">
+        <view class="result-item" wx:for="{{searchResults}}" wx:key="name" data-city="{{item.name}}" bindtap="onCityTap">
+            <text class="result-name">{{item.name}}</text>
+            <text class="result-province">{{item.province}}</text>
+        </view>
+        <view class="result-empty" wx:if="{{searchResults.length === 0}}">没有找到相关城市</view>
+    </view>
+
+    <!-- 默认视图 -->
+    <view class="main" wx:else>
+        <scroll-view class="city-scroll" scroll-y scroll-into-view="{{scrollTo}}">
+            <!-- 定位行 -->
+            <view class="locate-section">
+                <view class="locate-row" bindtap="pickLocated">
+                    <view class="locate-icon-wrap">
+                        <text class="locate-icon">◎</text>
+                    </view>
+                    <view class="locate-body">
+                        <text class="locate-title" wx:if="{{locating}}">正在定位…</text>
+                        <text class="locate-title" wx:elif="{{locatedCity}}">当前位置：{{locatedCity}}</text>
+                        <text class="locate-title" wx:else>点击自动定位</text>
+                        <text class="locate-sub" wx:if="{{locateError}}">{{locateError}}</text>
+                        <text class="locate-sub" wx:elif="{{locatedCity}}">点击使用当前城市筛选活动</text>
+                    </view>
+                    <text class="locate-arrow">›</text>
+                </view>
+                <view class="locate-retry" wx:if="{{!locating && !locatedCity}}" bindtap="locate">重新定位</view>
+            </view>
+
+            <!-- 全国入口 -->
+            <view class="nationwide" data-city="全国" bindtap="onCityTap">
+                <text class="nationwide-icon">🌐</text>
+                <text class="nationwide-text">全国 · 查看所有城市的溜不溜</text>
+                <text class="nationwide-arrow">›</text>
+            </view>
+
+            <!-- 热门城市 -->
+            <view class="section">
+                <view class="section-title">热门城市</view>
+                <view class="hot-grid">
+                    <view
+                        class="hot-item {{currentCity === item.name ? 'hot-item-active' : ''}}"
+                        wx:for="{{hotCities}}"
+                        wx:key="name"
+                        data-city="{{item.name}}"
+                        bindtap="onCityTap"
+                    >{{item.name}}</view>
+                </view>
+            </view>
+
+            <!-- 字母分组 -->
+            <view class="section">
+                <view class="section-title">按字母查找</view>
+                <view class="group" wx:for="{{groups}}" wx:key="letter" id="group-{{item.letter}}">
+                    <view class="group-letter">{{item.letter}}</view>
+                    <view class="group-cities">
+                        <view
+                            class="city-item {{currentCity === c.name ? 'city-item-active' : ''}}"
+                            wx:for="{{item.cities}}"
+                            wx:for-item="c"
+                            wx:key="name"
+                            data-city="{{c.name}}"
+                            bindtap="onCityTap"
+                        >{{c.name}}</view>
+                    </view>
+                </view>
+            </view>
+
+            <view class="bottom-space"></view>
+        </scroll-view>
+
+        <!-- 右侧字母索引 -->
+        <view
+            class="alpha-index"
+            bindtouchstart="onAlphaTouch"
+            bindtouchmove="onAlphaTouchMove"
+            bindtouchend="onAlphaTouchEnd"
+            catchtap="onAlphaTouch"
+        >
+            <view class="alpha-item" wx:for="{{letters}}" wx:key="*this" data-letter="{{item}}">{{item}}</view>
+        </view>
+
+        <!-- 字母气泡 -->
+        <view class="alpha-bubble" wx:if="{{alphaBubble}}">{{alphaBubble}}</view>
+    </view>
+</view>

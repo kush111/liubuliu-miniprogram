@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>溜不溜 · 硬朗机械风界面设计稿</title>
+<style>
+  :root{
+    --ink-900:#0d0e11; --ink-850:#14161b; --ink-800:#1b1e24; --ink-750:#22262e;
+    --ink-700:#2b3039; --ink-600:#3a414d; --ink-500:#5b6472; --ink-400:#8b95a4;
+    --ink-300:#b9c1cc; --paper:#f2f4f7;
+    --orange:#ff5a1f; --orange-2:#ff7a45; --orange-3:#e8460c; --orange-wash:rgba(255,90,31,.12);
+    --green:#2ee07a; --green-wash:rgba(46,224,122,.12);
+    --red:#ff5b5b; --blue:#4d9dff; --pink:#ff6b9d;
+    --hair:rgba(255,255,255,.09); --hair-2:rgba(255,255,255,.15);
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--sans);color:var(--paper);
+    background:var(--ink-900);
+    background-image:
+      linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-font-smoothing:antialiased;line-height:1.55;
+  }
+  .wrap{max-width:1480px;margin:0 auto;padding:56px 40px 96px}
+
+  /* 文档头 */
+  .doc-head{border-bottom:1px solid var(--hair);padding-bottom:34px;margin-bottom:44px}
+  .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.24em;color:var(--orange);text-transform:uppercase}
+  .doc-title{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:16px 0 12px}
+  .doc-title span{color:var(--orange)}
+  .doc-sub{color:var(--ink-300);font-size:15px;max-width:720px}
+  .doc-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{padding:7px 14px;border:1px solid var(--hair-2);border-radius:100px;font:500 12px var(--mono);color:var(--ink-300)}
+  .chip.hot{border-color:var(--orange);color:var(--orange);background:var(--orange-wash)}
+
+  /* 设计系统区 */
+  .section-label{font:500 12px var(--mono);letter-spacing:.2em;color:var(--ink-500);text-transform:uppercase;margin:0 0 20px}
+  .tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:64px}
+  .token-card{background:var(--ink-850);border:1px solid var(--hair);border-radius:14px;padding:24px}
+  .token-card h3{font-size:15px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:9px}
+  .token-card h3::before{content:'';width:3px;height:15px;background:var(--orange);border-radius:2px}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .sw{height:52px;border-radius:8px;border:1px solid var(--hair);position:relative}
+  .sw span{position:absolute;bottom:-20px;left:0;font:10px var(--mono);color:var(--ink-500);white-space:nowrap}
+  .sw-row{margin-bottom:26px}
+  .type-row{display:flex;align-items:baseline;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--hair)}
+  .type-row:last-child{border-bottom:0}
+  .type-row code{font:11px var(--mono);color:var(--orange)}
+  .t-hero{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .t-h{font-size:17px;font-weight:700}
+  .t-b{font-size:14px;font-weight:400;color:var(--ink-300)}
+  .t-c{font-size:12px;color:var(--ink-500)}
+  .comp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .demo-btn{padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid transparent;cursor:pointer}
+  .btn-pri{background:var(--orange);color:#fff;box-shadow:0 4px 16px rgba(255,90,31,.28)}
+  .btn-ghost{background:transparent;color:var(--ink-300);border-color:var(--hair-2)}
+  .btn-dis{background:var(--ink-700);color:var(--ink-500)}
+  .badge{padding:5px 11px;border-radius:100px;font:600 11px var(--mono)}
+  .b-hot{background:var(--orange-wash);color:var(--orange)}
+  .b-ok{background:var(--green-wash);color:var(--green)}
+  .b-no{background:rgba(255,91,91,.12);color:var(--red)}
+  .note{font-size:12px;color:var(--ink-500);margin-top:14px;line-height:1.7}
+
+  /* 画廊 */
+  .gallery-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+  .gallery-head h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .gallery-head p{color:var(--ink-500);font-size:13px;margin-top:6px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font:11px var(--mono);color:var(--ink-400)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:30px;align-items:start}
+
+  /* 手机外框 */
+  .phone{
+    position:relative;background:var(--ink-800);border:1px solid var(--hair-2);
+    border-radius:34px;padding:9px;box-shadow:0 26px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .phone::before{content:'';position:absolute;top:16px;left:50%;transform:translateX(-50%);width:96px;height:22px;background:#000;border-radius:0 0 14px 14px;z-index:20}
+  .screen{background:var(--ink-850);border-radius:27px;overflow:hidden;height:660px;display:flex;flex-direction:column;position:relative}
+  .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:600 12px var(--mono);color:var(--ink-300);flex-shrink:0;position:relative;z-index:21}
+  .status .notch-dot{width:6px;height:6px;background:var(--orange);border-radius:50%;box-shadow:0 0 8px var(--orange)}
+  .status-r{display:flex;gap:5px;align-items:center}
+  .status-r b{font-weight:600;font-size:11px}
+  .bar{width:17px;height:9px;border:1px solid var(--ink-400);border-radius:2px;position:relative}
+  .bar::after{content:'';position:absolute;inset:1px;width:72%;background:var(--ink-300)}
+  .scroll{flex:1;overflow:hidden;padding:4px 18px 18px}
+  .scroll::-webkit-scrollbar{width:0}
+
+  /* 通用组件 */
+  .card{background:var(--ink-800);border:1px solid var(--hair);border-radius:14px;padding:16px;margin-bottom:12px;position:relative}
+  .card.tint{background:linear-gradient(135deg,rgba(255,90,31,.09),rgba(255,90,31,.02));border-color:rgba(255,90,31,.28)}
+  .eyebrow-s{font:600 10px var(--mono);letter-spacing:.14em;color:var(--orange);text-transform:uppercase}
+  .muted{color:var(--ink-500)}
+  .mono{font-family:var(--mono)}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{display:flex;align-items:center;justify-content:space-between}
+  .divider{height:1px;background:var(--hair);margin:13px 0}
+  .avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;border:2px solid transparent}
+  .av-m{background:linear-gradient(145deg,#5aa0ff,#2b6fd6);border-color:rgba(90,160,255,.4)}
+  .av-f{background:linear-gradient(145deg,#ff8fb8,#ec4e83);border-color:rgba(255,143,184,.4)}
+  .av-o{background:linear-gradient(145deg,#ff9a63,#e8460c);border-color:rgba(255,154,99,.4)}
+  .sex{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+  .sex-m{background:var(--blue)} .sex-f{background:var(--pink)}
+  .cap{height:3px;width:26px;background:var(--orange);border-radius:2px;margin:9px 0 7px}
+
+  /* 发现页 */
+  .city-bar{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:var(--ink-800);border:1px solid var(--hair);border-radius:12px;margin-bottom:16px}
+  .city-bar strong{font-size:14px}
+  .city-bar .arr{color:var(--orange);font-size:12px}
+  .hero-row{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}
+  .hero-row h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+  .counter{text-align:right}
+  .counter b{font:800 30px var(--mono);color:var(--orange);line-height:1}
+  .counter span{display:block;font-size:10px;color:var(--ink-500);margin-top:4px}
+  .r-card{padding:16px;background:var(--ink-800);border:1px solid var(--hair);border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden}
+  .r-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--orange)}
+  .r-card.full::before{background:var(--ink-600)}
+  .r-title{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+  .seat{padding:4px 10px;border-radius:6px;font:700 11px var(--mono);white-space:nowrap}
+  .seat-on{background:var(--orange-wash);color:var(--orange)} .seat-off{background:var(--ink-700);color:var(--ink-400)}
+  .owner{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .owner .nm{font-size:13px;font-weight:700} .owner .role{font:10px var(--mono);color:var(--ink-500)}
+  .meta-line{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink-300);margin-top:7px}
+  .meta-line .ic{width:15px;font-size:12px;text-align:center;color:var(--ink-500)}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+  .tag{padding:4px 9px;border-radius:6px;background:var(--ink-750);font-size:10px;color:var(--ink-300);border:1px solid var(--hair)}
+  .tag.o{color:var(--orange);border-color:rgba(255,90,31,.3);background:var(--orange-wash)}
+
+  /* 详情页 */
+  .ph-back{font-size:12px;color:var(--ink-400);margin-bottom:12px}
+  .ph-back b{color:var(--orange)}
+  .detail-hero{background:linear-gradient(135deg,#23272f,#15171c);border:1px solid var(--hair);border-radius:16px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+  .detail-hero::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border:1px solid rgba(255,90,31,.18);border-radius:50%}
+  .detail-hero h1{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:8px 0 12px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}
+  .info-grid .lbl{font-size:10px;color:var(--ink-500);margin-bottom:3px}
+  .info-grid .val{font-size:13px;font-weight:600}
+  .sec-t{font-size:14px;font-weight:700;margin:18px 0 11px;display:flex;align-items:center;gap:8px}
+  .sec-t::before{content:'';width:3px;height:14px;background:var(--orange)}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink-750);border-radius:10px;padding:12px 4px}
+  .stat3 div{text-align:center} .stat3 b{font:800 22px var(--mono);display:block;line-height:1.1}
+  .stat3 small{font-size:10px;color:var(--ink-500)}
+  .arrive-btn{width:100%;padding:15px;border-radius:12px;background:var(--orange);color:#fff;font-size:16px;font-weight:800;border:0;margin-top:12px;position:relative;overflow:hidden;cursor:pointer}
+  .arrive-btn::after{content:'›';position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:20px}
+  .arrive-btn.done{background:var(--green-wash);color:var(--green);border:1px solid rgba(46,224,122,.4)}
+  .live{font:10px var(--mono);color:var(--green);display:flex;align-items:center;gap:5px}
+  .live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
+  .depart-row{display:flex;gap:9px;margin-top:11px}
+  .depart-row button{flex:1;padding:11px 4px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+  .d-delay{background:var(--ink-750);color:var(--ink-300);border:1px solid var(--hair-2)}
+  .d-go{background:var(--orange-wash);color:var(--orange);border:1px solid rgba(255,90,31,.4)}
+  .people{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}
+  .people:last-child{border-bottom:0}
+  .people .info{flex:1}
+  .people .nmx{font-size:12px;font-weight:700}
+  .people .sub{font-size:10px;color:var(--ink-500)}
+  .people .bike{font:10px var(--mono);color:var(--orange)}
+  .divider-tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--orange);position:absolute;right:16px;top:0}
+
+  /* 发布页 */
+  .field{margin-bottom:14px}
+  .field label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-300);margin-bottom:7px}
+  .field label em{font-style:normal;font:10px var(--mono);color:var(--orange)}
+  .input{width:100%;padding:11px 13px;background:var(--ink-800);border:1px solid var(--hair);border-radius:9px;color:var(--paper);font-size:13px;display:flex;align-items:center;justify-content:space-between}
+  .input .ph{color:var(--ink-600)} .input .arrow{color:var(--orange)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .pick{padding:7px 12px;border-radius:7px;background:var(--ink-800);border:1px solid var(--hair);font-size:11px;color:var(--ink-400)}
+  .pick.on{background:var(--orange-wash);border-color:var(--orange);color:var(--orange);font-weight:700}
+  .num-pick{display:flex;align-items:center;justify-content:space-between;background:var(--ink-800);border:1px solid var(--hair);border-radius:9px;padding:9px 13px}
+  .num-pick b{font:800 17px var(--mono);color:var(--orange)}
+  .submit{width:100%;padding:15px;border:0;border-radius:11px;background:var(--orange);color:#fff;font-size:16px;font-weight:800;margin-top:8px;cursor:pointer;box-shadow:0 6px 20px rgba(255,90,31,.25)}
+
+  /* 我的 */
+  .prof-head{display:flex;align-items:center;gap:13px;padding:8px 0 18px}
+  .prof-head .avatar{width:56px;height:56px;font-size:20px}
+  .prof-head .nm{font-size:19px;font-weight:800}
+  .prof-head .tag{display:inline-block;margin-top:5px}
+  .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--ink-800);border:1px solid var(--hair);border-radius:12px;padding:14px 4px;margin-bottom:16px}
+  .quad div{text-align:center} .quad b{font:800 19px var(--mono);display:block;line-height:1}
+  .quad small{font-size:9px;color:var(--ink-500)}
+  .seg{display:flex;gap:6px;margin-bottom:14px;background:var(--ink-800);padding:4px;border-radius:10px;border:1px solid var(--hair)}
+  .seg div{flex:1;text-align:center;padding:8px;font-size:12px;color:var(--ink-500);border-radius:7px}
+  .seg div.on{background:var(--orange);color:#fff;font-weight:700}
+  .mini-ride{padding:13px 14px;border-radius:11px;background:var(--ink-800);border:1px solid var(--hair);margin-bottom:10px;position:relative;overflow:hidden}
+  .mini-ride::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--orange)}
+  .mini-ride .t{font-size:14px;font-weight:700;margin-bottom:8px}
+  .mini-ride .m{font:11px var(--mono);color:var(--ink-400)}
+  .status-pill{font:10px var(--mono);padding:3px 8px;border-radius:5px;background:var(--green-wash);color:var(--green)}
+
+  /* 资料页 */
+  .p-hero{background:linear-gradient(135deg,#252932,#14161b);border:1px solid var(--hair);border-radius:16px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+  .p-hero::before{content:'';position:absolute;right:0;top:0;height:100%;width:42%;border-left:1px solid rgba(255,90,31,.12)}
+  .p-hero .avatar{width:62px;height:62px;font-size:22px;border-width:3px}
+  .p-hero h1{font-size:20px;font-weight:800;margin-top:12px}
+  .p-stats{display:flex;gap:0;margin-top:16px;border-top:1px solid var(--hair);padding-top:14px}
+  .p-stats div{flex:1;text-align:center;border-right:1px solid var(--hair)}
+  .p-stats div:last-child{border-right:0}
+  .p-stats b{font:800 19px var(--mono);display:block;color:var(--orange)}
+  .p-stats small{font-size:9px;color:var(--ink-500)}
+  .info-line{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair);font-size:12px}
+  .info-line:last-child{border:0}
+  .info-line .k{color:var(--ink-500)} .info-line .v{font-weight:600;text-align:right}
+  .bike-tag{display:inline-block;padding:3px 8px;border-radius:5px;background:var(--orange-wash);color:var(--orange);font:10px var(--mono);margin:2px}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .photo{aspect-ratio:1;border-radius:8px;background:var(--ink-700);border:1px solid var(--hair);display:grid;place-items:center;font-size:22px;position:relative}
+  .photo.o{background:linear-gradient(135deg,#6b3a1f,#2b1d14)}
+  .photo.b{background:linear-gradient(135deg,#1e3a5f,#141d2b)}
+  .record{padding:10px 0;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:center}
+  .record:last-child{border:0}
+  .record .t{font-size:12px;font-weight:600} .record .d{font:10px var(--mono);color:var(--ink-500)}
+  .rate-bar{height:6px;background:var(--ink-700);border-radius:4px;margin:10px 0;overflow:hidden}
+  .rate-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--green));border-radius:4px}
+
+  /* 城市页 */
+  .loc-box{background:var(--orange-wash);border:1px solid rgba(255,90,31,.3);border-radius:12px;padding:14px;margin-bottom:16px}
+  .loc-box .t{font-size:13px;font-weight:700;color:var(--orange)}
+  .loc-box .s{font-size:10px;color:var(--ink-400);margin-top:4px}
+  .search{padding:11px 13px;background:var(--ink-800);border:1px solid var(--hair);border-radius:9px;color:var(--ink-600);font-size:12px;margin-bottom:16px;display:flex;justify-content:space-between}
+  .city-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .city-cell{padding:13px 6px;background:var(--ink-800);border:1px solid var(--hair);border-radius:9px;text-align:center;font-size:13px;font-weight:600}
+  .city-cell.on{border-color:var(--orange);color:var(--orange);background:var(--orange-wash)}
+
+  /* tabbar */
+  .tabbar{height:60px;border-top:1px solid var(--hair);display:flex;align-items:center;background:var(--ink-800);flex-shrink:0}
+  .tabbar div{flex:1;text-align:center;font-size:10px;color:var(--ink-500);position:relative}
+  .tabbar div.on{color:var(--orange)}
+  .tabbar .ico{font-size:17px;display:block;margin-bottom:2px}
+  .home-ind{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:100px;height:4px;background:var(--ink-500);border-radius:3px;opacity:.5}
+
+  /* 页脚 */
+  .foot{border-top:1px solid var(--hair);margin-top:64px;padding-top:26px;color:var(--ink-500);font-size:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot b{color:var(--orange)}
+  @media(max-width:640px){.wrap{padding:32px 18px 64px}.doc-title{font-size:30px}.screens{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="doc-head">
+    <div class="eyebrow">MotoRide · Design System v1.0</div>
+    <h1 class="doc-title">溜不溜 <span>硬朗机械风</span> 界面设计稿</h1>
+    <p class="doc-sub">全局视觉换新 · 保留全部功能与信息结构。设计语言：深墨底 / 品牌橙点火 / 金属细线 / 等宽仪表数字。6 个核心屏均为高保真还原，可点击交互。</p>
+    <div class="doc-meta">
+      <span class="chip hot">全局视觉换新</span>
+      <span class="chip">硬朗机械风</span>
+      <span class="chip">WCAG AA 对比度</span>
+      <span class="chip">触控目标 ≥ 44px</span>
+      <span class="chip">8pt 间距系统</span>
+    </div>
+  </div>
+
+  <p class="section-label">01 / 设计系统基础</p>
+  <div class="tokens">
+    <div class="token-card">
+      <h3>色彩系统</h3>
+      <div class="sw-row">
+        <div class="swatches">
+          <div class="sw" style="background:#0d0e11"><span>900</span></div>
+          <div class="sw" style="background:#1b1e24"><span>800</span></div>
+          <div class="sw" style="background:#2b3039"><span>700</span></div>
+          <div class="sw" style="background:#5b6472"><span>500</span></div>
+          <div class="sw" style="background:#b9c1cc"><span>300</span></div>
+          <div class="sw" style="background:#f2f4f7"><span>100</span></div>
+        </div>
+      </div>
+      <div class="sw-row">
+        <div class="swatches">
+          <div class="sw" style="background:#e8460c"><span>橙深</span></div>
+          <div class="sw" style="background:#ff5a1f"><span>主色</span></div>
+          <div class="sw" style="background:#ff7a45"><span>橙亮</span></div>
+          <div class="sw" style="background:#2ee07a"><span>履约</span></div>
+          <div class="sw" style="background:#ff5b5b"><span>违约</span></div>
+          <div class="sw" style="background:#4d9dff"><span>男</span></div>
+        </div>
+      </div>
+      <p class="note">品牌橙 #FF5A1F 为唯一强调色，用于主按钮、激活态、关键数字；绿/红仅用于履约状态语义。正文对比度 ≥ 4.5:1。</p>
+    </div>
+
+    <div class="token-card">
+      <h3>字阶系统</h3>
+      <div class="type-row"><span class="t-hero">发现溜不溜</span><code>26rpx / 800</code></div>
+      <div class="type-row"><span class="t-h">活动信息</span><code>17rpx / 700</code></div>
+      <div class="type-row"><span class="t-b">正文信息 · 路线地点</span><code>14rpx / 400</code></div>
+      <div class="type-row"><span class="t-c">辅助说明 · 时间戳</span><code>12rpx / 400</code></div>
+      <div class="type-row"><span class="mono" style="color:var(--orange);font-weight:800">8 / 10 &nbsp; 92%</span><code>等宽数字 / 800</code></div>
+      <p class="note">数字统一用等宽字体（SF Mono），营造仪表盘读数感；层级靠字号与字重拉开，不靠颜色堆叠。</p>
+    </div>
+
+    <div class="token-card">
+      <h3>核心组件</h3>
+      <div class="comp-row" style="margin-bottom:18px">
+        <button class="demo-btn btn-pri">发布溜不溜</button>
+        <button class="demo-btn btn-ghost">次要操作</button>
+        <button class="demo-btn btn-dis">禁用</button>
+      </div>
+      <div class="comp-row" style="margin-bottom:18px">
+        <span class="badge b-hot">进行中</span>
+        <span class="badge b-ok">已到达</span>
+        <span class="badge b-no">违约</span>
+      </div>
+      <div class="comp-row">
+        <div style="flex:1;min-width:120px;background:var(--ink-750);border-radius:10px;padding:12px">
+          <div style="font:800 22px var(--mono);color:var(--green)">92%</div>
+          <div style="font-size:10px;color:var(--ink-500)">履约率</div>
+        </div>
+        <div style="flex:1;min-width:120px;background:var(--ink-750);border-radius:10px;padding:12px">
+          <div style="font:800 22px var(--mono);color:var(--orange)">剩 2 席</div>
+          <div style="font-size:10px;color:var(--ink-500)">名额状态</div>
+        </div>
+      </div>
+      <p class="note">按钮 3 态（默认/幽灵/禁用）、状态徽章 3 色、数据指标卡——一处定义，全站复用。</p>
+    </div>
+  </div>
+
+  <div class="gallery-head">
+    <div>
+      <h2>6 个核心屏 · 高保真预览</h2>
+      <p>发现 / 详情 / 发布 / 我的 / 资料 / 城市 — 结构与功能完全保留，仅视觉换新</p>
+    </div>
+    <div class="legend">
+      <span><i style="background:#ff5a1f"></i>品牌强调</span>
+      <span><i style="background:#2ee07a"></i>履约/已到</span>
+      <span><i style="background:#ff5b5b"></i>违约</span>
+      <span><i style="background:#4d9dff"></i>男</span>
+      <span><i style="background:#ff6b9d"></i>女</span>
+    </div>
+  </div>
+
+  <div class="screens">
+
+    <!-- 1 发现页 -->
+    <div class="phone" data-screen="发现">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="city-bar"><div class="row"><span style="color:var(--orange)">◈</span><strong>北京</strong><span class="muted" style="font-size:11px">· 当前城市</span></div><span class="arr">切换 ›</span></div>
+          <div class="hero-row"><div><div class="eyebrow-s">Ride together</div><h1>发现溜不溜</h1></div><div class="counter"><b>12</b><span>场活动</span></div></div>
+
+          <div class="r-card">
+            <div class="r-title"><span>周末雁栖湖跑山</span><span class="seat seat-on">剩 2 席</span></div>
+            <div class="owner"><div class="avatar av-m">豪</div><div><div class="nm">阿豪 <span class="sex sex-m" style="display:inline-grid;width:14px;height:14px;font-size:9px">♂</span></div><div class="role">发起人 · 川崎 Ninja400</div></div></div>
+            <div class="meta-line"><span class="ic">▦</span> 11-22 周六 08:00</div>
+            <div class="meta-line"><span class="ic">◈</span> 雁栖湖环线 · 怀柔</div>
+            <div class="tags"><span class="tag o">跑车</span><span class="tag">北京</span><span class="tag mono">8/10 人</span></div>
+          </div>
+
+          <div class="r-card full">
+            <div class="r-title"><span>滨海公路日落巡航</span><span class="seat seat-off">已满员</span></div>
+            <div class="owner"><div class="avatar av-f">杰</div><div><div class="nm">追风女侠 <span class="sex sex-f" style="display:inline-grid;width:14px;height:14px;font-size:9px">♀</span></div><div class="role">发起人 · 雅马哈 R3</div></div></div>
+            <div class="meta-line"><span class="ic">▦</span> 11-24 周一 17:30</div>
+            <div class="meta-line"><span class="ic">◈</span> 滨海大道观景台</div>
+            <div class="tags"><span class="tag o">巡航</span><span class="tag">天津</span><span class="tag mono">12/12 人</span></div>
+          </div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">◉</span>发现</div><div><span class="ico">＋</span>发布</div><div><span class="ico">◍</span>我的</div><span class="home-ind"></span></div>
+      </div>
+    </div>
+
+    <!-- 2 详情页 -->
+    <div class="phone" data-screen="详情">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="ph-back">‹ 返回 · <b>RIDE DETAIL</b></div>
+          <div class="detail-hero">
+            <div class="eyebrow-s">Ride detail</div>
+            <h1>周末雁栖湖跑山</h1>
+            <div class="row between"><span class="badge b-hot mono">剩 2 席</span><span class="muted" style="font-size:11px">已报名 8 / 10 人</span></div>
+          </div>
+          <div class="info-grid card">
+            <div><div class="lbl">骑行日期</div><div class="val">2026-11-22</div></div>
+            <div><div class="lbl">集合时间</div><div class="val">08:00</div></div>
+            <div><div class="lbl">集合地点</div><div class="val">雁栖湖环线路口</div></div>
+            <div><div class="lbl">车型要求</div><div class="val" style="color:var(--orange)">跑车</div></div>
+          </div>
+
+          <div class="sec-t">参加人员 <span class="muted" style="font-size:10px;font-weight:400">共 8 人</span></div>
+          <div class="card" style="padding:10px 14px">
+            <div class="people"><div class="avatar av-m" style="width:30px;height:30px;font-size:12px">豪</div><div class="info"><div class="nmx">阿豪 ♂ <span class="muted" style="font-size:10px">· 发起人</span></div><div class="bike">川崎 Ninja400</div></div><span class="badge b-ok">已到</span></div>
+            <div class="people"><div class="avatar av-f" style="width:30px;height:30px;font-size:12px">杰</div><div class="info"><div class="nmx">追风女侠 ♀</div><div class="bike">雅马哈 YZF-R3</div></div><span class="badge b-ok">已到</span></div>
+            <div class="people"><div class="avatar av-m" style="width:30px;height:30px;font-size:12px">李</div><div class="info"><div class="nmx">夜骑老李 ♂</div><div class="bike">本田 CB500X</div></div><span class="badge b-no">未到</span></div>
+          </div>
+
+          <div class="sec-t">集合签到 <span class="live">实时同步</span></div>
+          <div class="card tint">
+            <div class="stat3"><div><b style="color:var(--green)">6</b><small>已到</small></div><div><b style="color:var(--red)">1</b><small>未到</small></div><div><b>8</b><small>总人数</small></div></div>
+            <button class="arrive-btn" id="arriveBtn" onclick="var done=this.classList.toggle('done');this.querySelector('.arrive-txt').textContent=done?'✓ 我已到达 · 点此取消':'我已到达'"><span class="arrive-txt">我已到达</span></button>
+            <div class="depart-row"><button class="d-delay">⏱ 延迟出发</button><button class="d-go">▸ 直接出发</button></div>
+          </div>
+        </div>
+        <div class="tabbar"><div class="on"><span class="ico">◉</span>发现</div><div><span class="ico">＋</span>发布</div><div><span class="ico">◍</span>我的</div><span class="home-ind"></span></div>
+      </div>
+    </div>
+
+    <!-- 3 发布页 -->
+    <div class="phone" data-screen="发布">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="eyebrow-s" style="margin:6px 0">Create a ride</div>
+          <h1 style="font-size:24px;font-weight:800">发起溜不溜</h1>
+          <p class="muted" style="font-size:11px;margin:5px 0 18px">把计划写清楚，队友才好加入</p>
+
+          <div class="field"><label>活动标题 <em>*</em></label><div class="input"><span>周末雁栖湖跑山</span></div></div>
+          <div class="field"><label>骑行路线 <em>*</em></label><div class="input"><span>市区 — 雁栖湖环线</span></div></div>
+          <div class="field"><label>活动城市 <em>*</em></label><div class="input"><span>北京</span><span class="arrow">›</span></div></div>
+          <div class="field"><label>骑行日期 <em>*</em></label><div class="input"><span>2026-11-22</span><span class="arrow">›</span></div></div>
+          <div class="field"><label>集合时间 <em>*</em></label><div class="input"><span>08:00</span><span class="arrow">›</span></div></div>
+          <div class="field"><label>集合地点 <em>*</em></label><div class="input"><span>◈ 在地图上选点</span><span class="arrow">›</span></div></div>
+          <div class="field"><label>车型要求</label><div class="chips"><span class="pick">不限</span><span class="pick">街车</span><span class="pick on">跑车</span><span class="pick">巡航</span><span class="pick">ADV</span></div></div>
+          <div class="field"><label>人数上限 <em>最多 18 人</em></label><div class="num-pick"><span class="muted" style="font-size:12px">含发起人</span><b>10 人 ›</b></div></div>
+          <button class="submit">发布溜不溜</button>
+        </div>
+        <div class="tabbar"><div><span class="ico">◉</span>发现</div><div class="on"><span class="ico">＋</span>发布</div><div><span class="ico">◍</span>我的</div><span class="home-ind"></span></div>
+      </div>
+    </div>
+
+    <!-- 4 我的 -->
+    <div class="phone" data-screen="我的">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="prof-head"><div class="avatar av-o">豪</div><div><div class="nm">阿豪</div><span class="tag badge b-hot">♂ 男 · 川崎 Ninja400</span></div></div>
+          <div class="quad"><div><b>6</b><small>已报名</small></div><div><b>2</b><small>我发起</small></div><div><b style="color:var(--green)">92%</b><small>履约率</small></div><div><b style="color:var(--red)">8%</b><small>违约率</small></div></div>
+          <div class="seg"><div class="on">已报名</div><div>我发起的</div></div>
+          <div class="mini-ride"><div class="between"><div class="t">周末雁栖湖跑山</div><span class="status-pill">进行中</span></div><div class="m">11-22 08:00 · 北京 · 8/10 人</div></div>
+          <div class="mini-ride"><div class="between"><div class="t">滨海公路日落巡航</div><span class="status-pill">已出发</span></div><div class="m">11-24 17:30 · 天津 · 12/12 人</div></div>
+          <div class="mini-ride"><div class="between"><div class="t">山顶日出追风</div><span class="badge b-ok" style="font-size:10px;padding:3px 8px">已参加</span></div><div class="m">10-27 05:30 · 北京 · 已完成</div></div>
+          <div class="mini-ride"><div class="between"><div class="t">雨夜山路</div><span class="badge b-no" style="font-size:10px;padding:3px 8px">缺席</span></div><div class="m">10-05 20:00 · 河北 · 已结算</div></div>
+        </div>
+        <div class="tabbar"><div><span class="ico">◉</span>发现</div><div><span class="ico">＋</span>发布</div><div class="on"><span class="ico">◍</span>我的</div><span class="home-ind"></span></div>
+      </div>
+    </div>
+
+    <!-- 5 资料页 -->
+    <div class="phone" data-screen="资料">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="p-hero">
+            <div class="row"><div class="avatar av-o">豪</div><div><div style="font-size:12px;color:var(--ink-500)">溜不溜资料</div><div class="row" style="gap:7px;margin-top:4px"><span style="font-size:20px;font-weight:800">阿豪</span><span class="badge b-hot">♂ 男</span></div></div></div>
+            <div class="p-stats"><div><b>6</b><small>照片</small></div><div><b>4.8</b><small>评分</small></div><div><b>12</b><small>评价</small></div><div><b>92%</b><small>履约</small></div></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-t" style="margin:0 0 6px">基本信息</div>
+            <div class="info-line"><span class="k">性别</span><span class="v">♂ 男 <span class="muted" style="font-size:10px">· 已锁定</span></span></div>
+            <div class="info-line"><span class="k">昵称</span><span class="v">阿豪</span></div>
+            <div class="info-line"><span class="k">车型（多选）</span><span class="v"><span class="bike-tag">川崎 Ninja400</span><span class="bike-tag">宝马 R1250GS</span></span></div>
+          </div>
+
+          <div class="card">
+            <div class="between"><div class="sec-t" style="margin:0">骑行照片</div><span style="color:var(--orange);font-size:11px">+ 添加</span></div>
+            <div class="photo-grid"><div class="photo o">▣</div><div class="photo b">◐</div><div class="photo">✦</div><div class="photo o">◊</div><div class="photo b">▤</div><div class="photo">◈</div></div>
+          </div>
+
+          <div class="card">
+            <div class="between"><div class="sec-t" style="margin:0">履约记录</div><span class="mono" style="color:var(--green);font-weight:800;font-size:14px">92%</span></div>
+            <div class="rate-bar"><i style="width:92%"></i></div>
+            <div class="record"><div><div class="t">滨海公路巡航</div><div class="d">2026-10-18</div></div><span class="badge b-ok">已参加</span></div>
+            <div class="record"><div><div class="t">山顶日出追风</div><div class="d">2026-09-27</div></div><span class="badge b-ok">已参加</span></div>
+            <div class="record"><div><div class="t">雨夜山路</div><div class="d">2026-07-05</div></div><span class="badge b-no">缺席</span></div>
+          </div>
+        </div>
+        <div class="tabbar"><div><span class="ico">◉</span>发现</div><div><span class="ico">＋</span>发布</div><div class="on"><span class="ico">◍</span>我的</div><span class="home-ind"></span></div>
+      </div>
+    </div>
+
+    <!-- 6 城市页 -->
+    <div class="phone" data-screen="城市">
+      <div class="screen">
+        <div class="status"><span>9:41 <span class="notch-dot" style="display:inline-block;margin-left:8px"></span></span><span class="status-r"><b>5G</b><div class="bar"></div></span></div>
+        <div class="scroll">
+          <div class="ph-back">‹ 返回 · <b>选择城市</b></div>
+          <h1 style="font-size:24px;font-weight:800;margin-bottom:6px">选择城市</h1>
+          <p class="muted" style="font-size:11px;margin-bottom:18px">活动按城市展示，只看身边的溜不溜</p>
+          <div class="loc-box"><div class="t">◈ 自动定位 · 北京</div><div class="s">点击使用当前位置作为活动城市</div></div>
+          <div class="search"><span>搜索城市</span><span class="mono">⌕</span></div>
+          <div class="eyebrow-s" style="margin-bottom:11px">热门城市</div>
+          <div class="city-grid">
+            <div class="city-cell on">北京</div><div class="city-cell">上海</div><div class="city-cell">广州</div>
+            <div class="city-cell">深圳</div><div class="city-cell">杭州</div><div class="city-cell">成都</div>
+            <div class="city-cell">重庆</div><div class="city-cell">天津</div><div class="city-cell">南京</div>
+            <div class="city-cell">武汉</div><div class="city-cell">西安</div><div class="city-cell">苏州</div>
+          </div>
+          <div class="eyebrow-s" style="margin:20px 0 11px">查看范围</div>
+          <div class="input" style="justify-content:start;gap:9px"><span style="color:var(--orange)">◎</span><span>全国 · 查看所有活动</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <span>溜不溜 · 设计系统 v1.0 · <b>硬朗机械风</b></span>
+    <span>设计原则：一致性 · 可读性 · 单手可达 · 状态可见</span>
+  </div>
+</div>
+</body>
+</html>

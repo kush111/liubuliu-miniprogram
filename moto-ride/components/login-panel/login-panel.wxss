@@ -1,0 +1,310 @@
+/* ===== 首次登录面板 · 视觉系统 =====
+   主色 荧光绿 #d8ff3e / 行动橙 #ff5a1f / 墨黑 #1b1d21
+   层级：品牌顶条 → 引导语 → 头像 → 表单 → 性别 → CTA → 信任脚注 */
+
+.login {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 20rpx 36rpx 40rpx;
+    background: #ffffff;
+    border-radius: 32rpx;
+    box-shadow: 0 20rpx 50rpx rgba(18, 22, 28, 0.10);
+}
+
+/* 顶部品牌渐变条 */
+.login-accent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 8rpx;
+    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
+}
+
+/* 引导标题 */
+.login-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 16rpx 0 4rpx;
+}
+
+.login-heading-badge {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76rpx;
+    height: 76rpx;
+    margin-right: 20rpx;
+    border-radius: 22rpx;
+    background: #1b1d21;
+    font-size: 40rpx;
+    box-shadow: 0 6rpx 16rpx rgba(27, 29, 33, 0.22);
+}
+
+.login-heading-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.login-title {
+    font-size: 36rpx;
+    font-weight: 800;
+    color: #1b1d21;
+    line-height: 1.25;
+}
+
+.login-desc {
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    line-height: 1.5;
+    color: #8a9099;
+}
+
+/* 头像：双层环形焦点 */
+.avatar-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 36rpx 0 8rpx;
+}
+
+/* 真机正圆关键：button 不用 flex（部分机型 flex button 会被内部内容撑高成椭圆），
+   改回 block 并锁死 min/max 宽高，居中交给内部绝对定位的 placeholder 承担。 */
+.avatar-button {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    display: block;
+    width: 160rpx;
+    height: 160rpx;
+    min-width: 160rpx;
+    max-width: 160rpx;
+    min-height: 160rpx;
+    max-height: 160rpx;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #faf8f4 0%, #f0ece4 100%);
+    box-shadow: 0 8rpx 22rpx rgba(27, 29, 33, 0.08), inset 0 0 0 6rpx #ffffff;
+    overflow: hidden;
+}
+
+.avatar-button::after {
+    border: none;
+}
+
+.avatar-image {
+    width: 160rpx;
+    height: 160rpx;
+    border-radius: 50%;
+}
+
+.avatar-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+.avatar-plus {
+    font-size: 68rpx;
+    font-weight: 300;
+    line-height: 1;
+    color: #ff9a6b;
+}
+
+.avatar-caption {
+    margin-top: 20rpx;
+    font-size: 22rpx;
+    color: #9aa1ab;
+}
+
+/* 昵称输入框 */
+.nickname-row {
+    display: flex;
+    align-items: center;
+    height: 92rpx;
+    padding: 0 26rpx;
+    margin-top: 20rpx;
+    background: #f4f2ee;
+    border: 2rpx solid transparent;
+    border-radius: 20rpx;
+}
+
+.field-icon {
+    flex-shrink: 0;
+    width: 48rpx;
+    font-size: 32rpx;
+    color: #ff9a6b;
+}
+
+.nickname-input {
+    flex: 1;
+    font-size: 28rpx;
+    color: #1b1d21;
+}
+
+.login-placeholder {
+    color: #a8aeb8;
+}
+
+/* 性别选择 */
+.gender-row {
+    margin-top: 32rpx;
+}
+
+.gender-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.gender-label {
+    font-size: 28rpx;
+    font-weight: 700;
+    color: #1b1d21;
+}
+
+.gender-required {
+    font-size: 20rpx;
+    color: #b0b6c0;
+    margin-left: 12rpx;
+}
+
+.gender-options {
+    display: flex;
+    flex-direction: row;
+    margin-top: 18rpx;
+}
+
+.gender-option {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 92rpx;
+    margin-right: 18rpx;
+    border: 2rpx solid #e8e4dc;
+    border-radius: 20rpx;
+    background: #f4f2ee;
+    transition: all 180ms ease;
+}
+
+.gender-option:last-child {
+    margin-right: 0;
+}
+
+.gender-option-symbol {
+    font-size: 44rpx;
+    margin-right: 10rpx;
+}
+
+.gender-option-label {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #7a818b;
+}
+
+.gender-male {
+    color: #3d7fe0;
+}
+
+.gender-female {
+    color: #ff5a86;
+}
+
+/* 选中态：男蓝 / 女粉 呼应，弱化通用绿 */
+.gender-option-active.gender-active-male {
+    border-color: #3d7fe0;
+    background: #eaf3ff;
+    box-shadow: 0 6rpx 18rpx rgba(61, 127, 224, 0.16);
+}
+
+.gender-option-active.gender-active-male .gender-option-label {
+    color: #3d7fe0;
+}
+
+.gender-option-active.gender-active-female {
+    border-color: #ff5a86;
+    background: #fff0f5;
+    box-shadow: 0 6rpx 18rpx rgba(255, 90, 134, 0.16);
+}
+
+.gender-option-active.gender-active-female .gender-option-label {
+    color: #ff5a86;
+}
+
+/* 主 CTA：全站统一橙渐变 */
+.login-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 36rpx;
+    height: 96rpx;
+    line-height: 96rpx;
+    font-size: 32rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    border-radius: 100rpx;
+    box-shadow: 0 12rpx 26rpx rgba(255, 90, 31, 0.30);
+}
+
+.login-button::after {
+    border: none;
+}
+
+.login-button-arrow {
+    margin-left: 12rpx;
+    font-size: 34rpx;
+}
+
+/* 错误提示 */
+.login-error {
+    display: block;
+    margin-top: 20rpx;
+    font-size: 24rpx;
+    color: #e05252;
+}
+
+/* 隐私信任脚注 */
+.login-trust {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24rpx;
+    font-size: 21rpx;
+    color: #a8aeb8;
+}
+
+.login-trust-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30rpx;
+    height: 30rpx;
+    margin-right: 10rpx;
+    border-radius: 50%;
+    background: #eaf8ef;
+    color: #12a150;
+    font-size: 20rpx;
+    font-weight: 700;
+}

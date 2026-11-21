@@ -1,0 +1,325 @@
+<view class="page">
+    <view class="state-card" wx:if="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在加载活动</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'error'}}">
+        <text class="state-icon">⚠️</text>
+        <text class="state-title">无法查看活动</text>
+        <text class="state-description">{{errorMessage}}</text>
+        <button class="state-button" bindtap="handleRetry">重新加载</button>
+    </view>
+
+    <view class="detail" wx:else>
+        <view class="ended-banner" wx:if="{{ended}}">
+            <text class="ended-banner-icon">🏍</text>
+            <view class="ended-banner-body">
+                <text class="ended-banner-title">已出发</text>
+                <text class="ended-banner-sub">{{ride.endedByName}} 已确认出发 · 不再出现在发现页</text>
+            </view>
+        </view>
+
+        <view class="detail-hero">
+            <text class="detail-eyebrow">RIDE DETAIL</text>
+            <text class="detail-title">{{ride.title}}</text>
+            <view class="spots {{ride.spotsLeft === 0 ? 'spots-full' : ''}}">
+                <text wx:if="{{ride.spotsLeft > 0}}">剩 {{ride.spotsLeft}} 席</text>
+                <text wx:else>已满员</text>
+            </view>
+        </view>
+
+        <view class="info-card">
+            <view class="info-row">
+                <text class="info-icon">📅</text>
+                <view class="info-body">
+                    <text class="info-label">骑行日期</text>
+                    <text class="info-value">{{ride.rideDate}}</text>
+                </view>
+            </view>
+            <view class="info-row">
+                <text class="info-icon">⏰</text>
+                <view class="info-body">
+                    <text class="info-label">集合时间</text>
+                    <text class="info-value">{{ride.meetTime}}</text>
+                </view>
+            </view>
+            <view class="info-row {{ride.meetLat !== null && ride.meetLat !== undefined ? 'info-row-tappable' : ''}}" bindtap="openLocation">
+                <text class="info-icon">📍</text>
+                <view class="info-body">
+                    <text class="info-label">集合地点 <text class="loc-hint" wx:if="{{ride.meetLat !== null && ride.meetLat !== undefined}}">· 点击打开地图导航</text></text>
+                    <text class="info-value">{{ride.meetPoint}}</text>
+                    <text class="loc-address" wx:if="{{ride.meetAddress}}">{{ride.meetAddress}}</text>
+                </view>
+                <text class="loc-arrow" wx:if="{{ride.meetLat !== null && ride.meetLat !== undefined}}">›</text>
+            </view>
+            <view class="info-row info-row-tappable" bindtap="openRouteMap">
+                <text class="info-icon">🛣️</text>
+                <view class="info-body">
+                    <text class="info-label">骑行路线 <text class="loc-hint" wx:if="{{ride.routePoints.length > 0}}">· 点击查看路线图</text></text>
+                    <text class="info-value">{{ride.route}}</text>
+                </view>
+                <text class="loc-arrow" wx:if="{{ride.routePoints.length > 0}}">›</text>
+            </view>
+        </view>
+
+        <view class="section-card">
+            <text class="section-title">活动信息</text>
+            <view class="meta-grid">
+                <view class="meta-item">
+                    <text class="meta-label">车型要求</text>
+                    <text class="meta-value">{{ride.bikeType}}</text>
+                </view>
+                <view class="meta-item">
+                    <text class="meta-label">报名情况</text>
+                    <text class="meta-value">{{ride.joinCount}} / {{ride.maxRiders}} 人</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="section-card" wx:if="{{ride.note}}">
+            <text class="section-title">补充说明</text>
+            <text class="note-text">{{ride.note}}</text>
+        </view>
+
+        <!-- 参加人员 + 到达状态整合：圆形头像 + 性别角标 + 每人到达状态 -->
+        <view class="section-card">
+            <view class="section-head member-head">
+                <view class="member-head-left">
+                    <text class="section-title">参加人员</text>
+                    <text class="member-count">共 {{joiners.length}} 人</text>
+                    <text class="member-demo" wx:if="{{isDemo}}">含演示摩友</text>
+                </view>
+                <text class="member-hint" wx:if="{{!isOwner}}">点头像看资料</text>
+                <text class="member-hint member-hint-accent" wx:elif="{{!ended}}">点状态可改</text>
+                <text class="checkin-live" wx:elif="{{!ended}}">● 实时同步</text>
+            </view>
+
+            <!-- 到达汇总：进行中/已出发都显示；无法到达单列为违约 -->
+            <view class="checkin-summary" wx:if="{{checkinState}}">
+                <view class="checkin-stat">
+                    <text class="checkin-stat-num checkin-stat-ok">{{checkinState.arrived}}</text>
+                    <text class="checkin-stat-label">已到</text>
+                </view>
+                <view class="checkin-stat">
+                    <text class="checkin-stat-num checkin-stat-onway">{{checkinState.onway}}</text>
+                    <text class="checkin-stat-label">在途</text>
+                </view>
+                <view class="checkin-stat">
+                    <text class="checkin-stat-num checkin-stat-late">{{checkinState.delayed}}</text>
+                    <text class="checkin-stat-label">晚到</text>
+                </view>
+                <view class="checkin-stat">
+                    <text class="checkin-stat-num checkin-stat-no">{{checkinState.absent}}</text>
+                    <text class="checkin-stat-label">无法到达</text>
+                </view>
+                <view class="checkin-stat">
+                    <text class="checkin-stat-num">{{checkinState.total - checkinState.arrived - checkinState.onway - checkinState.delayed - checkinState.absent}}</text>
+                    <text class="checkin-stat-label">未到</text>
+                </view>
+            </view>
+
+            <view class="member-list">
+                <view
+                    class="member-item"
+                    wx:for="{{joiners}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    data-name="{{item.name}}"
+                    bindtap="openMember"
+                >
+                    <view class="member-avatar-wrap">
+                        <image wx:if="{{item.avatarUrl}}" class="member-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+                        <view wx:else class="member-avatar member-avatar-fallback member-avatar-{{item.genderClass}}">{{item.initial}}</view>
+                        <text wx:if="{{item.genderSymbol}}" class="member-gender-badge gender-badge-{{item.genderClass}}">{{item.genderSymbol}}</text>
+                    </view>
+                    <view class="member-info">
+                        <view class="member-name-row">
+                            <text class="member-name">{{item.name}}</text>
+                            <text wx:if="{{item.genderSymbol}}" class="member-gender-text gender-text-{{item.genderClass}}">{{item.genderSymbol}}</text>
+                        </view>
+                        <text class="member-sub">{{item.id === currentUserId ? '我 · 已报名' : (item.id === ride.ownerId ? '发起人' : '已报名')}}</text>
+                        <text class="member-bike" wx:if="{{item.bikeModel}}">🏍 {{item.bikeModel}}</text>
+                    </view>
+
+                    <!-- 状态区：每人只显示一种状态徽标，全员实时同步；发起人可点徽标改任意人，其他人只读 -->
+                    <view class="arrival-slot" catchtap="onArrivalSlot" data-id="{{item.id}}" data-name="{{item.name}}" data-status="{{item.checkStatus}}">
+                        <view class="arrival-badge arrival-{{item.checkStatus || 'pending'}} {{isOwner && !ended ? 'arrival-editable' : ''}}">
+                            <text wx:if="{{item.checkStatus === 'arrived'}}">✓ 已到</text>
+                            <text wx:elif="{{item.checkStatus === 'onway'}}">🛵 在途</text>
+                            <text wx:elif="{{item.checkStatus === 'delayed'}}">⏳ 晚到</text>
+                            <text wx:elif="{{item.checkStatus === 'absent'}}">✕ 无法到达</text>
+                            <text wx:else>○ 未到</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+
+        </view>
+
+        <!-- 来自好友分享：显示邀请提示 -->
+        <view class="share-invite-tip" wx:if="{{fromShare && !ended}}">
+            <text class="share-invite-icon">🤝</text>
+            <text>好友邀请你加入这场溜不溜，报名后一起出发</text>
+        </view>
+
+        <!-- 无法到达：已报名未出发、且未进入任何终态时显示，点击直接判违约、全员同步 -->
+        <view class="cannot-arrive-row" wx:if="{{joined && !ended && myCheckStatus !== 'arrived' && myCheckStatus !== 'delayed' && myCheckStatus !== 'absent'}}">
+            <view class="cannot-arrive-btn" bindtap="markCannotArrive">
+                <text class="cannot-arrive-icon">✕</text>
+                <view class="cannot-arrive-text">
+                    <text class="cannot-arrive-title">无法到达</text>
+                    <text class="cannot-arrive-sub">确实来不了？点击后直接判定违约，计入履约记录，不可撤销</text>
+                </view>
+                <text class="cannot-arrive-arrow">›</text>
+            </view>
+        </view>
+
+        <!-- 已标记无法到达：终态提示条 -->
+        <view class="absent-done-row" wx:elif="{{joined && myCheckStatus === 'absent'}}">
+            <text class="absent-done-icon">✕</text>
+            <text class="absent-done-text">你已标记「无法到达」，本场将判定违约并计入履约记录</text>
+        </view>
+
+        <!-- 底部操作栏：未报名可分享/报名；报名后左下报晚到、右下报到达，状态实时同步所有人 -->
+        <view class="join-bar">
+            <!-- 发起人已到达且未出发：底部整栏改为发车操作，替换原本灰掉的到达状态按钮 -->
+            <block wx:if="{{isOwner && !ended && myCheckStatus === 'arrived'}}">
+                <view class="depart-btn depart-delay" bindtap="delayDepart">
+                    <text class="depart-btn-main">⏰ 延迟出发</text>
+                    <text class="depart-btn-sub">推迟集合时间，等未到的队友</text>
+                </view>
+                <view class="depart-btn depart-now" bindtap="confirmDepart">
+                    <text class="depart-btn-main">{{ending ? '确认中…' : '🏍 立即出发'}}</text>
+                    <text class="depart-btn-sub">提前或准时发车，未到者计违约</text>
+                </view>
+            </block>
+
+            <!-- 左下角：未报名=邀请好友分享；已报名未出发=我要晚到；已出发=锁定（发车状态下隐藏） -->
+            <block wx:if="{{!(isOwner && !ended && myCheckStatus === 'arrived')}}">
+                <button wx:if="{{!joined}}" class="share-btn" open-type="share">
+                    <text class="share-btn-icon">↗</text>
+                    <text>邀请好友</text>
+                </button>
+                <button wx:elif="{{ended}}" class="late-btn late-btn-off" disabled>
+                    <text class="late-btn-icon">🔒</text>
+                    <text>已出发</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'absent'}}" class="late-btn late-btn-off" disabled>
+                    <text class="late-btn-icon">✕</text>
+                    <text>已违约</text>
+                </button>
+                <button
+                    wx:else
+                    class="late-btn {{myCheckStatus === 'arrived' || myCheckStatus === 'delayed' ? 'late-btn-done' : ''}}"
+                    bindtap="markSelfStatus"
+                    data-status="delayed"
+                >
+                    <text class="late-btn-icon">⏳</text>
+                    <text>{{myCheckStatus === 'delayed' ? '已报晚到' : (myCheckStatus === 'arrived' ? '已到达' : '我要晚到')}}</text>
+                </button>
+            </block>
+
+            <!-- 右下角大模块：未报名=报名；报名后=我的到达状态（发车状态下隐藏） -->
+            <block wx:if="{{!(isOwner && !ended && myCheckStatus === 'arrived')}}">
+                <button wx:if="{{ended}}" class="join-button join-ended" disabled>已出发 · 停止报名</button>
+                <button
+                    wx:elif="{{!joined}}"
+                    class="join-button {{ride.spotsLeft === 0 ? 'join-disabled' : ''}}"
+                    bindtap="handleJoin"
+                    loading="{{joining}}"
+                    disabled="{{joining}}"
+                >
+                    {{ride.spotsLeft === 0 ? '已满员' : (joining ? '报名中…' : '我要报名')}}
+                </button>
+                <button wx:elif="{{myCheckStatus === 'arrived'}}" class="join-button status-btn status-arrived" disabled>
+                    <text class="status-icon">✓</text>
+                    <text>我已到达</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'delayed'}}" class="join-button status-btn status-delayed" disabled>
+                    <text class="status-icon">⏳</text>
+                    <text>已报晚到</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'absent'}}" class="join-button status-btn status-absent" disabled>
+                    <text class="status-icon">✕</text>
+                    <text>已判违约</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'onway'}}" class="join-button status-btn status-onway" bindtap="markSelfStatus" data-status="arrived">
+                    <text class="status-icon">🛵</text>
+                    <text class="status-label">我已到达</text>
+                    <text class="status-hint">已报在途 · 点我确认到达</text>
+                </button>
+                <button wx:else class="join-button status-btn status-ready" bindtap="markSelfStatus" data-status="onway">
+                    <text class="status-icon">🏍</text>
+                    <text class="status-label">我在路上</text>
+                    <text class="status-hint">点我报在途</text>
+                </button>
+            </block>
+        </view>
+    </view>
+
+    <!-- 骑行路线地图缩略图：点击查看；发起人可修改路线 -->
+    <view class="route-mask" wx:if="{{routeMapOpen}}" bindtap="closeRouteMap">
+        <view class="route-panel" catchtap="noop">
+            <view class="route-panel-head">
+                <text class="route-panel-title">骑行路线</text>
+                <text class="route-panel-close" bindtap="closeRouteMap">×</text>
+            </view>
+
+            <!-- 查看态 -->
+            <block wx:if="{{!routeEditing}}">
+                <text class="route-panel-sub">{{ride.route}}</text>
+                <view class="route-preview-map">
+                    <map
+                        class="route-preview-canvas"
+                        latitude="{{routeCenterLat}}"
+                        longitude="{{routeCenterLng}}"
+                        scale="{{routeScale}}"
+                        include-points="{{routeIncludePoints}}"
+                        markers="{{routeMarkers}}"
+                        polyline="{{routeLines}}"
+                    ></map>
+                </view>
+                <view class="route-legend">
+                    <text class="route-legend-item"><text class="route-legend-dot legend-start"></text>起点</text>
+                    <text class="route-legend-item"><text class="route-legend-dot legend-end"></text>终点</text>
+                    <text class="route-legend-item">共 {{ride.routePoints.length}} 个点</text>
+                </view>
+                <button class="route-edit-btn" wx:if="{{isOwner && !ended}}" bindtap="startRouteEdit">修改路线</button>
+            </block>
+
+            <!-- 编辑态：发起人修改路线 -->
+            <block wx:else>
+                <input class="route-edit-input" placeholder="路线名称" value="{{routeDraftText}}" bindinput="onRouteDraftText" maxlength="80" />
+                <view class="route-preview-map">
+                    <map
+                        class="route-preview-canvas"
+                        latitude="{{draftCenterLat}}"
+                        longitude="{{draftCenterLng}}"
+                        scale="{{draftScale}}"
+                        include-points="{{draftIncludePoints}}"
+                        markers="{{draftMarkers}}"
+                        polyline="{{draftLines}}"
+                    ></map>
+                </view>
+                <view class="route-draft-list" wx:if="{{routeDraftPoints.length > 0}}">
+                    <view class="route-draft-item" wx:for="{{routeDraftPoints}}" wx:key="index">
+                        <text class="route-draft-index" wx:if="{{index === 0}}">起</text>
+                        <text class="route-draft-index route-draft-end" wx:elif="{{index === routeDraftPoints.length - 1 && routeDraftPoints.length > 1}}">终</text>
+                        <text class="route-draft-index" wx:else>{{index + 1}}</text>
+                        <text class="route-draft-name">{{item.name}}</text>
+                        <text class="route-draft-del" data-index="{{index}}" bindtap="removeDraftPoint">×</text>
+                    </view>
+                </view>
+                <view class="route-edit-actions">
+                    <view class="route-add" bindtap="addDraftPoint">＋ 添加途经点</view>
+                    <view class="route-clear" wx:if="{{routeDraftPoints.length > 0}}" bindtap="clearDraftPoints">清空</view>
+                </view>
+                <view class="route-save-row">
+                    <view class="route-cancel" bindtap="closeRouteMap">取消</view>
+                    <button class="route-save-btn" bindtap="saveRoute" loading="{{savingRoute}}" disabled="{{savingRoute}}">保存路线</button>
+                </view>
+            </block>
+        </view>
+    </view>
+</view>

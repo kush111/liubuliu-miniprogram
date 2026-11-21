@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "发现溜不溜",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "login-panel": "../../components/login-panel/login-panel"
+  }
+}

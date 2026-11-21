@@ -1,0 +1,11 @@
+# 可重建的依赖与构建产物（换电脑后 npm install + 微信开发者工具重新构建 npm 即可）
+**/node_modules/
+**/miniprogram_npm/
+
+# 本地开发者工具私有配置（含机器相关设置，换电脑自动生成）
+**/project.private.config.json
+
+# 系统/编辑器杂项
+.DS_Store
+Thumbs.db
+*.log

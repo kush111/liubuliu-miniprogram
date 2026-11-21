@@ -1,0 +1,805 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 60rpx;
+}
+
+.profile-page {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 个人资料头部：深墨仪表盘 hero */
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 36rpx 32rpx;
+    border-radius: 28rpx;
+    background: linear-gradient(135deg, #262b35 0%, #14161b 100%);
+    border: 1rpx solid rgba(255, 255, 255, 0.09);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 42%;
+    border-left: 1rpx solid rgba(255, 90, 31, 0.16);
+    pointer-events: none;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    right: -80rpx;
+    bottom: -100rpx;
+    width: 260rpx;
+    height: 260rpx;
+    border: 1rpx solid rgba(216, 255, 62, 0.18);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero-top {
+    display: flex;
+    align-items: center;
+}
+
+.hero-avatar {
+    flex-shrink: 0;
+    width: 128rpx;
+    height: 128rpx;
+    border-radius: 50%;
+    background: #ff5a1f;
+}
+
+.hero-avatar-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40rpx;
+    font-weight: 600;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.hero-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* 头像右下角性别圆标：男蓝底白♂ / 女粉底白♀ */
+.gender-corner {
+    position: absolute;
+    right: -4rpx;
+    bottom: -4rpx;
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 44rpx;
+    text-align: center;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 700;
+    border: 3rpx solid #1b1d21;
+    z-index: 2;
+}
+.gender-corner-male {
+    background: #3d7fe0;
+}
+.gender-corner-female {
+    background: #ff5a86;
+}
+
+.hero-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.hero-name-edit {
+    margin-left: 16rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ff9a6b;
+    font-size: 20rpx;
+}
+
+.hero-info {
+    display: flex;
+    flex-direction: column;
+    margin-left: 28rpx;
+    min-width: 0;
+}
+
+.hero-name {
+    font-size: 38rpx;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-all;
+}
+
+.hero-tags {
+    display: flex;
+    flex-direction: row;
+    margin-top: 14rpx;
+}
+
+.tag-role {
+    padding: 6rpx 20rpx;
+    margin-right: 14rpx;
+    border-radius: 100rpx;
+    font-size: 23rpx;
+    background: rgba(255, 90, 31, 0.2);
+    color: #ff9a6b;
+}
+
+.hero-stats {
+    display: flex;
+    flex-direction: row;
+    margin-top: 36rpx;
+    padding-top: 28rpx;
+    border-top: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.hero-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hero-stat-num {
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 40rpx;
+    font-weight: 800;
+    color: #d8ff3e;
+    line-height: 1;
+}
+
+/* 缺席为负向指标，用醒目红色突出，引起重视 */
+.hero-stat-num-absent {
+    color: #ff6b6b;
+}
+
+.hero-stat-label {
+    margin-top: 10rpx;
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+/* 通用卡片 */
+.section-card {
+    box-sizing: border-box;
+    padding: 32rpx;
+    margin-top: 24rpx;
+    border: 2rpx solid #f0f1f3;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.045);
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20rpx;
+}
+
+.section-title {
+    position: relative;
+    padding-left: 18rpx;
+    font-size: 28rpx;
+    font-weight: 700;
+    color: #1b1d21;
+}
+
+/* 仪表风标题左竖条 */
+.section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4rpx;
+    bottom: 4rpx;
+    width: 6rpx;
+    border-radius: 6rpx;
+    background: linear-gradient(180deg, #ff9a6b, #ff5a1f);
+}
+
+.section-action {
+    font-size: 25rpx;
+    color: #ff5a1f;
+}
+
+.section-hint {
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+.info-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.info-line:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.info-label {
+    font-size: 26rpx;
+    color: #8a9099;
+}
+
+.info-value {
+    font-size: 28rpx;
+    color: #1b1d21;
+}
+
+/* 照片墙 */
+.photo-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.photo-item {
+    position: relative;
+    box-sizing: border-box;
+    width: 31.33%;
+    margin: 0 2% 16rpx 0;
+    height: 200rpx;
+    border-radius: 16rpx;
+    overflow: hidden;
+}
+
+.photo-item:nth-child(3n) {
+    margin-right: 0;
+}
+
+.photo-img {
+    width: 100%;
+    height: 100%;
+}
+
+.photo-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.photo-demo-sunset {
+    background: linear-gradient(135deg, #ff7a45, #ff4d4f);
+}
+
+.photo-demo-ocean {
+    background: linear-gradient(135deg, #36cfc9, #1890ff);
+}
+
+.photo-demo-forest {
+    background: linear-gradient(135deg, #73d13d, #389e0d);
+}
+
+.photo-emoji {
+    font-size: 56rpx;
+}
+
+.photo-label {
+    margin-top: 12rpx;
+    font-size: 22rpx;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.photo-remove {
+    position: absolute;
+    top: 6rpx;
+    right: 6rpx;
+    width: 40rpx;
+    height: 40rpx;
+    line-height: 36rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font-size: 30rpx;
+}
+
+.empty-inline {
+    padding: 40rpx 0;
+    text-align: center;
+    font-size: 26rpx;
+    color: #a8aeb8;
+}
+
+/* 历史评价 */
+.review-item {
+    padding: 24rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.review-item:first-child {
+    padding-top: 0;
+}
+
+.review-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.review-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.reviewer {
+    font-size: 27rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.stars {
+    font-size: 26rpx;
+    color: #ff5a1f;
+    letter-spacing: 2rpx;
+}
+
+.review-text {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 27rpx;
+    line-height: 1.6;
+    color: #5a616b;
+}
+
+.review-date {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+/* 底部弹层：车型多选 / 编辑头像昵称 */
+.mask {
+    position: fixed;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(20, 22, 28, 0.52);
+}
+
+.sheet {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 52rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+    border-radius: 32rpx 32rpx 0 0;
+    background: #ffffff;
+    box-shadow: 0 -8rpx 32rpx rgba(20, 22, 28, 0.10);
+}
+
+.sheet-title {
+    margin-bottom: 20rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1b1d21;
+    text-align: center;
+}
+
+.sheet-subtitle {
+    margin: -8rpx 0 20rpx;
+    font-size: 22rpx;
+    color: #a8aeb8;
+    text-align: center;
+}
+
+/* 编辑头像昵称弹层 */
+.edit-avatar-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 144rpx;
+    height: 144rpx;
+    padding: 0;
+    margin: 12rpx auto 0;
+    border-radius: 50%;
+    background: #f4f2ee;
+    overflow: hidden;
+}
+
+.edit-avatar-button::after {
+    border: none;
+}
+
+.edit-avatar-image {
+    width: 144rpx;
+    height: 144rpx;
+    border-radius: 50%;
+}
+
+.edit-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 144rpx;
+    height: 144rpx;
+    border-radius: 50%;
+    color: #a8aeb8;
+    font-size: 60rpx;
+}
+
+.edit-hint {
+    margin: 10rpx 0 24rpx;
+    font-size: 21rpx;
+    color: #a8aeb8;
+    text-align: center;
+}
+
+.edit-nickname-row {
+    display: flex;
+    align-items: center;
+    height: 88rpx;
+    padding: 0 24rpx;
+    background: #f4f2ee;
+    border-radius: 18rpx;
+}
+
+.edit-nickname-label {
+    flex-shrink: 0;
+    width: 80rpx;
+    font-size: 27rpx;
+    color: #5a616b;
+}
+
+.edit-nickname-input {
+    flex: 1;
+    font-size: 28rpx;
+    color: #1b1d21;
+}
+
+.edit-nickname-ph {
+    color: #a8aeb8;
+}
+
+.sheet-confirm {
+    padding: 28rpx;
+    margin-top: 24rpx;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.22);
+}
+
+.sheet-cancel {
+    padding: 28rpx;
+    margin-top: 20rpx;
+    font-size: 29rpx;
+    color: #8a9099;
+    text-align: center;
+}
+
+.state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 160rpx 0;
+}
+
+.state-title {
+    margin-top: 24rpx;
+    font-size: 28rpx;
+    color: #8a9099;
+}
+
+/* ===== 履约记录 ===== */
+/* 履约明细公开开关：右侧对齐 */
+.record-head-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.record-privacy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-left: 16rpx;
+}
+
+.record-privacy-label {
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.record-privacy switch {
+    transform: scale(0.75);
+    transform-origin: right center;
+}
+
+.record-hidden-tip {
+    padding: 48rpx 0 16rpx;
+    text-align: center;
+    font-size: 26rpx;
+    color: #a8aeb8;
+}
+
+.record-stats {
+    display: flex;
+    flex-direction: row;
+    padding: 20rpx 0;
+    margin-bottom: 12rpx;
+    border-radius: 18rpx;
+    background: #f4f2ee;
+}
+
+.record-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.record-stat-num {
+    font-size: 36rpx;
+    font-weight: 700;
+    color: #1b1d21;
+    line-height: 1;
+}
+
+.record-stat-label {
+    margin-top: 10rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.record-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.record-item {
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.record-item:last-child {
+    border-bottom: none;
+}
+
+.record-line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.record-line-sub {
+    margin-top: 8rpx;
+}
+
+.record-title {
+    font-size: 27rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.record-status {
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    font-size: 20rpx;
+}
+
+.rec-done {
+    background: #eaf7ee;
+    color: #2e9e5b;
+}
+
+.rec-upcoming {
+    background: #fff0e9;
+    color: #ff5a1f;
+}
+
+.rec-absent {
+    background: #f2f3f5;
+    color: #8a9099;
+}
+
+.record-date {
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+.record-role {
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+/* 违约率：红色强调 */
+.record-stat-breach {
+    color: #e05252;
+}
+
+/* ===== 车型 ===== */
+.info-line-tappable:active {
+    background: #f4f2ee;
+}
+
+.info-edit-hint {
+    font-size: 20rpx;
+    color: #a8aeb8;
+    font-weight: 400;
+}
+
+.bike-value {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.info-value-bike {
+    color: #ff5a1f;
+    font-weight: 600;
+}
+
+.info-value-empty {
+    color: #a8aeb8;
+}
+
+.info-edit-arrow {
+    margin-left: 8rpx;
+    font-size: 34rpx;
+    color: #a8aeb8;
+    line-height: 1;
+}
+
+/* ===== 车型多选弹层 ===== */
+.bike-draft-wrap {
+    margin-bottom: 18rpx;
+}
+
+.bike-draft-label,
+.bike-preset-label {
+    display: block;
+    font-size: 23rpx;
+    color: #8a9099;
+    margin-bottom: 12rpx;
+}
+
+.bike-selected-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.bike-selected {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10rpx 18rpx;
+    margin: 0 14rpx 14rpx 0;
+    border-radius: 100rpx;
+    background: #fff0e9;
+    color: #ff5a1f;
+    font-size: 24rpx;
+}
+
+.bike-selected-x {
+    margin-left: 10rpx;
+    font-size: 28rpx;
+    line-height: 1;
+}
+
+.bike-custom-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 84rpx;
+    padding: 0 12rpx 0 24rpx;
+    margin-bottom: 20rpx;
+    background: #f4f2ee;
+    border-radius: 18rpx;
+}
+
+.bike-custom-input {
+    flex: 1;
+    font-size: 27rpx;
+    color: #1b1d21;
+}
+
+.bike-custom-add {
+    flex-shrink: 0;
+    padding: 12rpx 24rpx;
+    border-radius: 100rpx;
+    background: #ff5a1f;
+    color: #ffffff;
+    font-size: 24rpx;
+}
+
+/* 车型搜索框 */
+.bike-search-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 76rpx;
+    padding: 0 20rpx;
+    margin: 4rpx 0 20rpx;
+    border-radius: 100rpx;
+    background: #f4f2ee;
+}
+
+.bike-search-icon {
+    flex-shrink: 0;
+    font-size: 28rpx;
+    margin-right: 12rpx;
+}
+
+.bike-search-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 26rpx;
+    color: #1b1d21;
+}
+
+.bike-search-clear {
+    flex-shrink: 0;
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 40rpx;
+    text-align: center;
+    font-size: 34rpx;
+    color: #8a9099;
+}
+
+.bike-result-scroll {
+    max-height: 300rpx;
+    margin-bottom: 8rpx;
+}
+
+.bike-preset-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 8rpx;
+}
+
+.bike-no-result {
+    padding: 40rpx 20rpx;
+    text-align: center;
+    font-size: 24rpx;
+    color: #8a9099;
+}
+
+.bike-preset {
+    padding: 12rpx 22rpx;
+    margin: 0 14rpx 14rpx 0;
+    border-radius: 100rpx;
+    background: #f4f2ee;
+    color: #5a616b;
+    font-size: 24rpx;
+    border: 2rpx solid transparent;
+}
+
+.bike-preset-active {
+    background: #fff0e9;
+    color: #ff5a1f;
+    border-color: #ff5a1f;
+    font-weight: 600;
+}
