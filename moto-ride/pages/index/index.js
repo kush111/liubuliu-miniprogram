@@ -296,6 +296,41 @@ Page({
         const allRides = this.decorateRides(rides);
         this.setData({ allRides });
         this.applyCityFilter(allRides, this.data.currentCity);
+
+        // 超时活动即时结束补强：发起人进入/刷新首页时检测自己发起的超时活动，
+        // 立即结算结束，不必等每小时定时任务。结算由 store.autoEndIfOverdue 保证幂等。
+        this.maybeAutoEndMine(allRides, this.currentUser);
+    },
+
+    // 首页超时检测：只处理"我发起 + 未延迟 + 集合时间超过1小时 + 仍进行中"的活动。
+    // 实例锁防止 loadRides 递归；结束后刷新列表，活动自然从发现页移除。
+    async maybeAutoEndMine(rides, user) {
+        if (this._autoEndingMine) return;
+        const uid = user && user.id ? String(user.id) : '';
+        if (!uid) return;
+        const now = Date.now();
+        const overdue = (rides || []).filter(function (r) {
+            if (!r || !r.id || r.status === 'ended') return false;
+            if (!r.ownerId || String(r.ownerId) !== uid) return false;
+            if ((Number(r.delayCount) || 0) > 0) return false;
+            const departAt = r.departAt || '';
+            if (!departAt) return false;
+            const start = new Date(departAt.replace(/-/g, '/')).getTime();
+            return isFinite(start) && now - start > 60 * 60 * 1000;
+        });
+        if (!overdue.length) return;
+        this._autoEndingMine = true;
+        try {
+            const session = { user: user };
+            for (let i = 0; i < overdue.length; i++) {
+                await store.autoEndIfOverdue(overdue[i], session);
+            }
+            await this.loadRides(); // 结束后刷新列表；递归调用被实例锁挡住
+        } catch (e) {
+            // 静默失败：定时任务兜底
+        } finally {
+            this._autoEndingMine = false;
+        }
     },
 
     // 给活动补上发布人展示字段：旧活动缺名称/头像时，用当前会话资料兜底。

@@ -329,6 +329,33 @@ Page({
             checkinState: checkinState,
             myCheckStatus: myCheckStatus,
         });
+
+        // 超时活动即时结束补强：发起人打开/停留详情页时检测，若已超时1小时且未延迟，
+        // 立刻结算并结束，不必等每小时的服务端定时任务。加载与2秒轮询都会走到这里。
+        this.maybeAutoEnd(ride, isOwner, ended, session, uid);
+    },
+
+    // 超时活动即时结束：只由发起人身份触发（RLS 限制只有 owner 能改 status）。
+    // 用实例锁防止 2 秒轮询并发重复写库；结算复用 store.autoEndIfOverdue（幂等）。
+    async maybeAutoEnd(ride, isOwner, ended, session, uid) {
+        if (!isOwner || ended || !ride || this._autoEnding || this._autoEndDone) return;
+        if ((Number(ride.delayCount) || 0) > 0) return;
+        const departAt = ride.departAt || '';
+        if (!departAt) return;
+        const start = new Date(departAt.replace(/-/g, '/')).getTime();
+        if (!isFinite(start) || Date.now() - start <= 60 * 60 * 1000) return;
+        this._autoEnding = true;
+        try {
+            const result = await store.autoEndIfOverdue(ride, session);
+            if (result && !result.error) {
+                this._autoEndDone = true;
+                this.loadDetail(); // 结束后刷新：活动转为 ended 视图
+            }
+        } catch (e) {
+            // 静默失败，下轮轮询重试；服务端定时任务也会兜底
+        } finally {
+            this._autoEnding = false;
+        }
     },
 
     // 点击报名成员：查看对方溜车资料（含履约记录）

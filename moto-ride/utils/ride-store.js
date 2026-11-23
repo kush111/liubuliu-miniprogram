@@ -393,13 +393,15 @@ function delayDeparture(activity, session, minutes) {
 
 // 发起人确认出发：写入 status=ended（已出发）与确认人/时间。
 // 出发后活动从发现页移除，不能报名或点名。真实云端由 RLS 保证只有 owner 能更新；前端也校验一次。
-function end(activity, session) {
+// origin='auto' 表示超时自动结束（客户端即时补强），结束人标记"系统自动"，与服务端定时任务口径一致。
+function end(activity, session, origin) {
     if (!activity || !activity.id) {
         return Promise.resolve({ data: null, error: { code: 'INVALID_ID', message: '活动不存在' } });
     }
     if (activity.status === 'ended') {
         return Promise.resolve({ data: null, error: { code: 'ALREADY_ENDED', message: '活动已出发' } });
     }
+    const isAuto = origin === 'auto';
     const user = session && session.user ? session.user : {};
     const uid = user.id ? String(user.id) : '';
     if (!uid) {
@@ -411,8 +413,8 @@ function end(activity, session) {
     return access.update(activity.id, {
         status: 'ended',
         endedAt: new Date().toISOString(),
-        endedBy: uid,
-        endedByName: user.name || '摩友',
+        endedBy: isAuto ? 'system' : uid,
+        endedByName: isAuto ? '系统自动' : (user.name || '摩友'),
     }).then(async result => {
         // 出发结算：把点名结果固化到履约记录，未签到者计入违约率。
         // 关键：结算前先从云端拉取最新点名与名单，避免用到发起人本地陈旧缓存，
@@ -431,6 +433,32 @@ function end(activity, session) {
         }
         return result;
     });
+}
+
+// 超时活动即时结束（客户端补强）：活动仍进行中、未延迟出发、集合时间已过去超过 1 小时。
+// 服务端每小时定时任务为准，本函数让发起人在打开/停留详情页时能立刻结束，不必等下一轮任务。
+// 结算逻辑完全复用 end('auto')，带 departed 缓存防重 + 服务端 NOT EXISTS，重复触发安全。
+function autoEndIfOverdue(activity, session) {
+    if (!activity || !activity.id) {
+        return Promise.resolve({ data: null, error: { code: 'INVALID_ID', message: '活动不存在' } });
+    }
+    if (activity.status === 'ended') {
+        return Promise.resolve({ data: null, error: { code: 'ALREADY_ENDED', message: '活动已结束' } });
+    }
+    // 点过延迟出发的活动一律不自动结束（发起人明确要延期）。
+    if ((Number(activity.delayCount) || 0) > 0) {
+        return Promise.resolve({ data: null, error: { code: 'DELAYED', message: '已延迟出发' } });
+    }
+    const departAt = activity.departAt || '';
+    if (!departAt) {
+        return Promise.resolve({ data: null, error: { code: 'NO_DEPART_TIME', message: '无集合时间' } });
+    }
+    // departAt 形如 "YYYY-MM-DD HH:mm"，iOS 不认 '-' 分隔，统一替换为 '/' 再解析。
+    const start = new Date(departAt.replace(/-/g, '/')).getTime();
+    if (!isFinite(start) || Date.now() - start <= 60 * 60 * 1000) {
+        return Promise.resolve({ data: null, error: { code: 'NOT_OVERDUE', message: '未超时' } });
+    }
+    return end(activity, session, 'auto');
 }
 
 function remove(id) {
@@ -478,6 +506,7 @@ module.exports = {
     getById,
     join,
     end,
+    autoEndIfOverdue,
     delayDeparture,
     updateRoute,
     remove,
