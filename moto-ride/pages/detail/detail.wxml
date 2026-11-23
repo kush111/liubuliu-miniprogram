@@ -1,4 +1,7 @@
 <view class="page">
+    <!-- 分享封面海报画布：离屏生成当前活动的专属封面 -->
+    <canvas type="2d" id="sharePoster" class="share-poster-canvas"></canvas>
+
     <view class="state-card" wx:if="{{viewState === 'loading'}}">
         <view class="spinner"></view>
         <text class="state-title">正在加载活动</text>
@@ -22,11 +25,36 @@
         </view>
 
         <view class="detail-hero">
-            <text class="detail-eyebrow">RIDE DETAIL</text>
-            <text class="detail-title">{{ride.title}}</text>
-            <view class="spots {{ride.spotsLeft === 0 ? 'spots-full' : ''}}">
-                <text wx:if="{{ride.spotsLeft > 0}}">剩 {{ride.spotsLeft}} 席</text>
-                <text wx:else>已满员</text>
+            <view class="hero-main">
+                <text class="detail-eyebrow">RIDE DETAIL</text>
+                <text class="detail-title">{{ride.title}}</text>
+                <view class="spots {{ride.spotsLeft === 0 ? 'spots-full' : ''}}">
+                    <text wx:if="{{ride.spotsLeft > 0}}">剩 {{ride.spotsLeft}} 席</text>
+                    <text wx:else>已满员</text>
+                </view>
+            </view>
+
+            <!-- 活动整体状态仪表：随生命周期自动切换，读 checkinState/ended/cancelled -->
+            <view class="hero-status status-{{activityStatus.tone}}" wx:if="{{activityStatus}}">
+                <view class="status-head">
+                    <text class="status-dot"></text>
+                    <text class="status-label">{{activityStatus.label}}</text>
+                </view>
+                <block wx:if="{{activityStatus.showFigure}}">
+                    <view class="status-figure">
+                        <text class="status-num">{{activityStatus.figure}}</text>
+                        <text class="status-unit">{{activityStatus.unit}}</text>
+                    </view>
+                    <view class="status-segs">
+                        <view
+                            class="status-seg seg-{{item.tone}}"
+                            wx:for="{{activityStatus.segs}}"
+                            wx:key="k"
+                        ></view>
+                    </view>
+                </block>
+                <view class="status-cancelled" wx:else>{{activityStatus.headline}}</view>
+                <text class="status-sub">{{activityStatus.sub}}</text>
             </view>
         </view>
 
@@ -57,10 +85,10 @@
             <view class="info-row info-row-tappable" bindtap="openRouteMap">
                 <text class="info-icon">🛣️</text>
                 <view class="info-body">
-                    <text class="info-label">骑行路线 <text class="loc-hint" wx:if="{{ride.routePoints.length > 0}}">· 点击查看路线图</text></text>
+                    <text class="info-label">骑行路线 <text class="loc-hint" wx:if="{{ride.routePoints.length > 0 || ride.routePath.length > 0}}">· 点击查看路线图</text><text class="route-pending-inline" wx:if="{{ride.routePoints.length > 0 && !ride.routePath.length}}"> · 路线规划中</text></text>
                     <text class="info-value">{{ride.route}}</text>
                 </view>
-                <text class="loc-arrow" wx:if="{{ride.routePoints.length > 0}}">›</text>
+                <text class="loc-arrow" wx:if="{{ride.routePoints.length > 0 || ride.routePath.length > 0}}">›</text>
             </view>
         </view>
 
@@ -162,13 +190,13 @@
             <text>好友邀请你加入这场溜车，报名后一起出发</text>
         </view>
 
-        <!-- 无法到达：已报名未出发、且未进入任何终态时显示，点击直接判违约、全员同步 -->
-        <view class="cannot-arrive-row" wx:if="{{joined && !ended && myCheckStatus !== 'arrived' && myCheckStatus !== 'delayed' && myCheckStatus !== 'absent'}}">
+        <!-- 无法到达：已报名未出发且未判违约时始终显示；晚到/已到也可改判（发起人走转交/取消，普通成员终态会给提示） -->
+        <view class="cannot-arrive-row" wx:if="{{joined && !ended && myCheckStatus !== 'absent'}}">
             <view class="cannot-arrive-btn" bindtap="markCannotArrive">
                 <text class="cannot-arrive-icon">✕</text>
                 <view class="cannot-arrive-text">
                     <text class="cannot-arrive-title">无法到达</text>
-                    <text class="cannot-arrive-sub">确实来不了？点击后直接判定违约，计入履约记录，不可撤销</text>
+                    <text class="cannot-arrive-sub">确实来不了？点击后弹出确认，判定违约并计入履约记录，不可撤销</text>
                 </view>
                 <text class="cannot-arrive-arrow">›</text>
             </view>
@@ -194,7 +222,7 @@
                 </view>
             </block>
 
-            <!-- 左下角：未报名=邀请好友分享；已报名未出发=我要晚到；已出发=锁定（发车状态下隐藏） -->
+            <!-- 左下角：未报名=邀请好友；仅在途可点「我要晚到」；其余状态锁定（发车状态下隐藏） -->
             <block wx:if="{{!(isOwner && !ended && myCheckStatus === 'arrived')}}">
                 <button wx:if="{{!joined}}" class="share-btn" open-type="share">
                     <text class="share-btn-icon">↗</text>
@@ -202,26 +230,33 @@
                 </button>
                 <button wx:elif="{{ended}}" class="late-btn late-btn-off" disabled>
                     <text class="late-btn-icon">🔒</text>
-                    <text>已出发</text>
+                    <text>{{cancelled ? '已取消' : '已出发'}}</text>
                 </button>
                 <button wx:elif="{{myCheckStatus === 'absent'}}" class="late-btn late-btn-off" disabled>
                     <text class="late-btn-icon">✕</text>
                     <text>已违约</text>
                 </button>
-                <button
-                    wx:else
-                    class="late-btn {{myCheckStatus === 'arrived' || myCheckStatus === 'delayed' ? 'late-btn-done' : ''}}"
-                    bindtap="markSelfStatus"
-                    data-status="delayed"
-                >
+                <button wx:elif="{{myCheckStatus === 'arrived'}}" class="late-btn late-btn-done" disabled>
+                    <text class="late-btn-icon">✓</text>
+                    <text>已到达</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'delayed'}}" class="late-btn late-btn-done" disabled>
                     <text class="late-btn-icon">⏳</text>
-                    <text>{{myCheckStatus === 'delayed' ? '已报晚到' : (myCheckStatus === 'arrived' ? '已到达' : '我要晚到')}}</text>
+                    <text>已报晚到</text>
+                </button>
+                <button wx:elif="{{myCheckStatus === 'onway'}}" class="late-btn" bindtap="markSelfStatus" data-status="delayed">
+                    <text class="late-btn-icon">⏳</text>
+                    <text>我要晚到</text>
+                </button>
+                <button wx:else class="late-btn late-btn-off" disabled>
+                    <text class="late-btn-icon">⏳</text>
+                    <text>先报在途</text>
                 </button>
             </block>
 
             <!-- 右下角大模块：未报名=报名；报名后=我的到达状态（发车状态下隐藏） -->
             <block wx:if="{{!(isOwner && !ended && myCheckStatus === 'arrived')}}">
-                <button wx:if="{{ended}}" class="join-button join-ended" disabled>已出发 · 停止报名</button>
+                <button wx:if="{{ended}}" class="join-button join-ended" disabled>{{cancelled ? '已取消 · 停止报名' : '已出发 · 停止报名'}}</button>
                 <button
                     wx:elif="{{!joined}}"
                     class="join-button {{ride.spotsLeft === 0 ? 'join-disabled' : ''}}"
@@ -235,13 +270,15 @@
                     <text class="status-icon">✓</text>
                     <text>我已到达</text>
                 </button>
-                <button wx:elif="{{myCheckStatus === 'delayed'}}" class="join-button status-btn status-delayed" disabled>
-                    <text class="status-icon">⏳</text>
-                    <text>已报晚到</text>
-                </button>
                 <button wx:elif="{{myCheckStatus === 'absent'}}" class="join-button status-btn status-absent" disabled>
                     <text class="status-icon">✕</text>
                     <text>已判违约</text>
+                </button>
+                <!-- 在途 / 晚到都可确认到达：晚到后随时可点「我已到达」，直接改判已到 -->
+                <button wx:elif="{{myCheckStatus === 'delayed'}}" class="join-button status-btn status-onway" bindtap="markSelfStatus" data-status="arrived">
+                    <text class="status-icon">🛵</text>
+                    <text class="status-label">我已到达</text>
+                    <text class="status-hint">已报晚到 · 到后点我改判已到</text>
                 </button>
                 <button wx:elif="{{myCheckStatus === 'onway'}}" class="join-button status-btn status-onway" bindtap="markSelfStatus" data-status="arrived">
                     <text class="status-icon">🛵</text>
@@ -282,9 +319,18 @@
                 <view class="route-legend">
                     <text class="route-legend-item"><text class="route-legend-dot legend-start"></text>起点</text>
                     <text class="route-legend-item"><text class="route-legend-dot legend-end"></text>终点</text>
-                    <text class="route-legend-item">共 {{ride.routePoints.length}} 个点</text>
+                    <text class="route-legend-item">共 {{ride.routePoints.length || ride.routePath.length}} 个点</text>
                 </view>
-                <button class="route-edit-btn" wx:if="{{isOwner && !ended}}" bindtap="startRouteEdit">修改路线</button>
+                <!-- 真实道路路线尚未算好：虚线示意途经点走向，明确告知是临时态、稍后自动变贴路曲线 -->
+                <view class="route-pending" wx:if="{{ride.routePoints.length > 0 && !ride.routePath.length}}">
+                    <text class="route-pending-dot"></text>
+                    <text>路线规划中，稍后自动显示贴路路线 · 当前虚线仅为途经点示意</text>
+                </view>
+                <view class="route-export-row">
+                    <button class="route-nav-btn" wx:if="{{ride.meetLat !== null && ride.meetLat !== undefined}}" bindtap="openMapNav">打开地图导航</button>
+                    <button class="route-amap-btn" wx:if="{{ride.routePoints.length >= 2}}" bindtap="openInAmap">复制路线链接</button>
+                    <button class="route-edit-btn" wx:if="{{isOwner && !ended}}" bindtap="startRouteEdit">修改路线</button>
+                </view>
             </block>
 
             <!-- 编辑态：发起人修改路线 -->
@@ -319,6 +365,19 @@
                     <button class="route-save-btn" bindtap="saveRoute" loading="{{savingRoute}}" disabled="{{savingRoute}}">保存路线</button>
                 </view>
             </block>
+        </view>
+    </view>
+
+    <!-- 无法到达 / 取消活动 二次确认弹层（页面内自定义，替代真机偶发不弹出的 wx.showModal） -->
+    <view class="absent-mask" wx:if="{{absentConfirmOpen}}" bindtap="cancelAbsent">
+        <view class="absent-dialog" catchtap="noop">
+            <view class="absent-dialog-icon {{absentConfirmTheme === 'primary' ? 'absent-dialog-icon-primary' : ''}}">{{absentConfirmIcon}}</view>
+            <text class="absent-dialog-title">{{absentConfirmTitle}}</text>
+            <text class="absent-dialog-content">{{absentConfirmText}}</text>
+            <view class="absent-dialog-actions">
+                <button class="absent-dialog-cancel" bindtap="cancelAbsent">再想想</button>
+                <button class="absent-dialog-confirm {{absentConfirmTheme === 'primary' ? 'absent-dialog-confirm-primary' : ''}}" bindtap="confirmAbsent" disabled="{{markingAbsent || ending}}">{{markingAbsent || ending ? '处理中…' : absentConfirmBtn}}</button>
+            </view>
         </view>
     </view>
 </view>

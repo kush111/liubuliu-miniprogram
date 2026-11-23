@@ -107,7 +107,18 @@ Page({
         // 昵称头像优先取云端资料（跨设备、别人可见），本地会话/传入名作为兜底。
         const displayName = profile.nickname
             || (self ? (user.name || '微信用户') : (this.data.userName || '摩友'));
-        const displayAvatar = profile.avatarUrl || (self ? (user.avatarUrl || '') : '');
+        // 他人头像兜底：优先云端资料；临时/失效路径视为无头像，再依次用
+        // 资料层缓存种子（列表点头像时种入）+ 全局临时缓存，都不行才显示文字占位。
+        const usable = profileStore.isUsableAvatar;
+        const hints = (getApp().globalData && getApp().globalData.memberAvatarHints) || {};
+        const avatarHint = self ? '' : (hints[this.data.userId] || '');
+        const cachedAvatar = profileStore.get(userId).avatarUrl || '';
+        const selfAvatar = self ? (user.avatarUrl || '') : '';
+        const candidates = [profile.avatarUrl, cachedAvatar, avatarHint, selfAvatar];
+        let displayAvatar = '';
+        for (let i = 0; i < candidates.length; i++) {
+            if (usable(candidates[i])) { displayAvatar = candidates[i]; break; }
+        }
         // 评价权限：非本人 + 当前已登录 + 双方共同参加过活动 + 我还没评价过对方。
         const myId = user.id || '';
         const coAttended = !self && !!myId && riderRecords.hasCoAttended(myId, userId);
@@ -132,18 +143,6 @@ Page({
             myId: myId,
             myName: user.name || '摩友',
         });
-    },
-
-    // 履约明细公开开关：仅本人可切换。切换后本人明细始终可见，仅影响外人。
-    onRecordsPublicChange(event) {
-        if (!this.data.isSelf) return;
-        const value = !!(event && event.detail && event.detail.value);
-        this.setData({
-            recordsPublic: value,
-            recordsVisible: true, // 本人看自己，明细永远可见
-        });
-        profileStore.setRecordsPublic(this.data.userId, value);
-        wx.showToast({ title: value ? '已公开记录' : '已设为不显示记录', icon: 'none' });
     },
 
     // 自己：打开编辑头像昵称弹层
@@ -387,9 +386,9 @@ Page({
             recordsPublic: profile.recordsPublic !== false,
             recordsVisible: this.data.isSelf || profile.recordsPublic !== false,
         };
-        // 云端已有昵称/头像时同步到展示（避免保存后被旧值覆盖）。
+        // 云端有可用昵称/头像时同步到展示（失效临时路径不覆盖已显示的好头像）。
         if (profile.nickname) patch.userName = profile.nickname;
-        if (profile.avatarUrl) patch.avatarUrl = profile.avatarUrl;
+        if (profileStore.isUsableAvatar(profile.avatarUrl)) patch.avatarUrl = profile.avatarUrl;
         this.setData(patch);
     },
 

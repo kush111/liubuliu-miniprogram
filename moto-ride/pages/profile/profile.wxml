@@ -91,16 +91,10 @@
             </view>
         </view>
 
-        <!-- 履约记录 -->
+        <!-- 活动记录 -->
         <view class="section-card">
             <view class="section-head">
-                <text class="section-title">履约记录</text>
-                <view class="record-head-right">
-                    <view class="record-privacy" wx:if="{{isSelf}}">
-                        <text class="record-privacy-label">{{recordsPublic ? '公开记录' : '不显示记录'}}</text>
-                        <switch checked="{{recordsPublic}}" bindchange="onRecordsPublicChange" color="#ff5a1f" />
-                    </view>
-                </view>
+                <text class="section-title">活动记录</text>
             </view>
             <view class="record-stats">
                 <view class="record-stat">
@@ -135,11 +129,11 @@
             </view>
 
             <view class="empty-inline" wx:if="{{recordsVisible && recordHistory.length === 0}}">
-                <text>暂无履约记录</text>
+                <text>暂无活动记录</text>
             </view>
 
             <view class="record-hidden-tip" wx:if="{{!recordsVisible}}">
-                <text>这位摩友选择不公开履约明细</text>
+                <text>这位摩友选择不公开活动记录</text>
             </view>
         </view>
 

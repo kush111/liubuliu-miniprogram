@@ -509,31 +509,7 @@
     color: #8a9099;
 }
 
-/* ===== 履约记录 ===== */
-/* 履约明细公开开关：右侧对齐 */
-.record-head-right {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-}
-
-.record-privacy {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin-left: 16rpx;
-}
-
-.record-privacy-label {
-    font-size: 22rpx;
-    color: #8a9099;
-}
-
-.record-privacy switch {
-    transform: scale(0.75);
-    transform-origin: right center;
-}
-
+/* ===== 活动记录 ===== */
 .record-hidden-tip {
     padding: 48rpx 0 16rpx;
     text-align: center;

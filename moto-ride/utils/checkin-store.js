@@ -96,10 +96,10 @@ function getRideState(rideId) {
     return cache[String(rideId)] || {};
 }
 
-// 标记到达状态：onway（我在路上，报在途）/ arrived（已到达，终态）/ delayed（我要晚到，终态）/
+// 标记到达状态：onway（我在路上，报在途）/ arrived（已到达，终态）/ delayed（我要晚到，可转已到）/
 // absent（无法到达，终态·直接判违约）/ ''（清除，仅发起人可用）。
-// 普通成员只能给"自己"标记：先 onway 再 arrived，或空/onway 报 delayed / absent；
-// arrived/delayed/absent 均为终态不可再改（页面层校验）。
+// 普通成员只能给"自己"按转移表标记：'' → onway → arrived / delayed；delayed → arrived（晚到后随时可确认到达）。
+// 即晚到只能从在途进入，且晚到不是终态；arrived/absent 为终态不可再改（页面层校验）。
 // 发起人可改任意成员状态（含清除）。出发时非 arrived 者由结算逻辑计入违约
 // （onway/delayed/absent 都计违约；absent 为本人主动放弃，点击即锁终态、全员可见、结算必违约）。
 async function mark(rideId, targetUserId, status, operator) {

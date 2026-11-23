@@ -3,6 +3,7 @@ const cityStore = require('../../utils/city-store');
 const weatherStore = require('../../utils/weather-store');
 const riderRecords = require('../../utils/rider-records');
 const profileStore = require('../../utils/user-profile-store');
+const sharePoster = require('../../utils/share-poster');
 
 // 卡片上最多展示的参加者头像数量，超出部分用 +N 表示。
 const MAX_AVATARS = 6;
@@ -296,6 +297,8 @@ Page({
         const allRides = this.decorateRides(rides);
         this.setData({ allRides });
         this.applyCityFilter(allRides, this.data.currentCity);
+        // 预生成当前活动的分享封面海报（离屏 canvas），好友分享卡片显示活动而非首页。
+        try { sharePoster.prime(allRides, this, 'sharePoster'); } catch (e) { /* 海报失败不影响列表 */ }
 
         // 超时活动即时结束补强：发起人进入/刷新首页时检测自己发起的超时活动，
         // 立即结算结束，不必等每小时定时任务。结算由 store.autoEndIfOverdue 保证幂等。
@@ -334,8 +337,18 @@ Page({
     },
 
     // 给活动补上发布人展示字段：旧活动缺名称/头像时，用当前会话资料兜底。
+    // 同时一次性排好序：今天优先 > 未来由近及远 > 已过期 > 无日期；
+    // 同组按集合时间由早到晚、再按发布时间由新到旧。allRides 排好后，
+    // 城市/日期筛选只是过滤，顺序自然保留（进入首页即看到今天的活动）。
     decorateRides(rides) {
         const me = this.currentUser || {};
+        // dateDiff 由 decorateDate 算出：今天=0、未来>0、过期<0、无有效日期=9999。
+        const groupOf = function (diff) {
+            if (diff === 0) return 0;
+            if (diff > 0 && diff < 9999) return 1;
+            if (diff < 0) return 2;
+            return 3;
+        };
         return (rides || []).map(function (r) {
             const isMine = !!(r.ownerId && me.id && r.ownerId === String(me.id));
             let ownerName = r.ownerName;
@@ -361,6 +374,19 @@ Page({
                 dateDiff: d.dateDiff,
                 dateWeekend: d.dateWeekend,
             });
+        }).sort(function (a, b) {
+            const ga = groupOf(a.dateDiff);
+            const gb = groupOf(b.dateDiff);
+            if (ga !== gb) return ga - gb;
+            if (ga === 1 && a.dateDiff !== b.dateDiff) return a.dateDiff - b.dateDiff;
+            if (ga === 2 && a.dateDiff !== b.dateDiff) return b.dateDiff - a.dateDiff;
+            const ta = String(a.meetTime || '');
+            const tb = String(b.meetTime || '');
+            if (ta !== tb) return ta < tb ? -1 : 1;
+            const ca = String(a.createdAt || '');
+            const cb = String(b.createdAt || '');
+            if (ca !== cb) return ca > cb ? -1 : 1;
+            return 0;
         });
     },
 
@@ -534,35 +560,43 @@ Page({
     // 分享按钮占位：阻止冒泡到卡片进入详情（分享由 open-type=share 触发）。
     noop() {},
 
-    // 首页卡片「分享」：把活动转发给微信好友，好友点开直达活动详情并可报名。
+    // 分享标题用通用邀约文案，不拼接活动名；具体是哪场活动由封面海报展示。
+    buildShareTitle() {
+        return '找到同路的骑友，一起出发';
+    },
+
+    // 首页卡片「分享」：把活动转发给微信好友，好友点开直达该活动详情并可报名。
     onShareAppMessage(event) {
-        // 点右上角菜单分享时没有 dataset，兜底为发现页。
         const fromButton = event && event.from === 'button';
         const d = fromButton && event.currentTarget ? event.currentTarget.dataset : {};
-        if (!d.id) {
-            return {
-                title: '溜车 · 找到同路的骑友，这个周末一起出发',
-                path: '/pages/index/index',
-            };
+        // 卡片按钮分享：优先用按钮 dataset 里的活动；右上角菜单分享：用当前筛选列表第一场活动。
+        // 两种情况都指向活动详情，不再返回首页缩略图。
+        let id = d.id;
+        let title = d.title;
+        if (!id) {
+            const first = (this.data.rides || [])[0];
+            if (first && first.id) {
+                id = first.id;
+                title = first.title;
+            }
         }
-        const parts = [];
-        if (d.title) parts.push(d.title);
-        if (d.date) parts.push(d.date);
-        if (d.city) parts.push(d.city);
-        const title = parts.length
-            ? '溜车 · ' + parts.join(' · ') + '，一起来！'
-            : '溜车 · 发现一场活动，邀请你一起出发';
+        if (!id) {
+            return { title: this.buildShareTitle(), path: '/pages/index/index' };
+        }
         return {
-            title: title,
-            path: '/pages/detail/detail?id=' + d.id + '&from=share',
+            title: this.buildShareTitle(),
+            path: '/pages/detail/detail?id=' + id + '&from=share',
+            imageUrl: sharePoster.get(id) || undefined,
         };
     },
 
-    // 分享到朋友圈：从卡片或菜单进入均直达发现页（朋友圈不便携带单场活动上下文）。
+    // 分享到朋友圈：同样带上当前第一场活动，点开直达详情。
     onShareTimeline() {
+        const first = (this.data.rides || [])[0];
         return {
-            title: '溜车 · 找到同路的骑友，一起出发',
-            query: 'from=share',
+            title: this.buildShareTitle(),
+            query: first && first.id ? 'id=' + first.id + '&from=share' : 'from=share',
+            imageUrl: first ? (sharePoster.get(first.id) || undefined) : undefined,
         };
     },
 });

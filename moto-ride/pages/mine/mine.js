@@ -12,6 +12,8 @@ Page({
         activeRides: [], // 进行中的活动（status !== 'ended'）
         historyRides: [], // 历史活动（status === 'ended'）
         pendingCount: 0, // 待评价人数：与我共同参加过活动、且我还没评价的摩友
+        userId: '', // 当前登录用户 id（活动记录公开开关用）
+        recordsPublic: true, // 活动记录明细是否对外公开
         reviewSheetOpen: false,
         pendingRiders: [], // 待评价摩友列表 [{ id, name }]
     },
@@ -37,13 +39,18 @@ Page({
                 return;
             }
             const user = result.session.user || {};
+            const userId = user.id || '';
+            // 活动记录公开开关：从云端个人资料读取最新状态（老数据缺失按公开处理）
+            await profileStore.load(userId);
             this.setData({
                 authState: 'signed-in',
                 userName: user.name || '微信用户',
                 avatarUrl: user.avatarUrl || '',
+                userId: userId,
+                recordsPublic: profileStore.get(userId).recordsPublic !== false,
             });
             this.loadJoinedRides(result.session);
-            this.loadPendingReviews(user.id || '');
+            this.loadPendingReviews(userId);
         } catch (error) {
             getApp().resetSession();
             this.setData({ authState: 'signed-out', activeRides: [], historyRides: [], myCount: 0 });
@@ -82,6 +89,15 @@ Page({
         }
     },
 
+    // 活动记录公开开关：控制他人能否看到我的活动记录明细
+    onRecordsPublicChange(event) {
+        const value = !!(event && event.detail && event.detail.value);
+        if (!this.data.userId) return;
+        this.setData({ recordsPublic: value });
+        profileStore.setRecordsPublic(this.data.userId, value);
+        wx.showToast({ title: value ? '已公开记录' : '已设为不显示记录', icon: 'none' });
+    },
+
     // 打开待评价弹层
     openPendingReviews() {
         this.setData({ reviewSheetOpen: true });
@@ -115,7 +131,7 @@ Page({
                 }
                 getApp().resetSession();
                 getApp().clearProfile();
-                self.setData({ authState: 'signed-out', activeRides: [], historyRides: [], myCount: 0, userName: '', avatarUrl: '', pendingCount: 0, pendingRiders: [] });
+                self.setData({ authState: 'signed-out', activeRides: [], historyRides: [], myCount: 0, userName: '', avatarUrl: '', pendingCount: 0, pendingRiders: [], userId: '', recordsPublic: true });
             },
         });
     },

@@ -497,6 +497,19 @@
     text-align: center;
 }
 
+/* 算路中的轻提示：不遮挡地图，浮在右上角 */
+.route-map-calc {
+    position: absolute;
+    right: 16rpx;
+    top: 16rpx;
+    padding: 10rpx 16rpx;
+    border-radius: 14rpx;
+    background: rgba(255, 90, 31, 0.92);
+    color: #ffffff;
+    font-size: 21rpx;
+    pointer-events: none;
+}
+
 .route-point-list {
     margin-top: 16rpx;
 }

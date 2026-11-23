@@ -8,7 +8,7 @@
     "pages/mine/mine"
   ],
   "window": {
-    "navigationBarTitleText": "溜车",
+    "navigationBarTitleText": "溜车不",
     "navigationBarBackgroundColor": "#1b1d21",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f7f6f3",

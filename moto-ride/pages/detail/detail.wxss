@@ -1243,11 +1243,47 @@
 .legend-start { background: #2e9e5b; }
 .legend-end { background: #e05252; }
 
-.route-edit-btn {
-    width: 100%;
+.route-export-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16rpx;
+    margin-top: 28rpx;
+}
+
+.route-export-row > button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+.route-nav-btn {
     height: 84rpx;
     line-height: 84rpx;
-    margin-top: 28rpx;
+    margin-top: 0;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 29rpx;
+    font-weight: 600;
+}
+
+.route-amap-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    margin-top: 0;
+    border-radius: 18rpx;
+    border: 2rpx solid #ff5a1f;
+    background: #ffffff;
+    color: #ff5a1f;
+    font-size: 29rpx;
+    font-weight: 600;
+}
+
+.route-edit-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    margin-top: 0;
     border-radius: 18rpx;
     background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
     color: #ffffff;
@@ -1379,4 +1415,269 @@
     border: 2rpx solid #e2e5e9;
     color: #5a616b;
     font-size: 25rpx;
+}
+
+/* ===== 无法到达 / 取消活动 二次确认弹层 ===== */
+.absent-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(20, 22, 28, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 48rpx;
+}
+
+.absent-dialog {
+    width: 100%;
+    max-width: 620rpx;
+    padding: 44rpx 40rpx 36rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.absent-dialog-icon {
+    width: 88rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #fdecec;
+    color: #d32f2f;
+    font-size: 48rpx;
+    font-weight: 700;
+}
+
+.absent-dialog-title {
+    margin-top: 24rpx;
+    font-size: 36rpx;
+    font-weight: 800;
+    color: #1b1d21;
+    text-align: center;
+}
+
+.absent-dialog-content {
+    margin-top: 18rpx;
+    font-size: 27rpx;
+    color: #5a616b;
+    line-height: 1.65;
+    text-align: center;
+}
+
+.absent-dialog-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 20rpx;
+    margin-top: 40rpx;
+}
+
+.absent-dialog-cancel,
+.absent-dialog-confirm {
+    flex: 1;
+    height: 88rpx;
+    line-height: 88rpx;
+    margin: 0;
+    padding: 0;
+    border-radius: 18rpx;
+    font-size: 29rpx;
+    font-weight: 700;
+}
+
+.absent-dialog-cancel::after,
+.absent-dialog-confirm::after {
+    border: none;
+}
+
+.absent-dialog-cancel {
+    background: #f2f3f5;
+    color: #5a616b;
+}
+
+.absent-dialog-confirm {
+    background: linear-gradient(135deg, #e8504f 0%, #d32f2f 100%);
+    color: #ffffff;
+}
+
+.absent-dialog-confirm[disabled] {
+    opacity: 0.6;
+}
+
+/* 正面操作（确认出发/报名）：橙色主题 */
+.absent-dialog-icon-primary {
+    background: #fff2ea;
+    color: #ff5a1f;
+}
+
+.absent-dialog-confirm-primary {
+    background: linear-gradient(135deg, #ff7a45 0%, #ff5a1f 100%);
+}
+
+/* 分享封面海报画布：离屏绘制，不遮挡页面 */
+.share-poster-canvas {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 600px;
+    height: 480px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* ===== hero 右侧：活动整体状态仪表 ===== */
+.detail-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20rpx;
+}
+
+.hero-main {
+    flex: 1;
+    min-width: 0; /* 允许长标题在 flex 子项里收缩 */
+}
+
+.hero-main .detail-title {
+    /* 长活动名不撑破左栏，超出省略 */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 状态仪表：固定在右侧，宽度约 260rpx */
+.hero-status {
+    position: relative;
+    z-index: 2; /* 盖在橙色装饰环之上 */
+    flex: 0 0 264rpx;
+    min-width: 0;
+    text-align: right;
+    padding-top: 2rpx;
+}
+
+.status-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10rpx;
+}
+
+.status-dot {
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 12rpx currentColor;
+}
+
+.status-label {
+    font-size: 24rpx;
+    font-weight: 700;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    letter-spacing: 1rpx;
+}
+
+.status-figure {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6rpx;
+    margin-top: 8rpx;
+}
+
+.status-num {
+    font-size: 40rpx;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.status-unit {
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+.status-cancelled {
+    margin-top: 16rpx;
+    font-size: 30rpx;
+    font-weight: 800;
+}
+
+.status-sub {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 20rpx;
+    color: #8a9099;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 进度条：格数跟随实时人数，每格等宽自适应填满容器（人少格宽、人多格窄） */
+.status-segs {
+    display: flex;
+    width: 100%;
+    gap: 5rpx;
+    margin-top: 12rpx;
+}
+
+.status-seg {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 8rpx;
+    border-radius: 3rpx;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.seg-done  { background: #d8ff3e; }   /* 已到 / 履约 */
+.seg-onway { background: #3d7fe0; }   /* 在途：蓝 */
+.seg-warn  { background: #ff5a1f; }   /* 晚到：橙 */
+.seg-bad   { background: #e05252; }   /* 违约：红 */
+.seg-idle  { background: rgba(255, 255, 255, 0.16); } /* 未确认：灰 */
+
+/* 状态色（dot/label 用 currentColor 继承） */
+.status-signup    { color: #d8ff3e; }
+.status-checkin   { color: #ff5a1f; }
+.status-ended     { color: #a8aeb8; }
+.status-cancelled { color: #e05252; }
+
+/* 路线计算中提示：真实道路曲线尚未算好时的临时态说明 */
+.route-pending {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10rpx;
+    margin-top: 14rpx;
+    padding: 12rpx 16rpx;
+    border-radius: 12rpx;
+    background: rgba(255, 90, 31, 0.08);
+    color: #d14a17;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.route-pending-dot {
+    flex: 0 0 12rpx;
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: 50%;
+    background: #ff5a1f;
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5);
+    animation: route-pending-pulse 1.6s ease-out infinite;
+}
+
+@keyframes route-pending-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5); }
+    70%  { box-shadow: 0 0 0 12rpx rgba(255, 90, 31, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); }
+}
+
+/* 骑行路线行的轻量「计算中」标记（无需打开地图即可见） */
+.route-pending-inline {
+    color: #d14a17;
 }

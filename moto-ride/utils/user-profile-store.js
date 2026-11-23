@@ -128,14 +128,39 @@ function fromCloudRow(row) {
     return row;
 }
 
+// 可用头像：data URI 或网络地址；排除微信临时路径（wxfile:// / http(s)://tmp/）。
+// 这类临时路径跨页面/重启即失效，显示出来就是裂图或空白，等价于"没有头像"。
+// 注意 isPersistentPhotoPath 的正则会把 http://tmp/ 误判为持久地址，故这里单独严格判定。
+function isUsableAvatar(value) {
+    if (typeof value !== 'string' || !value) return false;
+    if (/^(wxfile:\/\/|https?:\/\/tmp\/)/i.test(value)) return false;
+    return /^(data:image\/|https?:\/\/)/i.test(value);
+}
+
+// 把列表快照里已解析出的头像种进本地缓存（只写内存，不写云端）。
+// 场景：从活动成员列表点头像进他人资料页，云端 user_profiles 尚无头像，
+// 但报名快照里有可用的 base64 —— 用它兜底，避免资料页只显示文字占位。
+// 只在当前缓存头像不可用时种入，不覆盖本人刚从云端读到的新头像。
+function seedAvatar(userId, avatarUrl) {
+    const key = String(userId || '');
+    if (!key || !isUsableAvatar(avatarUrl)) return;
+    const cur = cache[key] || (cache[key] = emptyProfile(key));
+    if (!isUsableAvatar(cur.avatarUrl)) cur.avatarUrl = avatarUrl;
+}
+
 // 从云端加载单个用户资料到缓存。
 async function load(userId) {
     const key = String(userId || '');
     if (!key || !access) return cache[key] || emptyProfile(key);
+    const prev = cache[key];
     const result = await access.list();
     const rows = (result && !result.error && Array.isArray(result.data)) ? result.data : [];
     const found = rows.filter(r => r.ownerId === key)[0];
-    const profile = found || cache[key] || emptyProfile(key);
+    const profile = found || prev || emptyProfile(key);
+    // 云端头像为空/失效时，保留列表快照种进来的可用头像（不覆盖云端有效的新头像）。
+    if (!isUsableAvatar(profile.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
+        profile.avatarUrl = prev.avatarUrl;
+    }
     cache[key] = profile;
     return profile;
 }
@@ -149,7 +174,12 @@ async function loadMany(userIds) {
     (userIds || []).forEach(uid => {
         const key = String(uid);
         const found = rows.filter(r => r.ownerId === key)[0];
-        if (found) cache[key] = found;
+        if (!found) return;
+        const prev = cache[key];
+        if (!isUsableAvatar(found.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
+            found.avatarUrl = prev.avatarUrl;
+        }
+        cache[key] = found;
     });
 }
 
@@ -300,6 +330,8 @@ module.exports = {
     load,
     loadMany,
     get,
+    seedAvatar,
+    isUsableAvatar,
     setGender,
     isGenderEditable,
     genderSymbol,

@@ -164,8 +164,13 @@ function toRow(form) {
     const route = text(source.route);
     if (route !== '') row.route = route;
 
-    // 路线坐标：始终写入（含清空），保证发布人修改路线后能覆盖旧坐标。
+    // 路线坐标：关键点始终写入（含清空），保证发布人修改路线后能覆盖旧坐标。
     row.route_points = serializeRoutePoints(source.routePoints);
+    // 真实沿路坐标串：前端即时算路成功时一并写入，让详情页发布后立刻显示曲线，
+    // 不必等服务端每小时任务。未算出（未配 key / 失败）时不写此字段，保留旧值或交给服务端兜底。
+    if (Array.isArray(source.routePath) && source.routePath.length >= 2) {
+        row.route_path = serializeRoutePoints(source.routePath);
+    }
 
     const rideDate = text(source.rideDate);
     if (rideDate !== '') row.ride_date = rideDate;
@@ -352,7 +357,8 @@ function formatDepartAt(date) {
 }
 
 // 发起人修改骑行路线（文字描述 + 地图坐标点）。只有发起人可操作，真实云端由 RLS 兜底。
-function updateRoute(activity, session, routeText, points) {
+// path：前端即时算出的真实沿路坐标串；仅在成功时传入覆盖，失败不传则保留旧路线曲线。
+function updateRoute(activity, session, routeText, points, path) {
     if (!activity || !activity.id) {
         return Promise.resolve({ data: null, error: { code: 'INVALID_ID', message: '活动不存在' } });
     }
@@ -364,10 +370,14 @@ function updateRoute(activity, session, routeText, points) {
     if (activity.ownerId && activity.ownerId !== uid) {
         return Promise.resolve({ data: null, error: { code: 'NO_PERMISSION', message: '只有发起人可以修改路线' } });
     }
-    return access.update(activity.id, {
+    const patch = {
         route: typeof routeText === 'string' ? routeText.trim() : '',
         routePoints: Array.isArray(points) ? points : [],
-    });
+    };
+    if (Array.isArray(path) && path.length >= 2) {
+        patch.routePath = path; // toRow 会序列化到 route_path 列
+    }
+    return access.update(activity.id, patch);
 }
 
 // 发起人延迟出发：把出发时间往后推 minutes 分钟，累加延迟次数。
@@ -467,6 +477,20 @@ function autoEndIfOverdue(activity, session) {
     return end(activity, session, 'auto');
 }
 
+// 发起人身份判定（前端口径，安全边界仍由云端 RLS 保证）：
+// owner_id 精确匹配优先；历史 anon 脏数据用「会话昵称 === 发布人快照名」兜底，
+// 与 detail 页 refreshJoined 的 isOwner 判定保持同一口径。
+function ownerMatches(activity, session) {
+    const user = session && session.user ? session.user : {};
+    const uid = user.id ? String(user.id) : '';
+    if (!uid) return false;
+    const ownerId = activity && activity.ownerId ? String(activity.ownerId) : '';
+    if (ownerId === uid) return true;
+    const missing = !ownerId || ownerId === 'anon' || ownerId === 'undefined' || ownerId === 'null';
+    const myName = user.name || '';
+    return !!(missing && myName && String((activity && activity.ownerName) || '') === myName);
+}
+
 // 发起权转交：发起人无法到达时，把活动交给一名接任报名者。
 // 云端 RLS 限定只有当前 owner 能改，且新 owner 必须在本活动报名名单内——转给外人会被拒绝。
 // 同时更新 owner_name/owner_avatar 快照，让新发起人在各处正确显示。
@@ -482,7 +506,7 @@ function transferOwner(activity, session, successor) {
     if (!uid) {
         return Promise.resolve({ data: null, error: { code: 'NO_SESSION', message: '请先登录' } });
     }
-    if (activity.ownerId && activity.ownerId !== uid) {
+    if (!ownerMatches(activity, session)) {
         return Promise.resolve({ data: null, error: { code: 'NO_PERMISSION', message: '只有发起人可以转交' } });
     }
     return access.update(activity.id, {
@@ -507,7 +531,7 @@ function cancelRide(activity, session) {
     if (!uid) {
         return Promise.resolve({ data: null, error: { code: 'NO_SESSION', message: '请先登录' } });
     }
-    if (activity.ownerId && activity.ownerId !== uid) {
+    if (!ownerMatches(activity, session)) {
         return Promise.resolve({ data: null, error: { code: 'NO_PERMISSION', message: '只有发起人可以取消' } });
     }
     return access.update(activity.id, {

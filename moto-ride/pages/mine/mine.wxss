@@ -154,6 +154,24 @@
     background: linear-gradient(180deg, #ff9a6b 0%, #ff5a1f 100%);
 }
 
+/* 历史活动右侧的活动记录公开开关（与资料页原样式一致） */
+.record-privacy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+}
+
+.record-privacy-label {
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.record-privacy switch {
+    transform: scale(0.75);
+    transform-origin: right center;
+}
+
 /* 轻量空提示：单组列表为空但页面整体非空时使用 */
 .list-empty-hint {
     display: block;

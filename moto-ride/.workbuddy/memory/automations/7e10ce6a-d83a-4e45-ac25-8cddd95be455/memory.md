@@ -60,3 +60,65 @@
 - 【重要坑】本次 `sqlBase64` 整串手工传参连续 2 次报 `illegal base64 data`（byte 1474 / byte 120）：长串复制时把 `ImxuZyI6`（lng 片段）误写成其他形式、且 fold 拼接时混入空格。历史多次成功是运气好，长串整体复制不可靠。
 - 解决方案：改用**分段字符串拼接写回**。用 node 把 JSON 按每 10 点切成 7 段，生成 `SEG1: SET route_path='[...'` + `SEG2~6: SET route_path = route_path || '...'` + `SEG7: ...']'`，每段约 340 字符，用明文 `sql` 参数逐段顺序执行，7 段全部成功。此法对长 JSON 写回更稳，后续优先采用。
 - 验证：`SELECT id, length(route_path), json_array_length(route_path::json), length(route_points)` → id=13, len=2253, pts=65, rp_len=212，写回完整且 route_points 未改动。未产出需交付的成品文件。
+
+## 2026-11-23 11:16 (GMT+8)
+- 查询 rides：2 场待算路活动（id=13 旧活动 3 途经点；id=14 新活动 3 途经点：京馆涮北京馆涮羊肉(管城区委店) → 正商·航海广场A座 → 小龙池）。
+- 覆盖写入 routes_input.json（含 2 条）；脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点、id=14 生成 180 点（已达 180 抽稀上限），routes_output.b64 共 11488 字节。
+- 【长串写回】因 b64 超长沿用分段明文 SQL 拼接：用 node 按每 1000 字符切 10 段（id13×3 + id14×7），逐段 `sql` 参数顺序执行。
+- 【新坑】分段时手工把某段末尾的 SQL 结束单引号 `'` 误写成 `"`，导致 `unterminated quoted string` 报错（未产生写入）；对照脚本输出修正该段后重跑成功。教训：分段末尾常恰好切在 `\"lng` 之类半截 token，收尾的 `'` 极易漏写/写错，粘贴时务必核对每段首尾。
+- 验证（加强版）：DB 查询 id/len/pts/md5/rp_len → id=13 len=2253 pts=65 md5=dbdfe61323c81ca08a8461a93415743d rp_len=212；id=14 len=6270 pts=180 md5=2251c11c02a9ca5cbc66f97d02dd1b8e rp_len=195。两场 md5 与本地 routes_output.sql 提取的 JSON 完全一致，零截断零篡改，route_points 未改动。
+- 备注：新增 md5 校验作为写回后验证手段，比仅看 len>0 更可靠，后续沿用。未产出需交付的成品文件。
+
+## 2026-11-23 12:19 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与此前 09:00/10:10/11:16 的 id=13 相同，纯幂等重算。
+- 覆盖写入 routes_input.json（仅 id=13，替换上次 13+14）；脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，routes_output.b64 共 3104 字节。
+- 写回：沿用分段明文 SQL（临时 node 脚本按每 10 点切 7 段，SEG1 用 `=`、SEG2~7 用 `route_path ||`），逐段执行全部成功。
+- 验证：id=13 len=2253 pts=65 md5=dbdfe61323c81ca08a8461a93415743d rp_len=212；本地 routes_output.sql 提取 JSON 的 md5/长度完全一致，零截断零篡改，route_points 未改动。
+- 备注：临时脚本 _gen_segments_tmp.js/_segments_tmp.json 用后已删除。未产出需交付的成品文件。
+
+## 2026-11-23 13:21 (GMT+8)
+- 查询 rides：2 场待算路活动（id=13 旧活动 3 途经点；id=15 新活动 3 途经点：正商·航海广场A座 → 杨记清芳牛肉拉面(朝凤路店) → 小龙池，末段约 40km 长距离）。
+- 覆盖写入 routes_input.json（含 2 条）；脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点，id=15 生成 180 点（达上限），routes_output.b64 共 11480 字节。本地 md5：id13=dbdfe61323c81ca08a8461a93415743d，id15=a499e85a43b2e3c483aa5acc3fe04c33。
+- 写回：沿用分段明文 SQL（每 700 字符切段，id13×4 + id15×9 共 13 段），逐段顺序执行。
+- 【新坑·务必核对】id15 第 1 段末尾手工传参时漏写 `{"` 两字符（正确收尾应为 `...113.726825},{"'`，误写成 `...113.726825},'`），导致拼接后 len=6262（少 2）、JSON 非法、`route_path::json` 报 DATABASE_22P02。定位法：用 `position('坏子串' in route_path)` 找到偏移 687 确认在第 1 段末尾；修复法：`UPDATE rides SET route_path = replace(route_path,'113.726825},lat"','113.726825},{"lat"') WHERE id=15` 精准补回。教训：分段收尾若切在 `{"` 处，两个字符极易漏，粘贴后务必按 node 打印的 HEAD/TAIL（JSON.stringify 显示）逐段核对首尾。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6... rp_len=212；id=15 len=6264 pts=180 md5=a499e8... rp_len=210，两场 md5 均与本地一致、JSON 合法、route_points 未改动。
+- 备注：临时 _segments_tmp.json 用后已删除。未产出需交付的成品文件。
+
+## 2026-11-23 14:30 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与此前多次 id=13 相同，纯幂等重算。
+- 覆盖写入 routes_input.json（原含 id=13+15，本次仅 id=13）；脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，本地 JSON len=2253 md5=dbdfe61323c81ca08a8461a93415743d，routes_output.b64 共 3104 字节。
+- 写回：本次 `cat` 读取 b64 单行完整，直接以 sqlBase64 整串传参一次成功（返回 []），未再出现 illegal base64 data。
+- 验证：id=13 len=2253 pts=65 md5=dbdfe61323c81ca08a8461a93415743d rp_len=212，与本地 md5 完全一致、JSON 合法、route_points 未改动。
+- 备注：未产出需交付的成品文件。
+
+## 2026-11-23 15:31 (GMT+8)
+- 查询 rides：2 场待算路活动（id=13 幂等重算 3 途经点；id=16 新活动 3 途经点：正商·航海广场A座 → 小龙池 → 山生有杏度假酒店）。
+- 覆盖写入 routes_input.json（含 2 条）；脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点，id=16 生成 180 点（达上限），routes_output.b64 共 11488 字节。本地 md5：id13=dbdfe61323c81ca08a8461a93415743d(len2253)，id16=db481e1211ae6e065317b7fb8d29e74c(len6270)。
+- 写回：因 b64 超长沿用分段明文法——node 按每 1000 字符切 10 段（id13×3 + id16×7），SEG1/SEG4 用 `=`，其余用 `route_path ||`，逐段以 sqlBase64 顺序执行，10 段全部成功。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212；id=16 len=6270 pts=180 md5=db481e… rp_len=205。两场 md5 与本地完全一致、JSON 合法、route_points 未改动。临时分段文件 _seg*.b64 用后已删除。
+- 备注：未产出需交付的成品文件。
+
+## 2026-11-23 16:35 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与此前 09:00/10:10/12:19/14:30 的 id=13 相同，纯幂等重算；id=16 已不在待算路列表。
+- 覆盖写入 routes_input.json（从 id=13+16 收敛为仅 id=13）；脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，本地 JSON len=2253 md5=dbdfe61323c81ca08a8461a93415743d，routes_output.b64 共 3104 字节。
+- 写回：`cat` 读取 b64 单行完整，直接以 sqlBase64 整串传参一次成功（返回 []），未出现 illegal base64 data。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe61323c81ca08a8461a93415743d rp_len=212，与本地 md5 完全一致、JSON 合法、route_points 未改动。
+- 备注：未产出需交付的成品文件。
+
+## 2026-11-23 17:56 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与此前多次 id=13 相同，纯幂等重算。
+- 覆盖写入 routes_input.json（幂等）；脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，本地 JSON len=2253 md5=dbdfe61323c81ca08a8461a93415743d，routes_output.b64 共 3104 字节。
+- 写回：`cat` 读取 b64 单行完整，直接以 sqlBase64 整串传参一次成功（返回 []），未出现 illegal base64 data。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe61323c81ca08a8461a93415743d rp_len=212，与本地 md5 完全一致、JSON 合法、route_points 未改动。
+- 备注：未产出需交付的成品文件。
+
+## 2026-11-23 18:1x (GMT+8) — 手动补算被直线污染的活动 id=17
+- 背景：用户反馈真机路线仍显示直线。排查发现 id=17「小龙池666」的 route_path 只有 186 字符/3 个带 name 的关键点（直线），
+  而老活动 id=10~16 都是 6000+ 字符真实曲线。根因=此前新增的「即时算路」方案（route-planner.js + map-config.js，走 wx.request 腾讯 API）
+  因代开发账号配不了服务器域名在真机失败，失败兜底把关键点直线写进了 route_path，盖住了后台曲线。
+- 处理：查询有 route_points 的活动得到 id=13 + id=17；写入 routes_input.json；脚本正常算出 id=13=65 点、id=17=180 点；
+  用 node 按 id 拆成两条独立 UPDATE（各生成短 b64）分别写回，避免长串手抄出错。
+- 验证：id=13 len=2253 pts=65；id=17 len=6258 pts=180（已由直线变为真实曲线），route_points 未改动。
+- 代码修复（防复发）：route-planner.js 的 planRoute 改为「任一段失败即返回空数组」，joinSegments 去掉关键点直线兜底，
+  保证失败绝不把直线写进 route_path；check-route-planner.js 断言同步更新，30 项全 PASS。
+- 提醒：真机即时算路仍不可用（域名硬约束），曲线主要靠本 automation 每小时算 + 详情页 2s 轮询，属既定折中。

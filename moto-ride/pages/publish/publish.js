@@ -1,5 +1,6 @@
 const store = require('../../utils/ride-store');
 const cityStore = require('../../utils/city-store');
+const routePlanner = require('../../utils/route-planner');
 
 const BIKE_TYPES = ['不限车型', '街车', '跑车', '巡航', '复古', 'ADV', '踏板'];
 
@@ -42,10 +43,10 @@ function defaultMeetTime() {
 }
 
 // 把路线坐标点转成地图组件所需的 markers / polyline / 视野中心。
-// 起点绿色、终点红色、途经橙色；polyline 按选点顺序连线。
-function routeMapView(points) {
+// 起点绿色、终点红色、途经橙色；path 为真实沿路坐标串时优先画曲线，否则关键点直线兜底。
+function routeMapView(points, path) {
     const pts = Array.isArray(points) ? points : [];
-    if (!pts.length) return { routeMarkers: [], routeLines: [], routeCenterLat: 39.9042, routeCenterLng: 116.4074, routeScale: 11 };
+    if (!pts.length) return { routeMarkers: [], routeLines: [], routeIncludePoints: [], routeCenterLat: 39.9042, routeCenterLng: 116.4074, routeScale: 11 };
     const markers = pts.map(function (p, i) {
         const isStart = i === 0;
         const isEnd = i === pts.length - 1 && pts.length > 1;
@@ -65,16 +66,45 @@ function routeMapView(points) {
             },
         };
     });
-    const lines = pts.length > 1
-        ? [{ points: pts.map(function (p) { return { latitude: p.lat, longitude: p.lng }; }), color: '#ff5a1f', width: 6, dottedLine: false }]
+    // 优先真实路线点串；无则用关键点直线兜底
+    const pathPts = Array.isArray(path) ? path : [];
+    const isRealPath = pathPts.length >= 2;
+    const linePts = isRealPath ? pathPts : pts;
+    const lineGeo = linePts.map(function (p) { return { latitude: p.lat, longitude: p.lng }; });
+    // 发布时即时算路在真机多会失败，routePath 为空：用关键点虚线示意，不算"生硬直线"，后台算好后详情页自动切实线曲线。
+    const lines = linePts.length > 1
+        ? [{ points: lineGeo, color: isRealPath ? '#ff5a1f' : '#ff9a6b', width: isRealPath ? 6 : 4, dottedLine: !isRealPath, arrowLine: false }]
         : [];
-    const mid = pts[Math.floor(pts.length / 2)];
+    // 按整条线路算视野：跨度越大 scale 越小，保证曲线完整可见。
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    for (const p of linePts) {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lng < minLng) minLng = p.lng;
+        if (p.lng > maxLng) maxLng = p.lng;
+    }
+    const midLat = (minLat + maxLat) / 2;
+    const lngSpanAdj = (maxLng - minLng) * Math.max(0.4, Math.cos(midLat * Math.PI / 180));
+    const span = Math.max(maxLat - minLat, lngSpanAdj);
+    let scale = 13;
+    if (span > 8) scale = 3;
+    else if (span > 4) scale = 4;
+    else if (span > 2) scale = 5;
+    else if (span > 1) scale = 6;
+    else if (span > 0.5) scale = 7;
+    else if (span > 0.25) scale = 8;
+    else if (span > 0.12) scale = 9;
+    else if (span > 0.06) scale = 10;
+    else if (span > 0.03) scale = 11;
+    else if (span > 0.015) scale = 12;
+    if (linePts.length <= 1) scale = 16;
     return {
         routeMarkers: markers,
         routeLines: lines,
-        routeCenterLat: mid.lat,
-        routeCenterLng: mid.lng,
-        routeScale: pts.length > 1 ? 13 : 15,
+        routeIncludePoints: lineGeo,
+        routeCenterLat: (minLat + maxLat) / 2,
+        routeCenterLng: (minLng + maxLng) / 2,
+        routeScale: scale,
     };
 }
 
@@ -145,9 +175,12 @@ Page({
             maxRiders: '8',
             note: '',
         },
-        // 地图规划路线：坐标点列表 + 地图组件视图
+        // 地图规划路线：关键点 + 真实沿路坐标串 + 地图组件视图
+        routePath: [],
+        routePlanning: false,
         routeMarkers: [],
         routeLines: [],
+        routeIncludePoints: [],
         routeCenterLat: 39.9042,
         routeCenterLng: 116.4074,
         routeScale: 11,
@@ -226,15 +259,54 @@ Page({
     },
 
     // ===== 骑行路线规划：在微信地图上依次选点，连成路线 =====
+    // 先用关键点立刻画出直线（即时反馈），再异步算真实道路曲线覆盖。
     syncRouteMap() {
-        const v = routeMapView(this.data.form.routePoints);
+        const pts = this.data.form.routePoints || [];
+        const v = routeMapView(pts, this.data.routePath);
         this.setData({
             routeMarkers: v.routeMarkers,
             routeLines: v.routeLines,
+            routeIncludePoints: v.routeIncludePoints,
             routeCenterLat: v.routeCenterLat,
             routeCenterLng: v.routeCenterLng,
             routeScale: v.routeScale,
         });
+        this.replanRoute();
+    },
+
+    // 选点变化后即时重算真实路线。用递增 token 丢弃过期结果（防抖 + 竞态保护）：
+    // 用户连续加点/删点时，只认最后一次的算路结果，避免旧结果把新路线覆盖回去。
+    async replanRoute() {
+        const token = (this._routePlanToken || 0) + 1;
+        this._routePlanToken = token;
+        const pts = (this.data.form.routePoints || []).slice();
+        if (pts.length < 2 || !routePlanner) return;
+        // 每次重算先清掉旧曲线，回到关键点直线，避免展示已失效的路线
+        if (this.data.routePath.length) {
+            this.setData({ routePath: [] });
+            const base = routeMapView(pts, []);
+            this.setData({
+                routeLines: base.routeLines,
+                routeIncludePoints: base.routeIncludePoints,
+                routeCenterLat: base.routeCenterLat,
+                routeCenterLng: base.routeCenterLng,
+                routeScale: base.routeScale,
+            });
+        }
+        this.setData({ routePlanning: true });
+        const path = await routePlanner.planRoute(pts);
+        if (token !== this._routePlanToken) return; // 已有更新的重算，丢弃本次结果
+        this.setData({ routePath: path, routePlanning: false });
+        if (path.length >= 2) {
+            const v = routeMapView(pts, path);
+            this.setData({
+                routeLines: v.routeLines,
+                routeIncludePoints: v.routeIncludePoints,
+                routeCenterLat: v.routeCenterLat,
+                routeCenterLng: v.routeCenterLng,
+                routeScale: v.routeScale,
+            });
+        }
     },
 
     // 在地图上新增一个途经点（用微信原生选点，和发送位置一致）。
@@ -467,6 +539,9 @@ Page({
                 maxRiders: Number(this.data.form.maxRiders),
                 // 车型多选落库为顿号串，详情页/活动卡直接显示"街车、ADV"
                 bikeType: (this.data.form.bikeTypes || []).join('、') || '不限车型',
+                // 即时算出的真实沿路坐标：写入后详情页发布即显示曲线，不必等每小时任务。
+                // 未配 key / 算路失败时为空，toRow 会跳过该列，交给服务端任务兜底。
+                routePath: this.data.routePath || [],
             });
             delete form.bikeTypes;
             const result = await store.create(form, session && session.session);
@@ -510,6 +585,14 @@ Page({
             locationMode: 'map',
             calendarOpen: false,
             formError: '',
+            routePath: [],
+            routeMarkers: [],
+            routeLines: [],
+            routeIncludePoints: [],
+            routeCenterLat: 39.9042,
+            routeCenterLng: 116.4074,
+            routeScale: 11,
         });
+        this._routePlanToken = (this._routePlanToken || 0) + 1; // 作废未完成的算路回调
     },
 });

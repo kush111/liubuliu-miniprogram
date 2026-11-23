@@ -6,7 +6,7 @@
 
     <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
         <view class="brand">
-            <text class="brand-name">溜车</text>
+            <text class="brand-name">溜车不</text>
             <text class="brand-slogan">登录后查看你报名和发起的活动</text>
         </view>
         <login-panel bind:signedin="onSignedIn" />
@@ -67,29 +67,35 @@
                 </view>
             </view>
 
-            <!-- 区块二：历史活动（已出发/已取消），为空则连标题一并隐藏 -->
-            <block wx:if="{{historyRides.length > 0}}">
-                <view class="section-title"><view class="section-title-mark"></view>历史活动</view>
-                <view class="my-list">
-                    <view
-                        class="my-item"
-                        wx:for="{{historyRides}}"
-                        wx:key="id"
-                        data-id="{{item.id}}"
-                        bindtap="openDetail"
-                    >
-                        <view class="my-item-main">
-                            <view class="my-item-title-row">
-                                <text class="my-item-title">{{item.title}}</text>
-                                <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
-                                <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
-                            </view>
-                            <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
-                        </view>
-                        <text class="my-item-arrow">›</text>
-                    </view>
+            <!-- 区块二：历史活动（已出发/已取消）+ 活动记录公开开关 -->
+            <view class="section-title">
+                <view class="section-title-mark"></view>
+                <text>历史活动</text>
+                <view class="record-privacy">
+                    <text class="record-privacy-label">{{recordsPublic ? '公开记录' : '不显示记录'}}</text>
+                    <switch checked="{{recordsPublic}}" bindchange="onRecordsPublicChange" color="#ff5a1f" />
                 </view>
-            </block>
+            </view>
+            <view class="list-empty-hint" wx:if="{{historyRides.length === 0}}">暂无历史活动</view>
+            <view class="my-list" wx:else>
+                <view
+                    class="my-item"
+                    wx:for="{{historyRides}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="openDetail"
+                >
+                    <view class="my-item-main">
+                        <view class="my-item-title-row">
+                            <text class="my-item-title">{{item.title}}</text>
+                            <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
+                            <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
+                        </view>
+                        <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
+                    </view>
+                    <text class="my-item-arrow">›</text>
+                </view>
+            </view>
         </block>
 
         <button class="signout-button" bindtap="signOut">退出登录</button>

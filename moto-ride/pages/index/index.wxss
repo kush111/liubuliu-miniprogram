@@ -59,11 +59,12 @@
 }
 
 .top-brand-name {
-    font-size: 52rpx;
+    font-size: 46rpx;
     font-weight: 800;
-    letter-spacing: 4rpx;
+    letter-spacing: 2rpx;
     color: #1b1d21;
     line-height: 1.1;
+    white-space: nowrap;
 }
 
 .top-brand-underline {
@@ -1091,4 +1092,15 @@
     text-align: center;
     font-size: 21rpx;
     color: #a8aeb8;
+}
+
+/* 分享封面海报画布：移出可视区但仍可绘制，避免遮挡页面 */
+.share-poster-canvas {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 600px;
+    height: 480px;
+    pointer-events: none;
+    z-index: -1;
 }

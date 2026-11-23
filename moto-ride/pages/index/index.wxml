@@ -1,4 +1,7 @@
 <view class="page">
+    <!-- 分享封面海报画布：离屏预生成当前活动的专属封面，好友看到的是活动而不是首页 -->
+    <canvas type="2d" id="sharePoster" class="share-poster-canvas"></canvas>
+
     <!-- 登录中 -->
     <view class="state-card" wx:if="{{authState === 'checking'}}">
         <view class="spinner"></view>
@@ -13,7 +16,7 @@
             <text>演示模式 · 微信一键登录，数据仅存本机</text>
         </view>
         <view class="brand">
-            <text class="brand-name">溜车</text>
+            <text class="brand-name">溜车不</text>
             <view class="brand-underbar"></view>
             <text class="brand-slogan">约上队友，一起出发</text>
         </view>
@@ -30,7 +33,7 @@
         <!-- 顶部：品牌 + 天气 + 城市胶囊（简约清爽风） -->
         <view class="top-header">
             <view class="top-brand">
-                <text class="top-brand-name">溜车</text>
+                <text class="top-brand-name">溜车不</text>
                 <view class="top-brand-underline"></view>
             </view>
             <view class="top-right">
@@ -156,7 +159,7 @@
                         data-name="{{m.name}}"
                         catchtap="openMember"
                     >
-                        <image wx:if="{{m.avatarUrl}}" class="member-avatar-img" src="{{m.avatarUrl}}" mode="aspectFill" />
+                        <image wx:if="{{m.avatarUrl}}" class="member-avatar-img" src="{{m.avatarUrl}}" mode="aspectFill" lazy-load="true" />
                         <view wx:else class="member-avatar-fallback avatar-{{m.genderClass}}">{{m.initial}}</view>
                         <text wx:if="{{m.genderClass !== 'unknown'}}" class="member-gender-dot gender-dot-{{m.genderClass}}"></text>
                     </view>

@@ -40,9 +40,12 @@
                         scale="{{routeScale}}"
                         markers="{{routeMarkers}}"
                         polyline="{{routeLines}}"
+                        include-points="{{routeIncludePoints}}"
                         show-location
                     ></map>
                     <view class="route-map-hint" wx:if="{{form.routePoints.length === 0}}">还没有途经点 · 点下方按钮在地图上选点</view>
+                    <view class="route-map-calc" wx:if="{{routePlanning}}">正在规划沿道路路线…</view>
+                    <view class="route-map-hint" wx:if="{{form.routePoints.length > 0 && !routePlanning && !routePath.length}}">虚线为途经点示意 · 发布后自动完善为贴路路线</view>
                 </view>
 
                 <view class="route-point-list" wx:if="{{form.routePoints.length > 0}}">

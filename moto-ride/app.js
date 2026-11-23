@@ -16,8 +16,11 @@ function readProfile() {
 
 App({
     globalData: {
-        appName: '溜车',
+        appName: '溜车不',
         isDemo: isDemo,
+        // 从活动成员列表点头像进他人资料页时，临时带一份列表里已解析出的头像做兜底
+        // （对方头像可能只存在报名快照/本地会话里，云端 user_profiles 尚无头像）。
+        memberAvatarHints: {},
     },
 
     // 会话缓存：登录或退出后重置，避免各页面重复请求会话。
@@ -31,8 +34,17 @@ App({
                     if (profile.nickname) user.name = profile.nickname;
                     if (profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
                     user.provider = 'wechat';
+                    return result;
                 }
-                return result;
+                // 冷启动（尤其从分享链接直达详情页、不经过首页 restore）时，
+                // SDK 可能尚未恢复会话而返回空。空结果绝不缓存：否则后续轮询一直拿到
+                // 这个空值，uid 恒为空 → 已报名用户被误判为未报名、满员时无法操作。
+                this.sessionPromise = null;
+                return result && result.error ? result : { session: null, error: null };
+            }).catch(err => {
+                // 请求失败同样不缓存，给下次调用（含轮询）重试机会。
+                this.sessionPromise = null;
+                return { session: null, error: err };
             });
         }
         return this.sessionPromise;

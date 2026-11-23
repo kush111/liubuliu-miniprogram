@@ -106,7 +106,10 @@ function addJoiner(rideId, ride, user) {
     const key = String(rideId);
     const list = Array.isArray(joinerCache[key]) ? joinerCache[key] : [];
     const uid = String(user.id);
-    if (list.some(item => String(item.id) === uid)) return;
+    // 去重口径必须与 listJoiners 一致：云端 fromRow 的记录 id 是数据库自增 id，
+    // 真正的用户标识在 userId（owner_id）。只比 item.id 会漏判 → 重复报名产生重复记录、
+    // 人数虚高（影响满员判断与签到汇总）。本地新加的行 id 可能为空，故两种字段都比对。
+    if (list.some(item => String(item.userId || item.id) === uid)) return;
     const row = {
         rideId: key,
         userId: uid,
