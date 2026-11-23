@@ -205,8 +205,8 @@ Page({
         if (ride.rideDate) parts.push(ride.rideDate + (ride.meetTime ? ' ' + ride.meetTime : ''));
         if (ride.city) parts.push(ride.city);
         const title = parts.length
-            ? '溜车不 · ' + parts.join(' · ') + '，一起来！'
-            : '溜车不 · 发现一场活动，邀请你一起出发';
+            ? '溜车 · ' + parts.join(' · ') + '，一起来！'
+            : '溜车 · 发现一场活动，邀请你一起出发';
         return {
             title: title,
             path: '/pages/detail/detail?id=' + this.data.rideId + '&from=share',
@@ -331,7 +331,7 @@ Page({
         });
     },
 
-    // 点击报名成员：查看对方溜车不资料（含履约记录）
+    // 点击报名成员：查看对方溜车资料（含履约记录）
     openMember(event) {
         const d = event.currentTarget.dataset;
         const id = encodeURIComponent(d.id || '');

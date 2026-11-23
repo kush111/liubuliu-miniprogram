@@ -2,7 +2,7 @@
     <!-- 登录中 -->
     <view class="state-card" wx:if="{{authState === 'checking'}}">
         <view class="spinner"></view>
-        <text class="state-title">正在连接溜车不社区</text>
+        <text class="state-title">正在连接溜车社区</text>
         <text class="state-description">请稍候…</text>
     </view>
 
@@ -13,7 +13,7 @@
             <text>演示模式 · 微信一键登录，数据仅存本机</text>
         </view>
         <view class="brand">
-            <text class="brand-name">溜车不</text>
+            <text class="brand-name">溜车</text>
             <view class="brand-underbar"></view>
             <text class="brand-slogan">约上队友，一起出发</text>
         </view>
@@ -30,7 +30,7 @@
         <!-- 顶部：品牌 + 天气 + 城市胶囊（简约清爽风） -->
         <view class="top-header">
             <view class="top-brand">
-                <text class="top-brand-name">溜车不</text>
+                <text class="top-brand-name">溜车</text>
                 <view class="top-brand-underline"></view>
             </view>
             <view class="top-right">
@@ -84,7 +84,7 @@
 
         <view class="state-card" wx:elif="{{viewState === 'empty' && dateFilter !== 'all'}}">
             <text class="state-icon">📅</text>
-            <text class="state-title">这个日期暂无溜车不活动</text>
+            <text class="state-title">这个日期暂无溜车活动</text>
             <text class="state-description">换个日期看看，或切换城市 / 自己发起一场</text>
             <view class="state-actions">
                 <button class="state-button" bindtap="resetDateFilter">查看全部日期</button>
@@ -94,19 +94,19 @@
 
         <view class="state-card" wx:elif="{{viewState === 'empty' && currentCity !== '全国'}}">
             <text class="state-icon">🔍</text>
-            <text class="state-title">{{currentCity}} 暂无溜车不活动</text>
-            <text class="state-description">点右上角城市按钮切换城市，或发起当地第一场溜车不</text>
+            <text class="state-title">{{currentCity}} 暂无溜车活动</text>
+            <text class="state-description">点右上角城市按钮切换城市，或发起当地第一场溜车</text>
             <view class="state-actions">
                 <button class="state-button" bindtap="changeCity">切换城市</button>
-                <button class="state-button state-button-ghost" bindtap="goPublish">发起溜车不</button>
+                <button class="state-button state-button-ghost" bindtap="goPublish">发起溜车</button>
             </view>
         </view>
 
         <view class="state-card" wx:elif="{{viewState === 'empty'}}">
             <text class="state-icon">🏍️</text>
-            <text class="state-title">还没有溜车不活动</text>
-            <text class="state-description">成为第一个发起溜车不的摩友吧</text>
-            <button class="state-button" bindtap="goPublish">发起溜车不</button>
+            <text class="state-title">还没有溜车活动</text>
+            <text class="state-description">成为第一个发起溜车的摩友吧</text>
+            <button class="state-button" bindtap="goPublish">发起溜车</button>
         </view>
 
         <view class="state-card" wx:elif="{{viewState === 'error'}}">
@@ -220,7 +220,7 @@
             >
                 <text class="city-nationwide-icon">🌐</text>
                 <view class="city-nationwide-body">
-                    <text class="city-nationwide-title">全国 · 查看所有溜车不</text>
+                    <text class="city-nationwide-title">全国 · 查看所有溜车</text>
                     <text class="city-nationwide-sub">不限城市，发现全部活动</text>
                 </view>
                 <text class="city-nationwide-check">{{currentCity === '全国' ? '✓' : '›'}}</text>
@@ -282,9 +282,9 @@
     <view class="pledge-mask" wx:if="{{pledgeOpen}}" catchtap="noop">
         <view class="pledge-panel" catchtap="noop">
             <view class="pledge-accent"></view>
-            <view class="pledge-badge">🛡 溜车不公约</view>
+            <view class="pledge-badge">🛡 溜车公约</view>
             <text class="pledge-title">出发前，先说好</text>
-            <text class="pledge-sub">溜车不靠大家守规矩，才能一直玩下去</text>
+            <text class="pledge-sub">溜车靠大家守规矩，才能一直玩下去</text>
 
             <view class="pledge-list">
                 <view class="pledge-item">

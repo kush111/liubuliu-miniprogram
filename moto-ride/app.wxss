@@ -16,7 +16,7 @@ button::after {
     border: none;
 }
 
-/* ===== 溜车不 · 统一设计令牌（Sliding Design Tokens） =====
+/* ===== 溜车 · 统一设计令牌（Sliding Design Tokens） =====
    WXSS 变量兼容性有限，统一用具体值；此处为全站唯一配色准则，各页面向此靠拢。
 
    ● 品牌主色（=小程序图标橙，全站唯一行动色）

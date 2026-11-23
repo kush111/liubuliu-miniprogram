@@ -16,7 +16,7 @@ function readProfile() {
 
 App({
     globalData: {
-        appName: '溜车不',
+        appName: '溜车',
         isDemo: isDemo,
     },
 

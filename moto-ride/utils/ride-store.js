@@ -1,4 +1,4 @@
-// 溜车不活动数据访问层：只依赖 utils/cloud.js 的唯一客户端实例。
+// 溜车活动数据访问层：只依赖 utils/cloud.js 的唯一客户端实例。
 // owner_id 由服务端 DEFAULT auth.uid() 与 RLS 决定，前端不注入、不手传。
 // 所有方法统一返回 { data, error }，不 reject。
 

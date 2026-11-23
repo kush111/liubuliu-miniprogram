@@ -1,5 +1,5 @@
-// 溜车不资料数据层（云端版）：性别、车型、照片、历史评价存云端 user_profiles 表。
-// 所有人可读（查看溜车不资料），仅 owner 可写；owner_id 由服务端 DEFAULT auth.uid() 决定。
+// 溜车资料数据层（云端版）：性别、车型、照片、历史评价存云端 user_profiles 表。
+// 所有人可读（查看溜车资料），仅 owner 可写；owner_id 由服务端 DEFAULT auth.uid() 决定。
 // 性别在注册时勾选一次，写入即锁定，之后不可更改（gender_locked 字段）。
 //
 // 读写模型：页面同步 get() 读内存缓存用于渲染；页面加载时 await load()/loadMany()
