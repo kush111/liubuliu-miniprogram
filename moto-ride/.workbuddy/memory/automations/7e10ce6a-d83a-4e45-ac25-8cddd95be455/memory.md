@@ -47,3 +47,9 @@
 - 覆盖写入 routes_input.json（幂等）；脚本执行成功，OSRM 算路正常、无兜底告警；生成 180 个路线点，routes_output.b64 单行约 8448 字节。
 - 写回：sqlBase64 批量 UPDATE 成功（返回 []）；验证 `SELECT id, length(route_path)` → id=12, len=6262（>0），route_points 未改动。
 - 备注：`cat scripts/routes_output.b64` 单行读取完整未截断，直接作为 sqlBase64 传参成功。未产出需交付的成品文件。
+
+## 2026-11-23 09:00 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 个途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州）。首次出现 3 途经点活动。
+- 覆盖写入 routes_input.json；脚本执行成功，OSRM 算路正常、无兜底告警；生成 65 个路线点（3 点路线，抽稀后仍 ≤180），routes_output.b64 共 3104 字节。
+- 写回：sqlBase64 批量 UPDATE 成功（返回 []）；验证 `SELECT id, length(route_path)` → id=13, len=2253（>0），写回确认成功，route_points 未改动。
+- 备注：`cat scripts/routes_output.b64` 单行完整读取，直接传参成功。未产出需交付的成品文件。
