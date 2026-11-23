@@ -60,8 +60,9 @@ Page({
         store.listJoined(userId).then(result => {
             if (result.error) return;
             const rides = Array.isArray(result.data) ? result.data : [];
-            const activeRides = rides.filter(r => r.status !== 'ended');
-            const historyRides = rides.filter(r => r.status === 'ended');
+            // 已出发、已取消都归入历史；取消的活动不计违约（无结算记录）。
+            const activeRides = rides.filter(r => r.status !== 'ended' && r.status !== 'cancelled');
+            const historyRides = rides.filter(r => r.status === 'ended' || r.status === 'cancelled');
             this.setData({ activeRides, historyRides, myCount: rides.length });
         });
     },

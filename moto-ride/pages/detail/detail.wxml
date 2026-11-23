@@ -13,10 +13,11 @@
 
     <view class="detail" wx:else>
         <view class="ended-banner" wx:if="{{ended}}">
-            <text class="ended-banner-icon">🏍</text>
+            <text class="ended-banner-icon">{{cancelled ? '🚫' : '🏍'}}</text>
             <view class="ended-banner-body">
-                <text class="ended-banner-title">已出发</text>
-                <text class="ended-banner-sub">{{ride.endedByName}} 已确认出发 · 不再出现在发现页</text>
+                <text class="ended-banner-title">{{cancelled ? '活动已取消' : '已出发'}}</text>
+                <text class="ended-banner-sub" wx:if="{{cancelled}}">发起人无法到达且无人接手 · 本场不计违约</text>
+                <text class="ended-banner-sub" wx:else>{{ride.endedByName}} 已确认出发 · 不再出现在发现页</text>
             </view>
         </view>
 

@@ -101,7 +101,8 @@ Page({
         markingAbsent: false, // 「无法到达」提交防重
         // 活动结束（发起人确认后从发现页移除）
         isOwner: false, // 当前用户是否发起人
-        ended: false, // 活动是否已出发
+        ended: false, // 活动是否已关闭（已出发或已取消）
+        cancelled: false, // 是否为取消状态（仅用于横幅文案）
         ending: false, // 结束操作中
         // 骑行路线地图缩略图 / 发起人编辑
         routeMapOpen: false,
@@ -286,7 +287,10 @@ Page({
         // 发起人发布时已自动写入报名名单，统一视为"已参加"：不会出现报名自己活动
         const joined = store.isJoined(uid, this.data.rideId) || isOwner;
         const isParticipant = joined || isOwner;
-        const ended = !!(ride && ride.status === 'ended');
+        // ended 统一表示"活动已关闭"：已出发或已取消都锁定报名/签到/出发操作。
+        // cancelled 单独标识，仅用于展示不同的横幅文案。
+        const cancelled = !!(ride && ride.status === 'cancelled');
+        const ended = !!(ride && (ride.status === 'ended' || ride.status === 'cancelled'));
         const joiners = joinersBase.map(function (u) {
             const p = profileStore.get(u.id);
             const genderSymbol = profileStore.genderSymbol(p.gender);
@@ -322,6 +326,7 @@ Page({
             isOwner: isOwner,
             isParticipant: isParticipant,
             ended: ended,
+            cancelled: cancelled,
             currentUserId: uid,
             joiners: checkinState.list,
             ownerBikeModel: ownerBikeModel,
@@ -562,7 +567,7 @@ Page({
     },
 
     // 报名成员标记「无法到达」：点击即判违约、不可撤销、状态实时同步给所有人。
-    // 出发结算时该状态计 absent（违约），影响个人履约率。二次确认防止误触。
+    // 发起人例外：标记无法到达后自动转交发起权给接任报名者；无人接手则取消活动（不计违约）。
     markCannotArrive() {
         if (this.data.ended) {
             wx.showToast({ title: '已出发，状态已锁定', icon: 'none' });
@@ -580,25 +585,79 @@ Page({
         }
         if (this.data.markingAbsent) return;
         const self = this;
+        const isOwner = !!this.data.isOwner;
+        // 发起人先算好接任人，用于区分弹窗文案（转交 vs 取消）。
+        const successor = isOwner ? this.pickSuccessor(uid) : null;
+        const content = isOwner
+            ? (successor
+                ? '你是发起人。标记无法到达后，本场将自动转交给 ' + (successor.name || '接任摩友') + ' 继续组织；你本人本场计违约。确认继续吗？'
+                : '你是发起人，且当前没有其他摩友可接手。标记无法到达后本场活动将自动取消，所有人均不计违约。确认继续吗？')
+            : '标记后将直接判定你本场违约（记入履约档案、影响履约率），且状态实时同步给所有摩友，不可撤销。确认继续吗？';
         wx.showModal({
-            title: '确认无法到达',
-            content: '标记后将直接判定你本场违约（记入履约档案、影响履约率），且状态实时同步给所有摩友，不可撤销。确认继续吗？',
-            confirmText: '确认违约',
+            title: isOwner ? '发起人无法到达' : '确认无法到达',
+            content: content,
+            confirmText: isOwner ? '确认并转交' : '确认违约',
             confirmColor: '#e05252',
             success(res) {
                 if (!res.confirm) return;
                 self.setData({ markingAbsent: true });
                 const operator = { id: uid, name: self._userName || '摩友' };
-                checkinStore.mark(self.data.rideId, uid, 'absent', operator).then(() => {
+                // 先把本人标记 absent（对发起人同样计违约；取消场景稍后会清空结算，见下）。
+                checkinStore.mark(self.data.rideId, uid, 'absent', operator).then(async () => {
+                    if (isOwner) {
+                        const session = await self.ensureSessionSafe();
+                        if (session) {
+                            if (successor) {
+                                // 有接任人：转交发起权，活动继续。接任人成为新 owner。
+                                await store.transferOwner(self.data.ride, session, successor);
+                            } else {
+                                // 无人接手：取消活动，不做任何结算 → 全体不计违约。
+                                await store.cancelRide(self.data.ride, session);
+                            }
+                        }
+                    }
                     self.setData({ markingAbsent: false });
-                    self.refreshCheckin();
-                    wx.showToast({ title: '已标记无法到达', icon: 'success' });
+                    self.loadDetail(); // 重新加载：发起人身份/取消状态/文案全部刷新
+                    wx.showToast({
+                        title: isOwner ? (successor ? '已转交给接任摩友' : '活动已取消') : '已标记无法到达',
+                        icon: 'success',
+                    });
                 }).catch(() => {
                     self.setData({ markingAbsent: false });
-                    wx.showToast({ title: '标记失败，请重试', icon: 'none' });
+                    wx.showToast({ title: '操作失败，请重试', icon: 'none' });
                 });
             },
         });
+    },
+
+    // 从当前报名名单里挑接任发起人。
+    // 优先级：已更新状态（在途/已到/晚到）> 仅报名但未更新；都排除发起人自己与已标"无法到达"者。
+    // 同一优先级内按名单顺序取第一位（名单按加入时间排序）。
+    pickSuccessor(excludeUid) {
+        const list = (this.data.joiners || []).filter(u => {
+            const id = String((u && (u.userId || u.id)) || '');
+            return id && id !== String(excludeUid) && u.checkStatus !== 'absent' && !u.demo;
+        });
+        if (!list.length) return null;
+        const updatedStatuses = ['onway', 'arrived', 'delayed'];
+        const updated = list.filter(u => updatedStatuses.indexOf(u.checkStatus) >= 0);
+        const pool = updated.length ? updated : list;
+        const pick = pool[0];
+        return {
+            id: String(pick.userId || pick.id),
+            name: pick.name || '摩友',
+            avatarUrl: pick.avatarUrl || '',
+        };
+    },
+
+    // 确保拿到 session，失败返回 null（不抛错）。
+    async ensureSessionSafe() {
+        try {
+            const result = await getApp().ensureSession();
+            return result && !result.error ? result.session : null;
+        } catch (e) {
+            return null;
+        }
     },
 
     // 点击成员状态区：发起人进入改状态选择；其他人只读，点自己终态给提示。

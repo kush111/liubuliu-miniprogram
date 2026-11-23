@@ -125,7 +125,8 @@ function fromRow(row) {
         bikeType: row.bike_type || '不限车型',
         maxRiders: Number.isFinite(max) ? max : 0,
         joinCount: Number.isFinite(joined) ? joined : 0,
-        status: row.status === 'ended' ? 'ended' : 'active',
+        // status 三态：active 进行中 / ended 已出发 / cancelled 已取消（发起人无法到达且无人接手）。
+        status: row.status === 'ended' ? 'ended' : (row.status === 'cancelled' ? 'cancelled' : 'active'),
         // 出发时间：新数据存 depart_at（如 2026-11-20 09:30），旧数据回退到集合日期+时间。
         departAt: row.depart_at || ((row.ride_date || '') + (row.meet_time ? ' ' + row.meet_time : '')),
         delayCount: Number(row.delay_count) || 0,
@@ -151,6 +152,11 @@ function toRow(form) {
 
     const ownerAvatar = text(source.ownerAvatar);
     if (ownerAvatar !== '') row.owner_avatar = ownerAvatar;
+
+    // 发起权转交：仅在显式传入 ownerId 时写 owner_id。
+    // 安全不由前端保证——云端 RLS 限定"只有当前 owner 能改，且新 owner 必须是本活动报名者"。
+    const ownerId = text(source.ownerId);
+    if (ownerId !== '') row.owner_id = ownerId;
 
     const title = text(source.title);
     if (title !== '') row.title = title;
@@ -195,9 +201,9 @@ function toRow(form) {
     const joinCount = Number(source.joinCount);
     if (Number.isFinite(joinCount) && joinCount >= 0) row.join_count = Math.floor(joinCount);
 
-    // 活动状态：active（报名进行中）/ ended（已出发，不再出现在发现页）
+    // 活动状态：active（报名进行中）/ ended（已出发）/ cancelled（已取消，均不出现在发现页）
     const status = text(source.status);
-    if (status === 'ended' || status === 'active') row.status = status;
+    if (status === 'ended' || status === 'active' || status === 'cancelled') row.status = status;
     const endedAt = text(source.endedAt);
     if (endedAt !== '') row.ended_at = endedAt;
     const departAt = text(source.departAt);
@@ -246,12 +252,12 @@ function listAll() {
     return ensureRoster().then(() => access.list()).then(decorateList);
 }
 
-// 发现页列表：已出发（发起人确认）的活动不再展示
+// 发现页列表：已出发、已取消的活动都不再展示
 function list() {
     return listAll().then(result => {
         if (result.error || !Array.isArray(result.data)) return result;
         return {
-            data: result.data.filter(item => item.status !== 'ended'),
+            data: result.data.filter(item => item.status !== 'ended' && item.status !== 'cancelled'),
             error: result.error,
         };
     });
@@ -461,6 +467,57 @@ function autoEndIfOverdue(activity, session) {
     return end(activity, session, 'auto');
 }
 
+// 发起权转交：发起人无法到达时，把活动交给一名接任报名者。
+// 云端 RLS 限定只有当前 owner 能改，且新 owner 必须在本活动报名名单内——转给外人会被拒绝。
+// 同时更新 owner_name/owner_avatar 快照，让新发起人在各处正确显示。
+function transferOwner(activity, session, successor) {
+    if (!activity || !activity.id) {
+        return Promise.resolve({ data: null, error: { code: 'INVALID_ID', message: '活动不存在' } });
+    }
+    if (!successor || !successor.id) {
+        return Promise.resolve({ data: null, error: { code: 'NO_SUCCESSOR', message: '没有可接任的摩友' } });
+    }
+    const user = session && session.user ? session.user : {};
+    const uid = user.id ? String(user.id) : '';
+    if (!uid) {
+        return Promise.resolve({ data: null, error: { code: 'NO_SESSION', message: '请先登录' } });
+    }
+    if (activity.ownerId && activity.ownerId !== uid) {
+        return Promise.resolve({ data: null, error: { code: 'NO_PERMISSION', message: '只有发起人可以转交' } });
+    }
+    return access.update(activity.id, {
+        ownerId: String(successor.id),
+        ownerName: successor.name || '摩友',
+        ownerAvatar: successor.avatarUrl || '',
+    });
+}
+
+// 活动取消：发起人无法到达且没有任何人可接手时取消。
+// 只写 status=cancelled + 取消人/时间，绝不做出发结算——取消的活动不产生 attended/absent，
+// 因此不进入任何人的违约率/履约率统计（rider-records 仅以 departed 表为分母）。
+function cancelRide(activity, session) {
+    if (!activity || !activity.id) {
+        return Promise.resolve({ data: null, error: { code: 'INVALID_ID', message: '活动不存在' } });
+    }
+    if (activity.status === 'ended' || activity.status === 'cancelled') {
+        return Promise.resolve({ data: null, error: { code: 'ALREADY_CLOSED', message: '活动已结束' } });
+    }
+    const user = session && session.user ? session.user : {};
+    const uid = user.id ? String(user.id) : '';
+    if (!uid) {
+        return Promise.resolve({ data: null, error: { code: 'NO_SESSION', message: '请先登录' } });
+    }
+    if (activity.ownerId && activity.ownerId !== uid) {
+        return Promise.resolve({ data: null, error: { code: 'NO_PERMISSION', message: '只有发起人可以取消' } });
+    }
+    return access.update(activity.id, {
+        status: 'cancelled',
+        endedAt: new Date().toISOString(),
+        endedBy: uid,
+        endedByName: '活动取消',
+    });
+}
+
 function remove(id) {
     return access.remove(id);
 }
@@ -507,6 +564,8 @@ module.exports = {
     join,
     end,
     autoEndIfOverdue,
+    transferOwner,
+    cancelRide,
     delayDeparture,
     updateRoute,
     remove,

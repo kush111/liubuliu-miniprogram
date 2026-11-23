@@ -59,6 +59,7 @@
                         <view class="my-item-title-row">
                             <text class="my-item-title">{{item.title}}</text>
                             <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
+                            <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
                         </view>
                         <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
                     </view>
@@ -66,7 +67,7 @@
                 </view>
             </view>
 
-            <!-- 区块二：历史活动（已出发），为空则连标题一并隐藏 -->
+            <!-- 区块二：历史活动（已出发/已取消），为空则连标题一并隐藏 -->
             <block wx:if="{{historyRides.length > 0}}">
                 <view class="section-title"><view class="section-title-mark"></view>历史活动</view>
                 <view class="my-list">
@@ -81,6 +82,7 @@
                             <view class="my-item-title-row">
                                 <text class="my-item-title">{{item.title}}</text>
                                 <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
+                                <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
                             </view>
                             <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
                         </view>

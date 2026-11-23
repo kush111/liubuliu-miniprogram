@@ -53,3 +53,10 @@
 - 覆盖写入 routes_input.json；脚本执行成功，OSRM 算路正常、无兜底告警；生成 65 个路线点（3 点路线，抽稀后仍 ≤180），routes_output.b64 共 3104 字节。
 - 写回：sqlBase64 批量 UPDATE 成功（返回 []）；验证 `SELECT id, length(route_path)` → id=13, len=2253（>0），写回确认成功，route_points 未改动。
 - 备注：`cat scripts/routes_output.b64` 单行完整读取，直接传参成功。未产出需交付的成品文件。
+
+## 2026-11-23 10:10 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 个途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与 09:00 那次相同，纯幂等重算。
+- 覆盖写入 routes_input.json；脚本执行成功，OSRM 算路正常、无兜底告警；生成 65 个路线点，JSON 长度 2253，routes_output.b64 共 3104 字节。
+- 【重要坑】本次 `sqlBase64` 整串手工传参连续 2 次报 `illegal base64 data`（byte 1474 / byte 120）：长串复制时把 `ImxuZyI6`（lng 片段）误写成其他形式、且 fold 拼接时混入空格。历史多次成功是运气好，长串整体复制不可靠。
+- 解决方案：改用**分段字符串拼接写回**。用 node 把 JSON 按每 10 点切成 7 段，生成 `SEG1: SET route_path='[...'` + `SEG2~6: SET route_path = route_path || '...'` + `SEG7: ...']'`，每段约 340 字符，用明文 `sql` 参数逐段顺序执行，7 段全部成功。此法对长 JSON 写回更稳，后续优先采用。
+- 验证：`SELECT id, length(route_path), json_array_length(route_path::json), length(route_points)` → id=13, len=2253, pts=65, rp_len=212，写回完整且 route_points 未改动。未产出需交付的成品文件。

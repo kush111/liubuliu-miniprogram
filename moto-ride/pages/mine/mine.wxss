@@ -266,6 +266,16 @@
     flex-shrink: 0;
 }
 
+.my-item-cancelled {
+    margin-left: 14rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    background: #fdeeee;
+    color: #e05252;
+    font-size: 20rpx;
+    flex-shrink: 0;
+}
+
 /* ===== 待评价弹层 ===== */
 .review-mask {
     position: fixed;
