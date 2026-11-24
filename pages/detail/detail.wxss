@@ -1,0 +1,1683 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 160rpx;
+    background: #f7f6f3;
+}
+
+.detail-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 36rpx 32rpx;
+    border-radius: 28rpx;
+    background: linear-gradient(135deg, #262b35 0%, #14161b 100%);
+    border: 1rpx solid rgba(255, 255, 255, 0.09);
+    margin-bottom: 24rpx;
+}
+
+/* 右上橙色仪表环装饰 */
+.detail-hero::after {
+    content: '';
+    position: absolute;
+    right: -70rpx;
+    top: -90rpx;
+    width: 280rpx;
+    height: 280rpx;
+    border: 1rpx solid rgba(255, 90, 31, 0.22);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.detail-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 22rpx;
+    font-weight: 600;
+    letter-spacing: 4rpx;
+    color: #d8ff3e;
+}
+
+/* eyebrow 前的荧光在线点 */
+.detail-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 10rpx;
+    height: 10rpx;
+    margin-right: 12rpx;
+    border-radius: 50%;
+    background: #d8ff3e;
+    box-shadow: 0 0 10rpx rgba(216, 255, 62, 0.8);
+}
+
+.detail-title {
+    display: block;
+    position: relative;
+    z-index: 1;
+    margin-top: 12rpx;
+    font-size: 38rpx;
+    font-weight: 800;
+    letter-spacing: -0.5rpx;
+    line-height: 1.35;
+    color: #ffffff;
+}
+
+.spots {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    margin-top: 20rpx;
+    padding: 8rpx 20rpx;
+    border-radius: 100rpx;
+    background: rgba(216, 255, 62, 0.12);
+    border: 1rpx solid rgba(216, 255, 62, 0.35);
+    color: #d8ff3e;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 24rpx;
+    font-weight: 700;
+}
+
+.spots-full {
+    background: rgba(255, 255, 255, 0.1);
+    color: #a8aeb8;
+}
+
+.info-card,
+.section-card {
+    box-sizing: border-box;
+    padding: 32rpx;
+    margin-bottom: 24rpx;
+    border: 2rpx solid #f0f1f3;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.045);
+}
+
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.info-row:first-child {
+    padding-top: 0;
+}
+
+.info-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.info-icon {
+    width: 56rpx;
+    font-size: 32rpx;
+    line-height: 1.4;
+}
+
+.info-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.info-label {
+    font-size: 23rpx;
+    color: #a8aeb8;
+}
+
+.info-value {
+    margin-top: 6rpx;
+    font-size: 29rpx;
+    color: #1b1d21;
+    line-height: 1.5;
+}
+
+.info-row-tappable {
+    position: relative;
+}
+
+.loc-hint {
+    color: #ff5a1f;
+}
+
+.loc-address {
+    margin-top: 4rpx;
+    font-size: 24rpx;
+    color: #a8aeb8;
+    line-height: 1.5;
+}
+
+.loc-arrow {
+    align-self: center;
+    margin-left: 12rpx;
+    color: #a8aeb8;
+    font-size: 44rpx;
+    line-height: 1;
+}
+
+.section-title {
+    display: block;
+    position: relative;
+    padding-left: 18rpx;
+    margin-bottom: 20rpx;
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #1b1d21;
+}
+
+/* 仪表风标题左竖条 */
+.section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4rpx;
+    bottom: 4rpx;
+    width: 6rpx;
+    border-radius: 6rpx;
+    background: linear-gradient(180deg, #ff9a6b, #ff5a1f);
+}
+
+.meta-grid {
+    display: flex;
+    flex-direction: column;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.meta-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.meta-label {
+    font-size: 26rpx;
+    color: #8a9099;
+}
+
+.meta-value {
+    font-size: 27rpx;
+    font-weight: 500;
+    color: #1b1d21;
+}
+
+.meta-item-tappable {
+    position: relative;
+}
+
+.owner-hint {
+    color: #ff5a1f;
+}
+
+.owner-box {
+    display: flex;
+    align-items: center;
+}
+
+.owner-arrow {
+    margin-left: 10rpx;
+    color: #a8aeb8;
+    font-size: 40rpx;
+    line-height: 1;
+}
+
+.note-text {
+    font-size: 27rpx;
+    line-height: 1.7;
+    color: #5a616b;
+}
+
+.join-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 16rpx;
+    padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
+    background: #ffffff;
+    box-shadow: 0 -8rpx 24rpx rgba(27, 29, 33, 0.06);
+}
+
+/* 邀请好友按钮（次要按钮，描边样式） */
+.share-btn {
+    flex: 0 0 200rpx;
+    height: 92rpx;
+    line-height: 92rpx;
+    padding: 0;
+    margin: 0;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #ff5a1f;
+    background: #fff2ea;
+    border: 2rpx solid #ff5a1f;
+    border-radius: 20rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.share-btn::after {
+    border: none;
+}
+
+.share-btn-icon {
+    font-size: 34rpx;
+    margin-right: 8rpx;
+    line-height: 1;
+}
+
+/* 好友分享进入的邀请提示条 */
+.share-invite-tip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12rpx;
+    margin: 20rpx 24rpx 0;
+    padding: 20rpx 24rpx;
+    background: #fff2ea;
+    border: 2rpx solid #ffd9c2;
+    border-radius: 16rpx;
+    font-size: 25rpx;
+    color: #e8460c;
+    line-height: 1.5;
+}
+
+.share-invite-icon {
+    font-size: 34rpx;
+    line-height: 1;
+}
+
+.join-button {
+    flex: 1;
+    height: 92rpx;
+    line-height: 92rpx;
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    border-radius: 20rpx;
+}
+
+.join-disabled {
+    background: #f2f3f5;
+    color: #a8aeb8;
+}
+
+.join-done {
+    background: #1b1d21;
+}
+
+/* 左下角：我要晚到（次要描边按钮） */
+.late-btn {
+    flex: 0 0 200rpx;
+    height: 92rpx;
+    padding: 0;
+    margin: 0;
+    border: 2rpx solid #e0a13a;
+    border-radius: 20rpx;
+    background: #fff8ec;
+    color: #b9761a;
+    font-size: 28rpx;
+    font-weight: 600;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.late-btn::after { border: none; }
+.late-btn-icon { font-size: 30rpx; margin-right: 8rpx; line-height: 1; }
+.late-btn-done {
+    background: #f2f3f5;
+    border-color: #e2e5e9;
+    color: #8a9099;
+}
+.late-btn-off {
+    background: #f2f3f5;
+    border-color: #e2e5e9;
+    color: #a8aeb8;
+}
+
+/* 右下角大模块：我的到达状态 */
+.status-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    gap: 2rpx;
+}
+.status-btn::after { border: none; }
+.status-icon { font-size: 30rpx; line-height: 1; }
+.status-label { font-size: 32rpx; font-weight: 700; }
+.status-hint { font-size: 20rpx; font-weight: 400; opacity: 0.85; }
+.status-onway {
+    background: linear-gradient(135deg, #7e9bff 0%, #3d5bd9 70%, #2a43b5 100%);
+    color: #ffffff;
+    box-shadow: 0 8rpx 20rpx rgba(61, 91, 217, 0.22);
+}
+.status-ready {
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.22);
+}
+.status-arrived {
+    background: #1f7a4d;
+    color: #ffffff;
+}
+.status-delayed {
+    background: #d9a441;
+    color: #ffffff;
+}
+.status-absent {
+    background: #e05252;
+    color: #ffffff;
+}
+
+/* 无法到达：实心红底白字强警示操作条（违约是严肃操作，必须显眼） */
+.cannot-arrive-row {
+    margin: 0 0 24rpx;
+}
+.cannot-arrive-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 24rpx;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #e8504f 0%, #d32f2f 100%);
+    box-shadow: 0 8rpx 20rpx rgba(211, 47, 47, 0.28);
+}
+.cannot-arrive-icon {
+    width: 56rpx;
+    height: 56rpx;
+    line-height: 56rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #d32f2f;
+    font-size: 34rpx;
+    font-weight: 700;
+    margin-right: 18rpx;
+    flex-shrink: 0;
+}
+.cannot-arrive-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+.cannot-arrive-title {
+    font-size: 30rpx;
+    font-weight: 800;
+    color: #ffffff;
+}
+.cannot-arrive-sub {
+    margin-top: 6rpx;
+    font-size: 21rpx;
+    color: #ffe3e3;
+    line-height: 1.5;
+}
+.cannot-arrive-arrow {
+    font-size: 44rpx;
+    color: #ffffff;
+    line-height: 1;
+    margin-left: 12rpx;
+}
+
+/* 已标记无法到达的终态提示条：实心红底白字 */
+.absent-done-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 22rpx 24rpx;
+    margin-bottom: 24rpx;
+    border-radius: 16rpx;
+    background: linear-gradient(135deg, #e8504f 0%, #c62828 100%);
+}
+.absent-done-icon {
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 44rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #c62828;
+    font-size: 26rpx;
+    font-weight: 700;
+    margin-right: 16rpx;
+    flex-shrink: 0;
+}
+.absent-done-text {
+    font-size: 24rpx;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.5;
+}
+
+/* ===== 报名摩友 ===== */
+.member-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.member-head .section-title {
+    margin-bottom: 0;
+}
+
+.member-head-left,
+.member-head-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.member-count {
+    margin-left: 12rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    background: #fff0e9;
+    color: #ff5a1f;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.member-demo {
+    margin-left: 10rpx;
+    font-size: 20rpx;
+    color: #ff5a1f;
+}
+
+.member-hint {
+    font-size: 22rpx;
+    color: #a8aeb8;
+    margin-right: 6rpx;
+}
+
+.member-hint-accent {
+    color: #ff5a1f;
+}
+
+.member-list {
+    margin-top: 20rpx;
+    border-top: 2rpx solid #f2f3f5;
+}
+
+.member-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 20rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.member-item:last-child {
+    border-bottom: none;
+}
+
+.member-avatar {
+    width: 72rpx;
+    height: 72rpx;
+    border-radius: 50%;
+    margin-right: 20rpx;
+    background: #f2f3f5;
+    flex-shrink: 0;
+}
+
+.member-avatar-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84rpx;
+    height: 84rpx;
+    margin-right: 20rpx;
+    flex-shrink: 0;
+    border: 5rpx solid transparent;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+/* 性别用头像外围圆环表达：男蓝 / 女粉 / 未设置灰 */
+.member-avatar-ring-male { border-color: #3d7fe0; }
+.member-avatar-ring-female { border-color: #ff5a86; }
+.member-avatar-ring-unknown { border-color: #a8aeb8; }
+
+/* 头像容器里的图片不再重复右边距 */
+.member-avatar-wrap .member-avatar {
+    margin-right: 0;
+}
+
+.member-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 34rpx;
+    font-weight: 700;
+}
+
+/* 性别圆形头像：男蓝 / 女粉 / 未设置灰 */
+.member-avatar-male {
+    background: linear-gradient(135deg, #7db8ff, #3d7fe0);
+}
+
+.member-avatar-female {
+    background: linear-gradient(135deg, #ff9ec1, #ff5a86);
+}
+
+.member-avatar-unknown {
+    background: linear-gradient(135deg, #a8aeb8, #8a9099);
+}
+
+.member-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+/* 到达状态区（整合在参加人员行内） */
+.arrival-slot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 16rpx;
+}
+
+.arrival-badge {
+    padding: 8rpx 16rpx;
+    border-radius: 100rpx;
+    font-size: 22rpx;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.arrival-pending {
+    background: #f2f3f5;
+    color: #8a9099;
+}
+
+.arrival-arrived {
+    background: #eaf7ee;
+    color: #2e9e5b;
+}
+
+.arrival-delayed {
+    background: #fff2e8;
+    color: #d97a1f;
+}
+
+.arrival-onway {
+    background: #eef2ff;
+    color: #3d5bd9;
+}
+
+.arrival-absent {
+    background: #d32f2f;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.arrival-editable {
+    border: 2rpx dashed rgba(255, 90, 31, 0.45);
+}
+
+.arrival-act {
+    padding: 10rpx 18rpx;
+    border-radius: 100rpx;
+    font-size: 22rpx;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.arrival-act-ok {
+    background: #2e9e5b;
+    color: #ffffff;
+    margin-right: 10rpx;
+}
+
+.arrival-act-late {
+    background: #fff2e8;
+    color: #d97a1f;
+    border: 2rpx solid #f0b982;
+}
+
+.arrival-act-onway {
+    background: #eef2ff;
+    color: #3d5bd9;
+    border: 2rpx solid #aab8f0;
+    margin-right: 10rpx;
+}
+
+.member-name-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.member-name {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.member-sub {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+.member-go {
+    font-size: 22rpx;
+    color: #ff5a1f;
+    flex-shrink: 0;
+}
+
+/* ===== 集合点名 ===== */
+.checkin-card {
+    border: 2rpx solid #ffd9c2;
+}
+
+.checkin-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.checkin-head-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.checkin-head .section-title {
+    margin-bottom: 0;
+}
+
+.checkin-badge {
+    margin-left: 12rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    background: #eaf7ee;
+    color: #2e9e5b;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.checkin-arrow {
+    font-size: 34rpx;
+    color: #a8aeb8;
+    line-height: 1;
+}
+
+.checkin-locked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28rpx 12rpx 12rpx;
+}
+
+.checkin-lock-icon {
+    font-size: 56rpx;
+}
+
+.checkin-lock-text {
+    margin-top: 16rpx;
+    font-size: 24rpx;
+    color: #8a9099;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.checkin-demo-btn {
+    margin-top: 24rpx;
+    padding: 14rpx 32rpx;
+    border: 2rpx solid #ff5a1f;
+    border-radius: 100rpx;
+    background: #ffffff;
+    color: #ff5a1f;
+    font-size: 24rpx;
+    line-height: 1.4;
+}
+
+.checkin-collapsed {
+    margin-top: 16rpx;
+    padding: 20rpx;
+    border-radius: 14rpx;
+    background: #fff2ea;
+    font-size: 24rpx;
+    color: #e8460c;
+    text-align: center;
+}
+
+.checkin-summary {
+    display: flex;
+    flex-direction: row;
+    margin-top: 20rpx;
+    padding: 20rpx 0;
+    border-radius: 18rpx;
+    background: #f4f2ee;
+}
+
+.checkin-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.checkin-stat-num {
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 40rpx;
+    font-weight: 800;
+    color: #1b1d21;
+    line-height: 1;
+}
+
+.checkin-stat-ok {
+    color: #2e9e5b;
+}
+
+.checkin-stat-no {
+    color: #e05252;
+}
+
+.checkin-stat-late {
+    color: #d97a1f;
+}
+
+.checkin-stat-onway {
+    color: #3d5bd9;
+}
+
+.checkin-stat-label {
+    margin-top: 10rpx;
+    font-size: 22rpx;
+    color: #8a9099;
+}
+
+.checkin-all {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 22rpx 24rpx;
+    margin-top: 20rpx;
+    border: 2rpx solid #ff5a1f;
+    border-radius: 16rpx;
+    background: #fff2ea;
+}
+
+.checkin-all-check {
+    width: 40rpx;
+    height: 40rpx;
+    line-height: 36rpx;
+    text-align: center;
+    border: 2rpx solid #ff5a1f;
+    border-radius: 8rpx;
+    color: #ff5a1f;
+    font-size: 28rpx;
+    margin-right: 16rpx;
+}
+
+.checkin-all-text {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #ff5a1f;
+}
+
+.checkin-all-done {
+    border-color: #2e9e5b;
+    background: #eaf7ee;
+}
+
+.checkin-all-done .checkin-all-check {
+    border-color: #2e9e5b;
+    color: #2e9e5b;
+}
+
+.checkin-all-done .checkin-all-text {
+    color: #2e9e5b;
+}
+
+.checkin-tip {
+    margin: 18rpx 0 8rpx;
+    font-size: 21rpx;
+    color: #a8aeb8;
+    text-align: center;
+}
+
+.checkin-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.checkin-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #f2f3f5;
+}
+
+.checkin-item:last-child {
+    border-bottom: none;
+}
+
+.checkin-avatar {
+    width: 64rpx;
+    height: 64rpx;
+    border-radius: 50%;
+    margin-right: 18rpx;
+    background: #f2f3f5;
+    flex-shrink: 0;
+}
+
+.checkin-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+.checkin-person {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.checkin-name {
+    font-size: 27rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.checkin-marked {
+    margin-top: 6rpx;
+    font-size: 20rpx;
+    color: #a8aeb8;
+}
+
+.checkin-status {
+    padding: 8rpx 18rpx;
+    border-radius: 100rpx;
+    font-size: 22rpx;
+    flex-shrink: 0;
+}
+
+.checkin-status-arrived {
+    background: #eaf7ee;
+    color: #2e9e5b;
+}
+
+.checkin-status-absent {
+    background: #fdecec;
+    color: #e05252;
+}
+
+.checkin-status-pending {
+    background: #f2f3f5;
+    color: #8a9099;
+}
+
+/* ===== 活动结束 ===== */
+.ended-banner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 24rpx 28rpx;
+    margin-bottom: 20rpx;
+    border-radius: 18rpx;
+    background: #eaf7ee;
+    border: 2rpx solid #c6e9d2;
+}
+
+.ended-banner-icon {
+    width: 52rpx;
+    height: 52rpx;
+    line-height: 52rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #2e9e5b;
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 700;
+    margin-right: 18rpx;
+    flex-shrink: 0;
+}
+
+.ended-banner-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ended-banner-title {
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #227a48;
+}
+
+.ended-banner-sub {
+    margin-top: 6rpx;
+    font-size: 21rpx;
+    color: #5a9c74;
+}
+
+/* 发起人出发操作：延迟 / 直接出发 双按钮（现用于底部操作栏） */
+.depart-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 96rpx;
+    border-radius: 14rpx;
+}
+
+/* 延迟出发：对齐「晚到」次要按钮——浅黄底描边黄字，占小头 */
+.depart-delay {
+    flex: 0 0 220rpx;
+    background: #fff8ec;
+    border: 2rpx solid #e0a13a;
+}
+
+/* 立即出发：对齐「报名」主按钮——橙底白字，占大头 */
+.depart-now {
+    flex: 1;
+    background: #ff5a1f;
+    border: 2rpx solid #ff5a1f;
+}
+
+.depart-btn-main {
+    font-size: 27rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.depart-delay .depart-btn-main {
+    color: #b9761a;
+}
+
+.depart-now .depart-btn-main {
+    color: #ffffff;
+}
+
+.depart-btn-sub {
+    margin-top: 6rpx;
+    font-size: 19rpx;
+    color: #a8aeb8;
+}
+
+.depart-delay .depart-btn-sub {
+    color: #c9a76a;
+}
+
+.depart-now .depart-btn-sub {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* 签到列表中"我"这一行高亮 */
+.checkin-item-self {
+    background: #fff2ea;
+    border-radius: 16rpx;
+    padding-left: 12rpx;
+    padding-right: 12rpx;
+}
+
+/* 实时同步提示 */
+.checkin-live {
+    font-size: 20rpx;
+    color: #2e9e5b;
+    font-weight: 600;
+}
+
+/* 一键签到主按钮 */
+.my-arrive-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 96rpx;
+    margin-top: 24rpx;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.24);
+}
+
+.my-arrive-btn:active {
+    opacity: 0.88;
+}
+
+.my-arrive-icon {
+    font-size: 34rpx;
+    margin-right: 14rpx;
+}
+
+.my-arrive-text {
+    font-size: 32rpx;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.my-arrive-done {
+    background: #eaf7ee;
+    box-shadow: none;
+    border: 2rpx solid #2e9e5b;
+}
+
+.my-arrive-done .my-arrive-text {
+    color: #2e9e5b;
+}
+
+.my-arrive-hint {
+    margin-top: 16rpx;
+    font-size: 21rpx;
+    color: #a8aeb8;
+    text-align: center;
+}
+
+/* 全员到达情况：常驻名单头 */
+.checkin-roster-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28rpx;
+    padding-top: 20rpx;
+    border-top: 2rpx solid #f2f3f5;
+}
+
+.checkin-roster-title {
+    font-size: 26rpx;
+    font-weight: 600;
+    color: #5a616b;
+}
+
+.checkin-roster-live {
+    font-size: 20rpx;
+    color: #2e9e5b;
+}
+
+.join-ended {
+    background: #f2f3f5 !important;
+    color: #8a9099 !important;
+}
+
+/* ===== 车型（发起人与参加人员） ===== */
+.owner-bike {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    color: #ff5a1f;
+    font-weight: 500;
+}
+
+.member-bike {
+    margin-top: 6rpx;
+    font-size: 21rpx;
+    color: #ff5a1f;
+}
+
+/* ===== 骑行路线地图缩略图 / 编辑弹层 ===== */
+.route-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(20, 22, 28, 0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.route-panel {
+    box-sizing: border-box;
+    position: relative;
+    width: 620rpx;
+    max-height: 88vh;
+    padding: 32rpx 30rpx 30rpx;
+    border-radius: 32rpx;
+    background: #ffffff;
+    box-shadow: 0 16rpx 48rpx rgba(27, 29, 33, 0.18);
+    display: flex;
+    flex-direction: column;
+}
+
+/* 弹层顶部三色品牌条 */
+.route-panel::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6rpx;
+    border-radius: 32rpx 32rpx 0 0;
+    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
+}
+
+.route-panel-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.route-panel-title {
+    font-size: 34rpx;
+    font-weight: 700;
+    color: #1b1d21;
+}
+
+.route-panel-close {
+    width: 52rpx;
+    height: 52rpx;
+    line-height: 48rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #f2f3f5;
+    color: #8a9099;
+    font-size: 36rpx;
+}
+
+.route-panel-sub {
+    margin-top: 10rpx;
+    font-size: 25rpx;
+    color: #5a616b;
+    line-height: 1.5;
+}
+
+.route-preview-map {
+    width: 100%;
+    height: 420rpx;
+    margin-top: 20rpx;
+    border-radius: 18rpx;
+    overflow: hidden;
+    background: #f0f1f3;
+}
+
+.route-preview-canvas {
+    width: 100%;
+    height: 420rpx;
+}
+
+.route-legend {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 28rpx;
+    margin-top: 18rpx;
+}
+
+.route-legend-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 23rpx;
+    color: #8a9099;
+}
+
+.route-legend-dot {
+    width: 18rpx;
+    height: 18rpx;
+    border-radius: 50%;
+    margin-right: 8rpx;
+}
+
+.legend-start { background: #2e9e5b; }
+.legend-end { background: #e05252; }
+
+.route-export-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16rpx;
+    margin-top: 28rpx;
+}
+
+.route-export-row > button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+.route-nav-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    margin-top: 0;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 29rpx;
+    font-weight: 600;
+}
+
+.route-amap-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    margin-top: 0;
+    border-radius: 18rpx;
+    border: 2rpx solid #ff5a1f;
+    background: #ffffff;
+    color: #ff5a1f;
+    font-size: 29rpx;
+    font-weight: 600;
+}
+
+.route-edit-btn {
+    height: 84rpx;
+    line-height: 84rpx;
+    margin-top: 0;
+    border-radius: 18rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 29rpx;
+    font-weight: 600;
+}
+
+.route-edit-input {
+    width: 100%;
+    height: 80rpx;
+    margin-top: 18rpx;
+    padding: 0 22rpx;
+    box-sizing: border-box;
+    border: 2rpx solid #e2e5e9;
+    border-radius: 14rpx;
+    background: #f4f2ee;
+    font-size: 27rpx;
+    color: #1b1d21;
+}
+
+.route-draft-list {
+    max-height: 220rpx;
+    overflow-y: auto;
+    margin-top: 16rpx;
+}
+
+.route-draft-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12rpx 16rpx;
+    margin-bottom: 8rpx;
+    border: 2rpx solid #f0f1f3;
+    border-radius: 12rpx;
+    background: #f4f2ee;
+}
+
+.route-draft-index {
+    width: 40rpx;
+    height: 40rpx;
+    line-height: 40rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #2e9e5b;
+    color: #ffffff;
+    font-size: 21rpx;
+    font-weight: 700;
+    margin-right: 14rpx;
+    flex-shrink: 0;
+}
+
+.route-draft-end { background: #e05252; }
+
+.route-draft-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 25rpx;
+    color: #5a616b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.route-draft-del {
+    width: 44rpx;
+    text-align: center;
+    font-size: 34rpx;
+    color: #a8aeb8;
+    flex-shrink: 0;
+}
+
+.route-edit-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 14rpx;
+    margin-top: 14rpx;
+}
+
+.route-save-row {
+    display: flex;
+    flex-direction: row;
+    gap: 16rpx;
+    margin-top: 22rpx;
+}
+
+.route-cancel {
+    width: 180rpx;
+    height: 84rpx;
+    line-height: 84rpx;
+    text-align: center;
+    border-radius: 16rpx;
+    background: #ffffff;
+    border: 2rpx solid #e2e5e9;
+    color: #5a616b;
+    font-size: 28rpx;
+}
+
+.route-save-btn {
+    flex: 1;
+    height: 84rpx;
+    line-height: 84rpx;
+    border-radius: 16rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.route-edit-actions .route-add {
+    flex: 1;
+    height: 76rpx;
+    line-height: 76rpx;
+    text-align: center;
+    border: 2rpx dashed #ff5a1f;
+    border-radius: 14rpx;
+    background: #fff2ea;
+    color: #ff5a1f;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.route-edit-actions .route-clear {
+    padding: 0 28rpx;
+    height: 76rpx;
+    line-height: 76rpx;
+    text-align: center;
+    border-radius: 14rpx;
+    background: #ffffff;
+    border: 2rpx solid #e2e5e9;
+    color: #5a616b;
+    font-size: 25rpx;
+}
+
+/* ===== 无法到达 / 取消活动 二次确认弹层 ===== */
+.absent-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(20, 22, 28, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 48rpx;
+}
+
+.absent-dialog {
+    width: 100%;
+    max-width: 620rpx;
+    padding: 44rpx 40rpx 36rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.absent-dialog-icon {
+    width: 88rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #fdecec;
+    color: #d32f2f;
+    font-size: 48rpx;
+    font-weight: 700;
+}
+
+.absent-dialog-title {
+    margin-top: 24rpx;
+    font-size: 36rpx;
+    font-weight: 800;
+    color: #1b1d21;
+    text-align: center;
+}
+
+.absent-dialog-content {
+    margin-top: 18rpx;
+    font-size: 27rpx;
+    color: #5a616b;
+    line-height: 1.65;
+    text-align: center;
+}
+
+.absent-dialog-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 20rpx;
+    margin-top: 40rpx;
+}
+
+.absent-dialog-cancel,
+.absent-dialog-confirm {
+    flex: 1;
+    height: 88rpx;
+    line-height: 88rpx;
+    margin: 0;
+    padding: 0;
+    border-radius: 18rpx;
+    font-size: 29rpx;
+    font-weight: 700;
+}
+
+.absent-dialog-cancel::after,
+.absent-dialog-confirm::after {
+    border: none;
+}
+
+.absent-dialog-cancel {
+    background: #f2f3f5;
+    color: #5a616b;
+}
+
+.absent-dialog-confirm {
+    background: linear-gradient(135deg, #e8504f 0%, #d32f2f 100%);
+    color: #ffffff;
+}
+
+.absent-dialog-confirm[disabled] {
+    opacity: 0.6;
+}
+
+/* 正面操作（确认出发/报名）：橙色主题 */
+.absent-dialog-icon-primary {
+    background: #fff2ea;
+    color: #ff5a1f;
+}
+
+.absent-dialog-confirm-primary {
+    background: linear-gradient(135deg, #ff7a45 0%, #ff5a1f 100%);
+}
+
+/* 分享封面海报画布：离屏绘制，不遮挡页面 */
+.share-poster-canvas {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 600px;
+    height: 480px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* ===== hero 右侧：活动整体状态仪表 ===== */
+.detail-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20rpx;
+}
+
+.hero-main {
+    flex: 1;
+    min-width: 0; /* 允许长标题在 flex 子项里收缩 */
+}
+
+.hero-main .detail-title {
+    /* 长活动名不撑破左栏，超出省略 */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 状态仪表：固定在右侧，宽度约 260rpx */
+.hero-status {
+    position: relative;
+    z-index: 2; /* 盖在橙色装饰环之上 */
+    flex: 0 0 264rpx;
+    min-width: 0;
+    text-align: right;
+    padding-top: 2rpx;
+}
+
+.status-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10rpx;
+}
+
+.status-dot {
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 12rpx currentColor;
+}
+
+.status-label {
+    font-size: 24rpx;
+    font-weight: 700;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    letter-spacing: 1rpx;
+}
+
+.status-figure {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6rpx;
+    margin-top: 8rpx;
+}
+
+.status-num {
+    font-size: 40rpx;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.status-unit {
+    font-size: 22rpx;
+    color: #a8aeb8;
+}
+
+.status-cancelled {
+    margin-top: 16rpx;
+    font-size: 30rpx;
+    font-weight: 800;
+}
+
+.status-sub {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 20rpx;
+    color: #8a9099;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 进度条：格数跟随实时人数，每格等宽自适应填满容器（人少格宽、人多格窄） */
+.status-segs {
+    display: flex;
+    width: 100%;
+    gap: 5rpx;
+    margin-top: 12rpx;
+}
+
+.status-seg {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 8rpx;
+    border-radius: 3rpx;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.seg-done  { background: #d8ff3e; }   /* 已到 / 履约 */
+.seg-onway { background: #3d7fe0; }   /* 在途：蓝 */
+.seg-warn  { background: #ff5a1f; }   /* 晚到：橙 */
+.seg-bad   { background: #e05252; }   /* 违约：红 */
+.seg-idle  { background: rgba(255, 255, 255, 0.16); } /* 未确认：灰 */
+
+/* 状态色（dot/label 用 currentColor 继承） */
+.status-signup    { color: #d8ff3e; }
+.status-checkin   { color: #ff5a1f; }
+.status-ended     { color: #a8aeb8; }
+.status-cancelled { color: #e05252; }
+
+/* 路线计算中提示：真实道路曲线尚未算好时的临时态说明 */
+.route-pending {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10rpx;
+    margin-top: 14rpx;
+    padding: 12rpx 16rpx;
+    border-radius: 12rpx;
+    background: rgba(255, 90, 31, 0.08);
+    color: #d14a17;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.route-pending-dot {
+    flex: 0 0 12rpx;
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: 50%;
+    background: #ff5a1f;
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5);
+    animation: route-pending-pulse 1.6s ease-out infinite;
+}
+
+@keyframes route-pending-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5); }
+    70%  { box-shadow: 0 0 0 12rpx rgba(255, 90, 31, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); }
+}
+
+/* 骑行路线行的轻量「计算中」标记（无需打开地图即可见） */
+.route-pending-inline {
+    color: #d14a17;
+}

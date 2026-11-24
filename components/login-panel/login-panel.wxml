@@ -1,0 +1,63 @@
+<view class="login">
+    <!-- 品牌色渐变顶条：与全站橙/荧光绿视觉语言衔接 -->
+    <view class="login-accent"></view>
+
+    <view class="login-heading">
+        <view class="login-heading-badge">🏍</view>
+        <view class="login-heading-text">
+            <text class="login-title">创建你的骑友身份</text>
+            <text class="login-desc">用微信头像昵称注册，选好性别，就能出发了</text>
+        </view>
+    </view>
+
+    <!-- 微信官方头像昵称填写能力：点一下头像拉起微信头像，昵称框自动带出微信昵称 -->
+    <view class="avatar-wrap">
+        <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+            <image wx:if="{{avatarUrl}}" class="avatar-image" src="{{avatarUrl}}" mode="aspectFill" />
+            <view wx:else class="avatar-placeholder">
+                <text class="avatar-plus">+</text>
+            </view>
+        </button>
+        <text class="avatar-caption">{{avatarUrl ? '已选好头像' : '点头像选微信照片'}}</text>
+    </view>
+
+    <view class="nickname-row">
+        <text class="field-icon">✎</text>
+        <input
+            class="nickname-input"
+            type="nickname"
+            placeholder="点此带出微信昵称"
+            placeholder-class="login-placeholder"
+            value="{{nickname}}"
+            bindinput="onNicknameInput"
+            bindconfirm="submit"
+        />
+    </view>
+
+    <view class="gender-row">
+        <view class="gender-heading">
+            <text class="gender-label">你的性别</text>
+            <text class="gender-required">注册后不可更改</text>
+        </view>
+        <view class="gender-options">
+            <view
+                class="gender-option {{gender === item.value ? 'gender-option-active' : ''}} {{gender === '男' && item.value === '男' ? 'gender-active-male' : ''}} {{gender === '女' && item.value === '女' ? 'gender-active-female' : ''}}"
+                wx:for="{{genderOptions}}"
+                wx:key="value"
+                data-value="{{item.value}}"
+                bindtap="onGenderTap"
+            ><text class="gender-option-symbol {{item.value === '男' ? 'gender-male' : 'gender-female'}}">{{item.symbol}}</text><text class="gender-option-label">{{item.label}}</text></view>
+        </view>
+    </view>
+
+    <button class="login-button" bindtap="submit">
+        微信一键登录 <text class="login-button-arrow">→</text>
+    </button>
+
+    <text class="login-error" wx:if="{{error}}">{{error}}</text>
+
+    <view class="login-trust">
+        <text class="login-trust-icon">✓</text>
+        <text>仅用于展示骑行资料，不收集额外隐私信息</text>
+    </view>
+</view>

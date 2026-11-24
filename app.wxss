@@ -1,0 +1,197 @@
+page {
+    min-height: 100%;
+    background: #f7f6f3;
+    color: #1b1d21;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    /* 全局字号基准：整体收紧一档，观感更清爽 */
+    font-size: 28rpx;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    border-radius: 16rpx;
+}
+
+button::after {
+    border: none;
+}
+
+/* ===== 溜车 · 统一设计令牌（Sliding Design Tokens） =====
+   WXSS 变量兼容性有限，统一用具体值；此处为全站唯一配色准则，各页面向此靠拢。
+
+   ● 品牌主色（=小程序图标橙，全站唯一行动色）
+     橙      #ff5a1f   主按钮 / 激活态 / 图标选中色
+     橙渐变  #ff9a6b → #ff5a1f → #e8460c   火焰质感主按钮
+     橙浅底  #fff2ea / #fff5f0 / #fff8f3   主色弱化的选中块、提示条
+   ● 中性背景（暖白体系，呼应橙色，摒弃冷灰）
+     页面底  #f7f6f3   卡片 #ffffff   内嵌槽 #f4f2ee
+     分割线  #f0f1f3 / #f2f3f5   描边 #e8eaed
+   ● 文字色阶（收敛为三级，保证层级清晰）
+     主文字  #1b1d21   次文字 #8a9099   弱文字/占位 #a8aeb8
+   ● 深墨品牌资产（仅 hero / 深色区，保留机械仪表质感）
+     深墨阶  #14161b / #1b1d21 / #262b35   荧光绿 #d8ff3e（仪表读数/在线点）
+     金属细线 rgba(255,255,255,.10)
+   ● 语义色（语义唯一，不再混用近似红）
+     成功绿 #2e9e5b  违约红 #e05252  晚到橙 #d97a1f  ♂蓝 #3d7fe0  ♀粉 #ff5a86
+   ● 弹窗规范
+     遮罩 rgba(20,22,28,.5)   面板圆角 32rpx   底部弹层顶部圆角 32rpx
+   ● 等宽数字 'SF Mono', Menlo, Consolas, monospace —— 仪表读数感
+   ============================================================================ */
+
+/* 全局清爽规范：卡片柔阴影 / 留白优先 */
+.ui-card {
+    background: #ffffff;
+    border-radius: 24rpx;
+    box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.05);
+}
+
+.ui-muted {
+    color: #8a9099;
+}
+
+.ui-title {
+    font-size: 34rpx;
+    font-weight: 700;
+    color: #1b1d21;
+    line-height: 1.35;
+}
+
+.ui-divider {
+    height: 1rpx;
+    background: #f0f1f3;
+}
+
+/* 底部弹层统一抓手条：提示可下滑关闭，纯装饰不拦截事件
+   各页面弹层需声明 position:relative 并把顶部 padding 留出 48rpx+ */
+.city-sheet::before,
+.review-sheet::before,
+.sheet::before,
+.cal-panel::before {
+    content: '';
+    position: absolute;
+    top: 16rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72rpx;
+    height: 8rpx;
+    border-radius: 8rpx;
+    background: #e2e5e9;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 40rpx 32rpx 60rpx;
+}
+
+.primary-button {
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    font-size: 30rpx;
+    font-weight: 600;
+    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.24);
+}
+
+.primary-button[disabled] {
+    background: #ffc4ab;
+    color: #ffffff;
+}
+
+.state-card {
+    box-sizing: border-box;
+    min-height: 360rpx;
+    padding: 40rpx 32rpx;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    border-radius: 28rpx;
+    background: #ffffff;
+}
+
+.state-icon {
+    font-size: 72rpx;
+    line-height: 1;
+}
+
+.state-title {
+    margin-top: 24rpx;
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #1b1d21;
+}
+
+.state-description {
+    margin-top: 14rpx;
+    font-size: 26rpx;
+    line-height: 1.6;
+    color: #8a9099;
+}
+
+.state-button {
+    margin-top: 32rpx;
+    padding: 0 48rpx;
+    height: 76rpx;
+    line-height: 76rpx;
+    font-size: 28rpx;
+    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    color: #ffffff;
+    box-shadow: 0 8rpx 18rpx rgba(255, 90, 31, 0.22);
+}
+
+/* 仪表数字：等宽字体 + 荧光点火色，用于深色 hero 内的读数 */
+.mono-num {
+    font-family: 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.lime {
+    color: #d8ff3e;
+}
+
+/* LIVE 呼吸点：荧光绿圆点 + 微光 */
+.live-dot {
+    display: inline-block;
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: 50%;
+    background: #d8ff3e;
+    box-shadow: 0 0 10rpx rgba(216, 255, 62, 0.8);
+}
+
+/* 深墨 hero 通用底：斜向渐变 + 金属细边 + 右上橙色环装饰 */
+.ink-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28rpx;
+    background: linear-gradient(135deg, #252932 0%, #14161b 100%);
+    border: 1rpx solid rgba(255, 255, 255, 0.09);
+}
+
+.ink-hero::after {
+    content: '';
+    position: absolute;
+    right: -60rpx;
+    top: -80rpx;
+    width: 260rpx;
+    height: 260rpx;
+    border: 1rpx solid rgba(255, 90, 31, 0.22);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.spinner {
+    width: 48rpx;
+    height: 48rpx;
+    border: 6rpx solid #ffe0d3;
+    border-top-color: #ff5a1f;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

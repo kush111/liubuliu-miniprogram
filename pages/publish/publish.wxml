@@ -1,0 +1,185 @@
+<view class="page">
+    <view class="state-card" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在连接</text>
+    </view>
+
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <view class="brand">
+            <text class="brand-name">登录后可发起溜车</text>
+            <text class="brand-slogan">登录后才能发布和报名活动</text>
+        </view>
+        <login-panel bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="form-page" wx:else>
+        <view class="hero">
+            <text class="hero-eyebrow">CREATE A RIDE</text>
+            <text class="hero-title">发起溜车</text>
+            <text class="hero-sub">把计划写清楚，队友才好加入</text>
+        </view>
+
+        <view class="form-card">
+            <view class="sheet-error" wx:if="{{formError !== ''}}">{{formError}}</view>
+
+            <view class="field-group">
+                <text class="field-label">活动标题 <text class="required">*</text></text>
+                <input class="field-input" placeholder="例如：周末雁栖湖跑山" value="{{form.title}}" data-field="title" bindinput="onFieldInput" maxlength="40" />
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">骑行路线 <text class="required">*</text></text>
+                <input class="field-input" placeholder="例如：市区—雁栖湖环线" value="{{form.route}}" data-field="route" bindinput="onFieldInput" maxlength="80" />
+                <text class="field-help">填写路线名称，再在地图上规划途经点，队友可查看路线图</text>
+
+                <view class="route-map">
+                    <map
+                        class="route-map-canvas"
+                        latitude="{{routeCenterLat}}"
+                        longitude="{{routeCenterLng}}"
+                        scale="{{routeScale}}"
+                        markers="{{routeMarkers}}"
+                        polyline="{{routeLines}}"
+                        include-points="{{routeIncludePoints}}"
+                        show-location
+                    ></map>
+                    <view class="route-map-hint" wx:if="{{form.routePoints.length === 0}}">还没有途经点 · 点下方按钮在地图上选点</view>
+                    <view class="route-map-calc" wx:if="{{routePlanning}}">正在规划沿道路路线…</view>
+                    <view class="route-map-hint" wx:if="{{form.routePoints.length > 0 && !routePlanning && !routePath.length}}">虚线为途经点示意 · 发布后自动完善为贴路路线</view>
+                </view>
+
+                <view class="route-point-list" wx:if="{{form.routePoints.length > 0}}">
+                    <view class="route-point-item" wx:for="{{form.routePoints}}" wx:key="index">
+                        <text class="route-point-index route-point-start" wx:if="{{index === 0}}">起</text>
+                        <text class="route-point-index route-point-end" wx:elif="{{index === form.routePoints.length - 1 && form.routePoints.length > 1}}">终</text>
+                        <text class="route-point-index" wx:else>{{index + 1}}</text>
+                        <text class="route-point-name">{{item.name}}</text>
+                        <text class="route-point-del" data-index="{{index}}" bindtap="removeRoutePoint">×</text>
+                    </view>
+                </view>
+
+                <view class="route-actions">
+                    <view class="route-add" bindtap="addRoutePoint">＋ 添加途经点</view>
+                    <view class="route-clear" wx:if="{{form.routePoints.length > 0}}" bindtap="clearRoutePoints">清空</view>
+                </view>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">活动城市 <text class="required">*</text></text>
+                <view class="field-picker" bindtap="openCity">
+                    <text class="field-picker-value {{form.city ? '' : 'field-picker-placeholder'}}">{{form.city || '选择活动城市'}}</text>
+                    <text class="field-picker-arrow">›</text>
+                </view>
+                <text class="field-help">活动会出现在该城市的发现页，队友按城市筛选时能找到</text>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">骑行日期 <text class="required">*</text></text>
+                <view class="field-picker" bindtap="openCalendar">
+                    <text class="field-picker-value">{{form.rideDate || '选择日期'}}</text>
+                    <text class="field-picker-arrow">›</text>
+                </view>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">集合时间 <text class="required">*</text></text>
+                <picker mode="time" value="{{form.meetTime}}" bindchange="onTimeChange">
+                    <view class="field-picker">
+                        <text class="field-picker-value">{{form.meetTime || '选择时间'}}</text>
+                        <text class="field-picker-arrow">›</text>
+                    </view>
+                </picker>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">集合地点 <text class="required">*</text></text>
+
+                <view class="loc-switch">
+                    <text class="loc-switch-item {{locationMode === 'map' ? 'loc-switch-active' : ''}}" data-mode="map" bindtap="switchLocationMode">地图选点</text>
+                    <text class="loc-switch-item {{locationMode === 'manual' ? 'loc-switch-active' : ''}}" data-mode="manual" bindtap="switchLocationMode">手动填写</text>
+                </view>
+
+                <view wx:if="{{locationMode === 'map'}}">
+                    <view class="loc-card" bindtap="chooseLocation">
+                        <view class="loc-card-icon">📍</view>
+                        <view class="loc-card-body">
+                            <text class="loc-card-title">{{form.meetPoint || '在微信地图上选择位置'}}</text>
+                            <text class="loc-card-sub" wx:if="{{form.meetAddress}}">{{form.meetAddress}}</text>
+                            <text class="loc-card-sub loc-card-sub-hint" wx:else>和微信聊天里「发送位置」一样，选好后队友可直接导航</text>
+                        </view>
+                        <text class="loc-card-arrow">›</text>
+                    </view>
+                    <view class="loc-actions" wx:if="{{form.meetLat !== null && form.meetLng !== null}}">
+                        <text class="loc-action" bindtap="openPickedLocation">在地图中查看</text>
+                        <text class="loc-coord">{{form.meetLat}}, {{form.meetLng}}</text>
+                    </view>
+                </view>
+
+                <input wx:else class="field-input" placeholder="例如：XX 加油站门口" value="{{form.meetPoint}}" data-field="meetPoint" bindinput="onFieldInput" maxlength="80" />
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">车型要求 <text class="field-optional">可多选</text></text>
+                <view class="bike-chips">
+                    <view
+                        class="bike-chip {{item.selected ? 'bike-chip-active' : ''}}"
+                        wx:for="{{bikeTypes}}"
+                        wx:key="name"
+                        data-bike="{{item.name}}"
+                        bindtap="onBikePick"
+                    >{{item.selected ? '✓ ' : ''}}{{item.name}}</view>
+                </view>
+                <text class="field-help">可同时选中多个车型，活动卡片与详情页会一起显示</text>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">人数上限 <text class="required">*</text> <text class="field-optional">最多 18 人（含发起人）</text></text>
+                <picker mode="selector" range="{{maxRiderOptions}}" value="{{maxRiderIndex}}" bindchange="onMaxRidersChange">
+                    <view class="field-picker">
+                        <text class="field-picker-value">{{form.maxRiders}} 人</text>
+                        <text class="field-picker-arrow">›</text>
+                    </view>
+                </picker>
+            </view>
+
+            <view class="field-group">
+                <text class="field-label">补充说明</text>
+                <textarea class="field-textarea" placeholder="例如：需持有驾照、建议佩戴护具、费用 AA…" value="{{form.note}}" data-field="note" bindinput="onFieldInput" maxlength="300" />
+            </view>
+
+            <button class="submit-button" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">
+                发布溜车
+            </button>
+        </view>
+    </view>
+
+    <!-- 自定义月历：只选月日，不选年份；可翻月，过去日期禁选 -->
+    <view class="cal-mask" wx:if="{{calendarOpen}}" bindtap="closeCalendar">
+        <view class="cal-panel" catchtap="noop">
+            <view class="cal-head">
+                <view class="cal-nav {{canPrev ? '' : 'cal-nav-disabled'}}" bindtap="calPrev">‹</view>
+                <text class="cal-title">{{calTitle}}</text>
+                <view class="cal-nav {{canNext ? '' : 'cal-nav-disabled'}}" bindtap="calNext">›</view>
+            </view>
+            <view class="cal-week">
+                <text class="cal-week-cell" wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="cal-grid">
+                <block wx:for="{{calDays}}" wx:key="key">
+                    <view
+                        wx:if="{{!item.empty}}"
+                        class="cal-cell {{item.disabled ? 'cal-cell-disabled' : ''}} {{item.selected ? 'cal-cell-selected' : ''}}"
+                        data-date="{{item.date}}"
+                        data-disabled="{{item.disabled}}"
+                        bindtap="onCalDay"
+                    >{{item.day}}</view>
+                    <view wx:else class="cal-cell cal-cell-empty"></view>
+                </block>
+            </view>
+            <view class="cal-foot">
+                <text class="cal-tip">左右翻月选日期，无需选年份</text>
+                <text class="cal-close" bindtap="closeCalendar">关闭</text>
+            </view>
+        </view>
+    </view>
+</view>

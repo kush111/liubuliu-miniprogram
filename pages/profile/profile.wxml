@@ -1,0 +1,245 @@
+<view class="page">
+    <view class="state-card" wx:if="{{loading}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在加载资料</text>
+    </view>
+
+    <view class="profile-page" wx:else>
+        <!-- 名片头部：头像 + 昵称 + 性别符号 + 履约概览（自己的头像昵称可点击编辑） -->
+        <view class="hero">
+            <view class="hero-top">
+                <view class="hero-avatar-wrap" bindtap="openProfileSheet">
+                    <image wx:if="{{avatarUrl}}" class="hero-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+                    <view wx:else class="hero-avatar hero-avatar-text">{{userName}}</view>
+                    <view class="gender-corner gender-corner-{{genderClass}}" wx:if="{{genderSymbol}}">{{genderSymbol}}</view>
+                </view>
+                <view class="hero-info">
+                    <view class="hero-name-row" bindtap="openProfileSheet">
+                        <text class="hero-name">{{userName}}</text>
+                        <text class="hero-name-edit" wx:if="{{isSelf}}">✎ 修改</text>
+                    </view>
+                    <view class="hero-tags">
+                        <text class="tag-role" wx:if="{{isSelf}}">我</text>
+                    </view>
+                </view>
+            </view>
+            <view class="hero-stats">
+                <view class="hero-stat">
+                    <text class="hero-stat-num hero-stat-num-absent">{{recordStats.absent}}</text>
+                    <text class="hero-stat-label">缺席</text>
+                </view>
+                <view class="hero-stat">
+                    <text class="hero-stat-num">{{reviews.length}}</text>
+                    <text class="hero-stat-label">评价</text>
+                </view>
+                <view class="hero-stat">
+                    <text class="hero-stat-num">{{recordStats.rate}}%</text>
+                    <text class="hero-stat-label">履约率</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 基本信息：性别在注册时选定，仅以符号形式展示在上方名片 -->
+        <view class="section-card">
+            <view class="section-head">
+                <text class="section-title">基本信息</text>
+            </view>
+            <view class="info-line">
+                <text class="info-label">昵称</text>
+                <text class="info-value">{{userName}}</text>
+            </view>
+            <view class="info-line {{isSelf ? 'info-line-tappable' : ''}}" wx:if="{{isSelf}}" bindtap="openBikePicker">
+                <text class="info-label">车型 <text class="info-edit-hint" wx:if="{{isSelf}}">· 可多选</text></text>
+                <view class="bike-value">
+                    <text class="info-value {{bikeText ? '' : 'info-value-empty'}}">{{bikeText || '未填写'}}</text>
+                    <text class="info-edit-arrow" wx:if="{{isSelf}}">›</text>
+                </view>
+            </view>
+            <view class="info-line" wx:else>
+                <text class="info-label">车型</text>
+                <text class="info-value {{bikeText ? 'info-value-bike' : 'info-value-empty'}}">{{bikeText || '未填写'}}</text>
+            </view>
+        </view>
+
+        <!-- 照片墙 -->
+        <view class="section-card">
+            <view class="section-head">
+                <text class="section-title">骑行照片</text>
+                <text class="section-action" wx:if="{{isSelf}}" bindtap="addPhoto">+ 添加照片</text>
+            </view>
+
+            <view class="photo-grid">
+                <view class="photo-item" wx:for="{{photos}}" wx:key="id">
+                    <image
+                        wx:if="{{item.type === 'image'}}"
+                        class="photo-img"
+                        src="{{item.path}}"
+                        mode="aspectFill"
+                        data-src="{{item.path}}"
+                        bindtap="previewPhoto"
+                    />
+                    <view wx:else class="photo-demo photo-demo-{{item.tone}}" data-src="" bindtap="previewPhoto">
+                        <text class="photo-emoji">{{item.emoji}}</text>
+                        <text class="photo-label">{{item.label}}</text>
+                    </view>
+                    <view class="photo-remove" wx:if="{{isSelf}}" data-id="{{item.id}}" catchtap="removePhoto">×</view>
+                </view>
+            </view>
+
+            <view class="empty-inline" wx:if="{{photos.length === 0}}">
+                <text>还没有照片</text>
+            </view>
+        </view>
+
+        <!-- 活动记录 -->
+        <view class="section-card">
+            <view class="section-head">
+                <text class="section-title">活动记录</text>
+            </view>
+            <view class="record-stats">
+                <view class="record-stat">
+                    <text class="record-stat-num">{{recordStats.attended}}</text>
+                    <text class="record-stat-label">已参加</text>
+                </view>
+                <view class="record-stat">
+                    <text class="record-stat-num">{{recordStats.upcoming}}</text>
+                    <text class="record-stat-label">待参加</text>
+                </view>
+                <view class="record-stat">
+                    <text class="record-stat-num">{{recordStats.absent}}</text>
+                    <text class="record-stat-label">缺席</text>
+                </view>
+                <view class="record-stat">
+                    <text class="record-stat-num record-stat-breach">{{recordStats.breachRate}}%</text>
+                    <text class="record-stat-label">违约率</text>
+                </view>
+            </view>
+
+            <view class="record-list" wx:if="{{recordsVisible}}">
+                <view class="record-item" wx:for="{{recordHistory}}" wx:key="id">
+                    <view class="record-line">
+                        <text class="record-title">{{item.title}}</text>
+                        <text class="record-status {{item.statusCls}}">{{item.statusLabel}}</text>
+                    </view>
+                    <view class="record-line record-line-sub">
+                        <text class="record-date">{{item.date || '日期待定'}}</text>
+                        <text class="record-role">{{item.role}}</text>
+                    </view>
+                </view>
+            </view>
+
+            <view class="empty-inline" wx:if="{{recordsVisible && recordHistory.length === 0}}">
+                <text>暂无活动记录</text>
+            </view>
+
+            <view class="record-hidden-tip" wx:if="{{!recordsVisible}}">
+                <text>这位摩友选择不公开活动记录</text>
+            </view>
+        </view>
+
+        <!-- 历史评价 -->
+        <view class="section-card">
+            <view class="section-head">
+                <text class="section-title">历史评价</text>
+                <text class="section-action" wx:if="{{canReview}}" bindtap="writeReview">+ 写评价</text>
+            </view>
+
+            <view class="review-list">
+                <view class="review-item" wx:for="{{reviews}}" wx:key="id">
+                    <view class="review-head">
+                        <text class="reviewer">{{item.reviewer}}</text>
+                        <text class="stars">{{item.starsText}}</text>
+                    </view>
+                    <text class="review-text">{{item.text}}</text>
+                    <text class="review-date">{{item.date}}</text>
+                </view>
+            </view>
+
+            <view class="empty-inline" wx:if="{{reviews.length === 0}}">
+                <text>还没有评价</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 编辑头像昵称弹层（仅自己） -->
+    <view class="mask" wx:if="{{profileSheetOpen}}" bindtap="closeProfileSheet">
+        <view class="sheet" catchtap="noop">
+            <view class="sheet-title">编辑资料</view>
+            <view class="sheet-subtitle">头像昵称会同步给其他摩友</view>
+            <button class="edit-avatar-button" open-type="chooseAvatar" bindchooseavatar="onEditChooseAvatar">
+                <image wx:if="{{editAvatarUrl}}" class="edit-avatar-image" src="{{editAvatarUrl}}" mode="aspectFill" />
+                <view wx:else class="edit-avatar-placeholder">+</view>
+            </button>
+            <view class="edit-hint">点击头像更换微信头像</view>
+            <view class="edit-nickname-row">
+                <text class="edit-nickname-label">昵称</text>
+                <input
+                    class="edit-nickname-input"
+                    type="nickname"
+                    placeholder="点击带出微信昵称"
+                    placeholder-class="edit-nickname-ph"
+                    value="{{editNickname}}"
+                    bindinput="onEditNicknameInput"
+                />
+            </view>
+            <view class="sheet-confirm" bindtap="saveProfileInfo">保存</view>
+            <view class="sheet-cancel" bindtap="closeProfileSheet">取消</view>
+        </view>
+    </view>
+
+    <!-- 车型多选弹层（仅自己） -->
+    <view class="mask" wx:if="{{bikePickerOpen}}" bindtap="closeBikePicker">
+        <view class="sheet" catchtap="noop">
+            <view class="sheet-title">我的车型</view>
+            <view class="sheet-subtitle">可多选，选好后同步给所有摩友</view>
+
+            <view class="bike-draft-wrap" wx:if="{{bikeDraft.length}}">
+                <text class="bike-draft-label">已选（{{bikeDraft.length}}）</text>
+                <view class="bike-selected-list">
+                    <view class="bike-selected" wx:for="{{bikeDraft}}" wx:key="*this" data-bike="{{item}}" bindtap="removeDraftBike">
+                        <text>{{item}}</text>
+                        <text class="bike-selected-x">×</text>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 车型搜索框：全量车型库本地搜索 -->
+            <view class="bike-search-row">
+                <text class="bike-search-icon">🔍</text>
+                <input
+                    class="bike-search-input"
+                    value="{{bikeQuery}}"
+                    bindinput="onBikeQueryInput"
+                    placeholder="搜索品牌或型号，如 川崎 / Ninja / 400"
+                    confirm-type="search"
+                />
+                <text class="bike-search-clear" wx:if="{{bikeQuery}}" bindtap="clearBikeQuery">×</text>
+            </view>
+
+            <text class="bike-preset-label">{{bikeQuery ? '搜索结果' : '热门车型'}}（点击选择 · 可多选）</text>
+            <scroll-view class="bike-result-scroll" scroll-y>
+                <view class="bike-preset-list">
+                    <view
+                        class="bike-preset {{bikeDraft.indexOf(item) >= 0 ? 'bike-preset-active' : ''}}"
+                        wx:for="{{bikeResults}}"
+                        wx:key="*this"
+                        data-bike="{{item}}"
+                        bindtap="togglePresetBike"
+                    >{{item}}</view>
+                </view>
+                <view class="bike-no-result" wx:if="{{bikeQuery && bikeResults.length === 0}}">
+                    <text>没找到「{{bikeQuery}}」，可在下方自定义添加</text>
+                </view>
+            </scroll-view>
+
+            <view class="bike-custom-row">
+                <input class="bike-custom-input" value="{{bikeCustom}}" bindinput="onBikeCustomInput" placeholder="搜不到？自定义型号，例如：杜卡迪 821" confirm-type="done" bindconfirm="addCustomBike" />
+                <view class="bike-custom-add" bindtap="addCustomBike">添加</view>
+            </view>
+
+            <view class="sheet-confirm" bindtap="saveBikeModels">保存</view>
+            <view class="sheet-cancel" bindtap="closeBikePicker">取消</view>
+        </view>
+    </view>
+
+</view>

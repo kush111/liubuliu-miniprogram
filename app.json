@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/publish/publish",
+    "pages/detail/detail",
+    "pages/profile/profile",
+    "pages/city/city",
+    "pages/mine/mine"
+  ],
+  "window": {
+    "navigationBarTitleText": "溜车不",
+    "navigationBarBackgroundColor": "#1b1d21",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f6f3",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#8a9099",
+    "selectedColor": "#ff5a1f",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "发现"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于自动定位你所在的城市、选择溜车集合地点，方便队友导航"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation",
+    "getLocation"
+  ]
+}

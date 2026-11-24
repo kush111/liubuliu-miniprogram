@@ -1,0 +1,136 @@
+<view class="page">
+    <view class="state-card" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在加载</text>
+    </view>
+
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <view class="brand">
+            <text class="brand-name">溜车不</text>
+            <text class="brand-slogan">登录后查看你报名和发起的活动</text>
+        </view>
+        <login-panel bind:signedin="onSignedIn" />
+    </view>
+
+    <view class="mine" wx:else>
+        <view class="profile-card" bindtap="goProfile">
+            <image wx:if="{{avatarUrl}}" class="avatar avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+            <view wx:else class="avatar">{{userName}}</view>
+            <view class="profile-info">
+                <text class="profile-name">{{userName}}</text>
+                <text class="profile-sub">微信用户 · 点击查看我的资料</text>
+            </view>
+            <text class="profile-arrow">›</text>
+        </view>
+
+        <view class="stat-card">
+            <view class="stat-item">
+                <text class="stat-num">{{myCount}}</text>
+                <text class="stat-label">已报名</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat-item" bindtap="openPendingReviews">
+                <text class="stat-num">{{pendingCount}}</text>
+                <text class="stat-label">待评价</text>
+            </view>
+        </view>
+
+        <view class="section-title"><view class="section-title-mark"></view>已报名的活动</view>
+
+        <!-- 整体空态：进行中与历史都为空 -->
+        <view class="empty-mine" wx:if="{{activeRides.length === 0 && historyRides.length === 0}}">
+            <text class="empty-icon">🏍️</text>
+            <text class="empty-title">还没有报名活动</text>
+            <button class="empty-button" bindtap="goDiscover">去发现溜车</button>
+        </view>
+
+        <block wx:else>
+            <!-- 区块一：已报名的活动（进行中） -->
+            <view class="list-empty-hint" wx:if="{{activeRides.length === 0}}">暂无进行中的活动</view>
+            <view class="my-list" wx:else>
+                <view
+                    class="my-item"
+                    wx:for="{{activeRides}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="openDetail"
+                >
+                    <view class="my-item-main">
+                        <view class="my-item-title-row">
+                            <text class="my-item-title">{{item.title}}</text>
+                            <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
+                            <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
+                        </view>
+                        <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
+                    </view>
+                    <text class="my-item-arrow">›</text>
+                </view>
+            </view>
+
+            <!-- 区块二：历史活动（已出发/已取消）+ 活动记录公开开关 -->
+            <view class="section-title">
+                <view class="section-title-mark"></view>
+                <text>历史活动</text>
+                <view class="record-privacy">
+                    <text class="record-privacy-label">{{recordsPublic ? '公开记录' : '不显示记录'}}</text>
+                    <switch checked="{{recordsPublic}}" bindchange="onRecordsPublicChange" color="#ff5a1f" />
+                </view>
+            </view>
+            <view class="list-empty-hint" wx:if="{{historyRides.length === 0}}">暂无历史活动</view>
+            <view class="my-list" wx:else>
+                <view
+                    class="my-item"
+                    wx:for="{{historyRides}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="openDetail"
+                >
+                    <view class="my-item-main">
+                        <view class="my-item-title-row">
+                            <text class="my-item-title">{{item.title}}</text>
+                            <text class="my-item-ended" wx:if="{{item.status === 'ended'}}">已出发</text>
+                            <text class="my-item-cancelled" wx:elif="{{item.status === 'cancelled'}}">已取消</text>
+                        </view>
+                        <text class="my-item-meta">{{item.rideDate}} · {{item.joinCount}}/{{item.maxRiders}} 人</text>
+                    </view>
+                    <text class="my-item-arrow">›</text>
+                </view>
+            </view>
+        </block>
+
+        <button class="signout-button" bindtap="signOut">退出登录</button>
+    </view>
+
+    <!-- 待评价弹层：与我共同参加过活动、还没评价的摩友 -->
+    <view class="review-mask" wx:if="{{reviewSheetOpen}}" bindtap="closeReviewSheet">
+        <view class="review-sheet" catchtap="noop">
+            <view class="review-sheet-head">
+                <text class="review-sheet-title">待评价摩友</text>
+                <text class="review-sheet-close" bindtap="closeReviewSheet">×</text>
+            </view>
+
+            <view class="review-empty" wx:if="{{pendingRiders.length === 0}}">
+                <text class="review-empty-icon">✅</text>
+                <text class="review-empty-text">没有待评价的摩友</text>
+            </view>
+
+            <scroll-view class="review-list" scroll-y wx:else>
+                <view
+                    class="review-rider"
+                    wx:for="{{pendingRiders}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    data-name="{{item.name}}"
+                    bindtap="goReviewRider"
+                >
+                    <view class="review-avatar">{{item.name}}</view>
+                    <view class="review-rider-info">
+                        <text class="review-rider-name">{{item.name}}</text>
+                        <text class="review-rider-tip">一起参加过活动 · 去评价</text>
+                    </view>
+                    <text class="review-rider-arrow">›</text>
+                </view>
+            </scroll-view>
+        </view>
+    </view>
+</view>

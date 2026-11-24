@@ -1,0 +1,320 @@
+<view class="page">
+    <!-- 分享封面海报画布：离屏预生成当前活动的专属封面，好友看到的是活动而不是首页 -->
+    <canvas type="2d" id="sharePoster" class="share-poster-canvas"></canvas>
+
+    <!-- 登录中 -->
+    <view class="state-card" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在连接溜车社区</text>
+        <text class="state-description">请稍候…</text>
+    </view>
+
+    <!-- 未登录：展示登录组件 -->
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <view class="demo-banner" wx:if="{{isDemo}}">
+            <text class="demo-banner-dot"></text>
+            <text>演示模式 · 微信一键登录，数据仅存本机</text>
+        </view>
+        <view class="brand">
+            <text class="brand-name">溜车不</text>
+            <view class="brand-underbar"></view>
+            <text class="brand-slogan">约上队友，一起出发</text>
+        </view>
+        <login-panel id="loginPanel" bind:signedin="onSignedIn" />
+    </view>
+
+    <!-- 已登录：活动列表 -->
+    <view class="content" wx:else>
+        <view class="demo-banner" wx:if="{{isDemo}}">
+            <text class="demo-banner-dot"></text>
+            <text>演示模式 · 数据仅存本机，暂不能与其他摩友共享</text>
+        </view>
+
+        <!-- 顶部：品牌 + 天气 + 城市胶囊（简约清爽风） -->
+        <view class="top-header">
+            <view class="top-brand">
+                <text class="top-brand-name">溜车不</text>
+                <view class="top-brand-underline"></view>
+            </view>
+            <view class="top-right">
+                <view class="weather-chip" wx:if="{{weather}}">
+                    <text class="weather-icon">{{weather.icon}}</text>
+                    <view class="weather-text-wrap">
+                        <text class="weather-temp">{{weather.temp}}°</text>
+                        <text class="weather-desc">{{weather.text}}</text>
+                    </view>
+                </view>
+                <view class="city-chip" bindtap="changeCity">
+                    <text class="city-chip-pin">📍</text>
+                    <text class="city-chip-name">{{currentCity}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="section-heading">
+            <view class="section-heading-left">
+                <view class="section-heading-title-row">
+                    <view class="section-title-mark"></view>
+                    <text class="section-heading-title">发现溜</text>
+                </view>
+                <text class="section-heading-sub">报名必须准时到位！</text>
+            </view>
+            <text class="section-heading-count">{{rides.length}} 场</text>
+        </view>
+
+        <!-- 日期筛选：今天起 5 天 + 第 6 格日历入口自选更远日期/查看全部 -->
+        <view class="date-filter">
+            <view
+                class="date-chip {{dateFilter === item.key ? 'date-chip-active' : ''}}"
+                wx:for="{{dateOptions}}"
+                wx:key="key"
+                data-key="{{item.key}}"
+                bindtap="setDateFilter"
+            >
+                <text class="date-chip-day">{{item.day}}</text>
+                <text class="date-chip-week">{{item.label || item.week}}</text>
+            </view>
+            <view class="date-chip date-chip-cal" bindtap="openCalendar">
+                <text class="date-cal-icon">📅</text>
+                <text class="date-chip-week">日历</text>
+            </view>
+        </view>
+
+        <view class="state-card" wx:if="{{viewState === 'loading'}}">
+            <view class="spinner"></view>
+            <text class="state-title">正在加载活动</text>
+        </view>
+
+        <view class="state-card" wx:elif="{{viewState === 'empty' && dateFilter !== 'all'}}">
+            <text class="state-icon">📅</text>
+            <text class="state-title">这个日期暂无溜车活动</text>
+            <text class="state-description">换个日期看看，或切换城市 / 自己发起一场</text>
+            <view class="state-actions">
+                <button class="state-button" bindtap="resetDateFilter">查看全部日期</button>
+                <button class="state-button state-button-ghost" bindtap="changeCity">切换城市</button>
+            </view>
+        </view>
+
+        <view class="state-card" wx:elif="{{viewState === 'empty' && currentCity !== '全国'}}">
+            <text class="state-icon">🔍</text>
+            <text class="state-title">{{currentCity}} 暂无溜车活动</text>
+            <text class="state-description">点右上角城市按钮切换城市，或发起当地第一场溜车</text>
+            <view class="state-actions">
+                <button class="state-button" bindtap="changeCity">切换城市</button>
+                <button class="state-button state-button-ghost" bindtap="goPublish">发起溜车</button>
+            </view>
+        </view>
+
+        <view class="state-card" wx:elif="{{viewState === 'empty'}}">
+            <text class="state-icon">🏍️</text>
+            <text class="state-title">还没有溜车活动</text>
+            <text class="state-description">成为第一个发起溜车的摩友吧</text>
+            <button class="state-button" bindtap="goPublish">发起溜车</button>
+        </view>
+
+        <view class="state-card" wx:elif="{{viewState === 'error'}}">
+            <text class="state-icon">⚠️</text>
+            <text class="state-title">加载失败</text>
+            <text class="state-description">{{errorMessage}}</text>
+            <button class="state-button" bindtap="handleRetry">重新加载</button>
+        </view>
+
+        <view class="ride-list" wx:else>
+            <view
+                class="ride-card"
+                wx:for="{{rides}}"
+                wx:key="id"
+                data-id="{{item.id}}"
+                bindtap="openDetail"
+            >
+                <!-- 标题置顶醒目；集合时间保留为标题下方小字 -->
+                <view class="card-head">
+                    <view class="card-head-main">
+                        <text class="card-title">{{item.title}}</text>
+                        <text class="card-meet-time">⏰ {{item.meetTime}} 集合</text>
+                    </view>
+                    <view class="spots {{item.spotsLeft === 0 ? 'spots-full' : ''}}">
+                        <text wx:if="{{item.spotsLeft > 0}}">剩 {{item.spotsLeft}} 席</text>
+                        <text wx:else>已满员</text>
+                    </view>
+                </view>
+
+                <view class="card-row">
+                    <text class="card-icon">📍</text>
+                    <text class="card-text">{{item.meetPoint}}</text>
+                </view>
+                <view class="card-row">
+                    <text class="card-icon">🛣️</text>
+                    <text class="card-text">{{item.route}}</text>
+                </view>
+
+                <!-- 已参加摩友头像堆叠：男蓝女粉区分性别，点头像看资料 -->
+                <view class="member-strip" wx:if="{{item.memberTotal > 0}}">
+                    <view
+                        class="member-avatar"
+                        wx:for="{{item.memberAvatars}}"
+                        wx:for-item="m"
+                        wx:key="id"
+                        data-id="{{m.id}}"
+                        data-name="{{m.name}}"
+                        catchtap="openMember"
+                    >
+                        <image wx:if="{{m.avatarUrl}}" class="member-avatar-img" src="{{m.avatarUrl}}" mode="aspectFill" lazy-load="true" />
+                        <view wx:else class="member-avatar-fallback avatar-{{m.genderClass}}">{{m.initial}}</view>
+                        <text wx:if="{{m.genderClass !== 'unknown'}}" class="member-gender-dot gender-dot-{{m.genderClass}}"></text>
+                    </view>
+                    <text class="member-extra" wx:if="{{item.memberExtra > 0}}">+{{item.memberExtra}}</text>
+                    <text class="member-strip-label">{{item.memberTotal}} 人已参加</text>
+                </view>
+
+                <view class="card-foot">
+                    <view class="tags">
+                        <text class="tag">{{item.bikeType}}</text>
+                        <view class="count-badge {{item.joinCount >= item.maxRiders ? 'count-badge-full' : ''}}">
+                            <text class="count-badge-icon">👥</text>
+                            <text class="count-badge-cur">{{item.joinCount}}</text>
+                            <text class="count-badge-sep">/</text>
+                            <text class="count-badge-max">{{item.maxRiders}}</text>
+                            <text class="count-badge-unit">人</text>
+                        </view>
+                    </view>
+                    <button
+                        class="card-share-btn"
+                        open-type="share"
+                        data-id="{{item.id}}"
+                        data-title="{{item.title}}"
+                        data-date="{{item.rideDate}}"
+                        data-city="{{item.city}}"
+                        catchtap="noop"
+                    ><text class="share-icon">↗</text><text>分享</text></button>
+                </view>
+            </view>
+        </view>
+
+        <!-- 发布活动悬浮按钮：机械风点火键 -->
+        <view class="fab-publish" bindtap="goPublish" hover-class="fab-publish-hover">
+            <text class="fab-publish-plus">＋</text>
+            <text class="fab-publish-text">发布</text>
+        </view>
+    </view>
+
+    <!-- 城市选择底部弹层 -->
+    <view class="city-mask" wx:if="{{cityPickerOpen}}" bindtap="closeCityPicker">
+        <view class="city-sheet" catchtap="noop">
+            <view class="city-sheet-head">
+                <text class="city-sheet-title">选择城市</text>
+                <text class="city-sheet-close" bindtap="closeCityPicker">×</text>
+            </view>
+
+            <!-- 当前定位 -->
+            <view class="city-locate" bindtap="pickLocated">
+                <text class="city-locate-icon">◎</text>
+                <text class="city-locate-text" wx:if="{{locating}}">正在定位…</text>
+                <text class="city-locate-text" wx:elif="{{locatedCity}}">当前位置：{{locatedCity}}</text>
+                <text class="city-locate-text" wx:else>点击定位当前城市</text>
+                <text class="city-locate-arrow">›</text>
+            </view>
+
+            <!-- 全国入口：收进城市按钮弹层内，不在顶部单列 -->
+            <view
+                class="city-nationwide {{currentCity === '全国' ? 'city-nationwide-active' : ''}}"
+                data-city="全国"
+                bindtap="pickCity"
+            >
+                <text class="city-nationwide-icon">🌐</text>
+                <view class="city-nationwide-body">
+                    <text class="city-nationwide-title">全国 · 查看所有溜车</text>
+                    <text class="city-nationwide-sub">不限城市，发现全部活动</text>
+                </view>
+                <text class="city-nationwide-check">{{currentCity === '全国' ? '✓' : '›'}}</text>
+            </view>
+
+            <!-- 热门城市网格 -->
+            <view class="city-grid">
+                <view
+                    class="city-grid-item {{currentCity === item.name ? 'city-grid-item-active' : ''}}"
+                    wx:for="{{hotCities}}"
+                    wx:key="name"
+                    data-city="{{item.name}}"
+                    bindtap="pickCity"
+                >{{item.name}}</view>
+            </view>
+
+            <!-- 查看全部城市 -->
+            <view class="city-more" bindtap="goCityPage">
+                <text>查看全部城市</text>
+                <text class="city-more-arrow">›</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 日期月历弹层：选日期条之外的更远日期 -->
+    <view class="cal-mask" wx:if="{{calendarOpen}}" bindtap="closeCalendar">
+        <view class="cal-panel" catchtap="noop">
+            <view class="cal-head">
+                <view class="cal-nav {{calCanPrev ? '' : 'cal-nav-disabled'}}" bindtap="calPrev">‹</view>
+                <text class="cal-title">{{calTitle}}</text>
+                <view class="cal-nav {{calCanNext ? '' : 'cal-nav-disabled'}}" bindtap="calNext">›</view>
+            </view>
+            <view class="cal-week">
+                <text class="cal-week-cell" wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="cal-grid">
+                <block wx:for="{{calDays}}" wx:key="key">
+                    <view
+                        wx:if="{{!item.empty}}"
+                        class="cal-cell {{item.disabled ? 'cal-cell-disabled' : ''}} {{item.selected ? 'cal-cell-selected' : ''}}"
+                        data-date="{{item.date}}"
+                        data-disabled="{{item.disabled}}"
+                        bindtap="onCalDay"
+                    >{{item.day}}</view>
+                    <view wx:else class="cal-cell cal-cell-empty"></view>
+                </block>
+            </view>
+            <view class="cal-foot">
+                <text class="cal-tip">左右翻月选日期，今天之前不可选</text>
+                <view class="cal-actions">
+                    <text class="cal-all" bindtap="viewAllDates">查看全部</text>
+                    <text class="cal-close" bindtap="closeCalendar">关闭</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <!-- 首次登录：实名与履约承诺弹窗（仅首次，确认后本地记住） -->
+    <view class="pledge-mask" wx:if="{{pledgeOpen}}" catchtap="noop">
+        <view class="pledge-panel" catchtap="noop">
+            <view class="pledge-accent"></view>
+            <view class="pledge-badge">🛡 溜车公约</view>
+            <text class="pledge-title">出发前，先说好</text>
+            <text class="pledge-sub">溜车靠大家守规矩，才能一直玩下去</text>
+
+            <view class="pledge-list">
+                <view class="pledge-item">
+                    <text class="pledge-item-icon">①</text>
+                    <view class="pledge-item-body">
+                        <text class="pledge-item-title">实名信息，本人负责</text>
+                        <text class="pledge-item-desc">头像、昵称与性别由本人如实填写，性别注册时选定后不可更改，请对自己的资料负责。</text>
+                    </view>
+                </view>
+                <view class="pledge-item">
+                    <text class="pledge-item-icon">②</text>
+                    <view class="pledge-item-body">
+                        <text class="pledge-item-title">报了名，就别放鸽子</text>
+                        <text class="pledge-item-desc">报名成功后请按时赴约。确实来不了，记得提前告知发起人。</text>
+                    </view>
+                </view>
+                <view class="pledge-item">
+                    <text class="pledge-item-icon">③</text>
+                    <view class="pledge-item-body">
+                        <text class="pledge-item-title">违约记录，跟着你走</text>
+                        <text class="pledge-item-desc">发车时未到会计入违约，记录绑定在你的个人履约档案上，其他摩友都能看到。</text>
+                    </view>
+                </view>
+            </view>
+
+            <button class="pledge-confirm" bindtap="confirmPledge">我已了解，认真赴约</button>
+            <text class="pledge-footnote">点确认即表示你已阅读并同意以上约定</text>
+        </view>
+    </view>
+</view>

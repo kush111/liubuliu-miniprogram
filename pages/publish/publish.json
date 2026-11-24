@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "发起溜车",
+  "usingComponents": {
+    "login-panel": "../../components/login-panel/login-panel"
+  }
+}
