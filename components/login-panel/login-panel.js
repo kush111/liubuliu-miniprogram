@@ -6,6 +6,7 @@
 
 const { cloud } = require('../../utils/cloud');
 const profileStore = require('../../utils/user-profile-store');
+const avatarUtil = require('../../utils/avatar-util');
 
 function loginCode() {
     return new Promise((resolve, reject) => {
@@ -58,21 +59,9 @@ Component({
         },
 
         // 把微信临时头像路径读成 base64 data URI（跨设备/重启后仍可显示）。
+        // 实现在 utils/avatar-util，含 http://tmp/ 这类 iOS 临时路径的兜底读取。
         readImageAsDataUri(filePath) {
-            return new Promise(function (resolve) {
-                if (!filePath) { resolve(''); return; }
-                wx.getFileSystemManager().readFile({
-                    filePath: filePath,
-                    encoding: 'base64',
-                    success: function (r) {
-                        const ext = /\.([a-zA-Z0-9]+)$/.exec(filePath);
-                        const raw = ext ? ext[1].toLowerCase() : '';
-                        const mime = raw === 'jpg' || raw === 'jpeg' ? 'jpeg' : (raw === 'gif' ? 'gif' : 'png');
-                        resolve('data:image/' + mime + ';base64,' + (r.data || ''));
-                    },
-                    fail: function () { resolve(''); },
-                });
-            });
+            return avatarUtil.readImageAsDataUri(filePath);
         },
 
         async submit() {
@@ -106,13 +95,17 @@ Component({
                 const nickname = (this.data.nickname || '').trim()
                     || (user && user.name) || '微信用户';
                 let avatarRaw = this.data.avatarUrl || (user && user.avatarUrl) || '';
-                // chooseAvatar 返回的是临时路径，转成 base64 才能跨设备持久显示。
+                // chooseAvatar 返回的是临时路径（wxfile://tmp_ / iOS 的 http://tmp/），
+                // 必须转成 base64 才能跨设备持久显示；读失败就留空，绝不上传临时地址。
                 let avatarData = avatarRaw;
-                if (avatarRaw && !/^(data:image\/|https?:\/\/)/.test(avatarRaw)) {
+                if (avatarRaw && !avatarUtil.isPersistentImage(avatarRaw)) {
                     avatarData = await this.readImageAsDataUri(avatarRaw);
                 }
                 // 本地会话即时可用（供发布/报名写快照），云端持久化（供别人/跨设备查看）。
-                getApp().saveProfile({ nickname: nickname, avatarUrl: avatarData });
+                // 头像没取到时不要用空值覆盖本地会话：保留上次可用的头像。
+                getApp().saveProfile(avatarData
+                    ? { nickname: nickname, avatarUrl: avatarData }
+                    : { nickname: nickname });
                 // 注册时把性别写入云端资料层并锁定；昵称头像一并上云。
                 // 先 load 一次确保读到云端已有的资料（老用户不会被重复写入，已锁定会被拒）。
                 const uid = user ? String(user.id) : '';
@@ -121,7 +114,10 @@ Component({
                     await profileStore.setGender(uid, this.data.gender);
                     await profileStore.setProfileInfo(uid, {
                         nickname: nickname,
-                        avatarUrl: avatarData,
+                        // 头像读取失败或本次没选时传 undefined：只更新昵称，保留云端已有头像。
+                        // 传 '' 会把老用户之前设好的头像清空——表现为「重新登录一次头像就没了，
+                        // 还得再进资料页设一次」。注册这一步本身就是头像的正式设置时机。
+                        avatarUrl: avatarData || undefined,
                     });
                 }
                 this.setData({ submitting: false, error: '' });

@@ -1,4 +1,4 @@
-// 溜车资料数据层（云端版）：性别、车型、照片、历史评价存云端 user_profiles 表。
+// 溜车资料数据层（云端版）：性别、车型、照片存云端 user_profiles 表。
 // 所有人可读（查看溜车资料），仅 owner 可写；owner_id 由服务端 DEFAULT auth.uid() 决定。
 // 性别在注册时勾选一次，写入即锁定，之后不可更改（gender_locked 字段）。
 //
@@ -7,9 +7,9 @@
 
 const { cloud, cloudReady } = require('./cloud');
 const { createTableAccess } = require('./workbuddy-data-access');
+const avatarUtil = require('./avatar-util');
 
 const TABLE = 'user_profiles';
-const COLUMNS = ['id', 'owner_id', 'nickname', 'avatar_url', 'gender', 'gender_locked', 'bike_model', 'photos', 'reviews', 'created_at', 'records_public'];
 
 function normalizeGender(value) {
     return value === '男' || value === '女' ? value : '';
@@ -47,12 +47,6 @@ function parseBikeModels(value) {
     }
     return [];
 }
-function averageStars(profile) {
-    const reviews = profile && Array.isArray(profile.reviews) ? profile.reviews : [];
-    if (reviews.length === 0) return 0;
-    const sum = reviews.reduce((acc, r) => acc + (Number(r.stars) || 0), 0);
-    return Math.round((sum / reviews.length) * 10) / 10;
-}
 function newId() {
     return 'x_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
 }
@@ -71,6 +65,19 @@ const DEMO_PROFILES = {
     demo_rider_li: { gender: '男', bikeModels: ['本田 CB500X'] },
 };
 
+// photos 列是 jsonb，但历史写入用 JSON.stringify 塞进去，库里实际存的是
+// 「JSON 字符串」（jsonb_typeof = 'string'），读出来形如 "[{\"id\":...}]"，
+// 要解两次才能拿到数组；新写入已改为直接存数组，这里两种形态都兼容。
+function parsePhotosColumn(value) {
+    let v = value;
+    for (let i = 0; i < 3; i++) {
+        if (Array.isArray(v)) return v;
+        if (typeof v !== 'string') return [];
+        try { v = JSON.parse(v); } catch (e) { return []; }
+    }
+    return Array.isArray(v) ? v : [];
+}
+
 function emptyProfile(userId) {
     const demo = DEMO_PROFILES[userId];
     return {
@@ -82,41 +89,48 @@ function emptyProfile(userId) {
         genderLocked: !!(demo && demo.gender),
         bikeModels: demo ? demo.bikeModels.slice() : [],
         photos: [],
-        reviews: [],
         recordsPublic: true,
     };
 }
 
+const LIGHT_COLUMNS = ['id', 'owner_id', 'nickname', 'avatar_url', 'gender', 'gender_locked', 'bike_model', 'created_at', 'records_public'];
+
+// 照片墙是大字段（存 base64，全表 337KB），只有资料页自己要看。
+// 日常渲染（首页卡片头像、详情成员、我的页）一律走 LIGHT_COLUMNS，
+// 资料页再单独用 loadPhotos 按用户拉这份重字段。
+const PHOTO_COLUMNS = ['owner_id', 'photos'];
+
 const access = cloudReady ? createTableAccess(cloud, {
     table: TABLE,
-    columns: COLUMNS,
+    columns: LIGHT_COLUMNS,
     toRow(patch) {
         const row = {};
         if (patch.nickname !== undefined) row.nickname = String(patch.nickname || '');
         if (patch.avatarUrl !== undefined) row.avatar_url = String(patch.avatarUrl || '');
         if (patch.gender !== undefined) row.gender = patch.gender;
-        if (patch.gender_locked !== undefined) row.gender_locked = !!patch.gender_locked;
+        // setGender()/get()/fromRow() 全程用驼峰 genderLocked，这里两种键名都认，
+        // 否则 gender_locked 永远写不进云端（性别锁定失效）。
+        const lockedVal = patch.gender_locked !== undefined ? patch.gender_locked : patch.genderLocked;
+        if (lockedVal !== undefined) row.gender_locked = !!lockedVal;
         if (patch.bikeModels !== undefined) row.bike_model = JSON.stringify(normalizeBikeModels(patch.bikeModels));
-        if (patch.photos !== undefined) row.photos = JSON.stringify(patch.photos || []);
-        if (patch.reviews !== undefined) row.reviews = JSON.stringify(patch.reviews || []);
+        // 直接写数组：列本身是 jsonb，再 stringify 会存成「JSON 字符串」，读取要多解析一层
+        if (patch.photos !== undefined) row.photos = Array.isArray(patch.photos) ? patch.photos : [];
         if (patch.recordsPublic !== undefined) row.records_public = !!patch.recordsPublic;
         return row;
     },
     fromRow(row) {
-        let photos = [], reviews = [];
-        try { photos = typeof row.photos === 'string' ? JSON.parse(row.photos) : (Array.isArray(row.photos) ? row.photos : []); } catch (e) { photos = []; }
-        photos = persistentPhotosOnly(photos);
-        try { reviews = typeof row.reviews === 'string' ? JSON.parse(row.reviews) : (Array.isArray(row.reviews) ? row.reviews : []); } catch (e) { reviews = []; }
+        const photos = persistentPhotosOnly(parsePhotosColumn(row.photos));
         return {
             id: row.id,
             ownerId: row.owner_id ? String(row.owner_id) : '',
             nickname: row.nickname || '',
-            avatarUrl: row.avatar_url || '',
+            // 头像统一清洗：历史数据里可能残留 http://tmp/ 这类临时路径，读出来一律当空
+            avatarUrl: avatarUtil.normalizeImageUrl(row.avatar_url),
             gender: normalizeGender(row.gender),
             genderLocked: row.gender_locked === true,
             bikeModels: parseBikeModels(row.bike_model),
-            photos, reviews,
-            // 老数据字段缺失/null 一律按公开处理
+            photos,
+            // 老数据字段缺失/null 一律按公开处理（默认公开）
             recordsPublic: row.records_public !== false,
         };
     },
@@ -130,11 +144,9 @@ function fromCloudRow(row) {
 
 // 可用头像：data URI 或网络地址；排除微信临时路径（wxfile:// / http(s)://tmp/）。
 // 这类临时路径跨页面/重启即失效，显示出来就是裂图或空白，等价于"没有头像"。
-// 注意 isPersistentPhotoPath 的正则会把 http://tmp/ 误判为持久地址，故这里单独严格判定。
+// 判定逻辑统一收敛到 utils/avatar-util，写库与读库用同一套口径，避免再出现误判。
 function isUsableAvatar(value) {
-    if (typeof value !== 'string' || !value) return false;
-    if (/^(wxfile:\/\/|https?:\/\/tmp\/)/i.test(value)) return false;
-    return /^(data:image\/|https?:\/\/)/i.test(value);
+    return avatarUtil.isPersistentImage(value);
 }
 
 // 把列表快照里已解析出的头像种进本地缓存（只写内存，不写云端）。
@@ -148,15 +160,19 @@ function seedAvatar(userId, avatarUrl) {
     if (!isUsableAvatar(cur.avatarUrl)) cur.avatarUrl = avatarUrl;
 }
 
-// 从云端加载单个用户资料到缓存。
+// 从云端加载单个用户资料到缓存（轻量列：不含照片墙）。
 async function load(userId) {
     const key = String(userId || '');
     if (!key || !access) return cache[key] || emptyProfile(key);
     const prev = cache[key];
-    const result = await access.list();
+    const result = await access.listWhere('owner_id', key, { columns: LIGHT_COLUMNS });
     const rows = (result && !result.error && Array.isArray(result.data)) ? result.data : [];
-    const found = rows.filter(r => r.ownerId === key)[0];
-    const profile = found || prev || emptyProfile(key);
+    const found = rows[0];
+    const profile = Object.assign({}, found || prev || emptyProfile(key));
+    // 轻量列拿不到照片墙：保留上一轮已加载的内容，不要用空数组把它冲掉。
+    if (prev) {
+        if (Array.isArray(prev.photos)) profile.photos = prev.photos;
+    }
     // 云端头像为空/失效时，保留列表快照种进来的可用头像（不覆盖云端有效的新头像）。
     if (!isUsableAvatar(profile.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
         profile.avatarUrl = prev.avatarUrl;
@@ -165,22 +181,49 @@ async function load(userId) {
     return profile;
 }
 
+// 一次拉全部用户的轻量资料并写进缓存。
+// 卡片头像/昵称按 userId 同步读取，所以不需要「先拿到成员 id 再查资料」——
+// 可以和活动列表并行发起，把两轮往返压成一轮。
+async function loadAll() {
+    if (!access) return;
+    const result = await access.listSelect(LIGHT_COLUMNS);
+    if (result.error || !Array.isArray(result.data)) return;
+    result.data.forEach(found => {
+        const key = found.ownerId ? String(found.ownerId) : '';
+        if (!key) return;
+        const prev = cache[key];
+        const merged = Object.assign({}, prev || {}, found);
+        // 轻量列不含照片墙，保留已加载的那份
+        if (prev) {
+            if (Array.isArray(prev.photos)) merged.photos = prev.photos;
+        }
+        if (!isUsableAvatar(merged.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
+            merged.avatarUrl = prev.avatarUrl;
+        }
+        cache[key] = merged;
+    });
+}
+
 // 批量加载（详情页一次拉全部成员资料）。
 async function loadMany(userIds) {
-    if (!access) return;
-    const result = await access.list();
-    if (result.error || !Array.isArray(result.data)) return;
-    const rows = result.data;
-    (userIds || []).forEach(uid => {
-        const key = String(uid);
-        const found = rows.filter(r => r.ownerId === key)[0];
-        if (!found) return;
-        const prev = cache[key];
-        if (!isUsableAvatar(found.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
-            found.avatarUrl = prev.avatarUrl;
-        }
-        cache[key] = found;
+    await loadAll();
+}
+
+// 资料页专用：单独拉某个用户的照片墙（重字段，只在真的要展示时拉）。
+async function loadPhotos(userId) {
+    const key = String(userId || '');
+    if (!key || !access) return cache[key] || emptyProfile(key);
+    const result = await access.listWhere('owner_id', key, { columns: PHOTO_COLUMNS });
+    if (result.error || !Array.isArray(result.data) || result.data.length === 0) {
+        return cache[key] || emptyProfile(key);
+    }
+    const row = result.data[0];
+    const prev = cache[key] || emptyProfile(key);
+    const merged = Object.assign({}, prev, {
+        photos: persistentPhotosOnly(parsePhotosColumn(row.photos)),
     });
+    cache[key] = merged;
+    return merged;
 }
 
 // 同步读取（页面渲染用）。首次未加载时返回默认资料。
@@ -189,18 +232,30 @@ function get(userId) {
     return cache[key] || emptyProfile(key);
 }
 
-// 持久化某个用户资料：有 id 走 update，无 id 走 create（服务端填 owner_id）。
-function persist(userId, profile) {
-    if (!access) return Promise.resolve({ data: profile, error: null });
+// 写入成功后的缓存合并：以「当前缓存 + 本次提交的字段」为准。
+// 回读用的是轻量列（不含 photos），只能从它取 id ——
+// 若用回读结果覆盖，已加载的照片会被空数组冲掉。
+function mergePersisted(key, fields, row) {
+    const current = cache[key] || emptyProfile(key);
+    const merged = Object.assign({}, current, fields);
+    if (row && row.id !== undefined) merged.id = row.id;
+    cache[key] = merged;
+}
+
+// 持久化：第二个参数是「本次要写的字段」（可带 id 决定 update/create），不是完整资料。
+// 绝不能传完整 profile —— photos 不在日常读取的轻量列里，没进过资料页时缓存里是空数组，
+// 全量写会把云端已有的照片清成空（照片墙、昵称头像等任何一次小改动都会触发）。
+function persist(userId, fields) {
+    if (!access) return Promise.resolve({ data: fields, error: null });
     const key = String(userId || '');
-    if (profile.id) {
-        return access.update(profile.id, profile).then(result => {
-            if (result && result.data) cache[key] = Object.assign({}, profile, result.data);
+    if (fields.id) {
+        return access.update(fields.id, fields).then(result => {
+            if (result && result.data) mergePersisted(key, fields, result.data);
             return result;
         });
     }
-    return access.create(profile).then(result => {
-        if (result && result.data) cache[key] = Object.assign({}, profile, result.data);
+    return access.create(fields).then(result => {
+        if (result && result.data) mergePersisted(key, fields, result.data);
         return result;
     });
 }
@@ -210,9 +265,9 @@ async function setGender(userId, gender) {
     const profile = get(userId);
     if (!value) return { ok: false, reason: 'invalid', gender: profile.gender };
     if (profile.genderLocked) return { ok: false, reason: 'locked', gender: profile.gender };
-    const next = Object.assign({}, profile, { gender: value, genderLocked: true });
-    cache[String(userId)] = next;
-    persist(userId, next);
+    cache[String(userId)] = Object.assign({}, profile, { gender: value, genderLocked: true });
+    // 只写性别两列，不碰照片等未加载字段
+    persist(userId, { id: profile.id, gender: value, genderLocked: true });
     return { ok: true, reason: '', gender: value };
 }
 
@@ -220,26 +275,20 @@ async function isGenderEditable(userId) {
     return get(userId).genderLocked !== true;
 }
 
-function patch(userId, partial) {
-    const profile = get(userId);
-    const next = Object.assign({}, profile, partial);
-    cache[String(userId)] = next;
-    persist(userId, next);
-    return next;
-}
-
 // 车型多选：一次写入完整数组，返回 Promise 便于页面等待云端完成后提示。
 function setBikeModels(userId, models) {
     const list = normalizeBikeModels(models);
-    cache[String(userId)] = Object.assign({}, get(userId), { bikeModels: list });
-    return persist(userId, cache[String(userId)]);
+    const profile = get(userId);
+    cache[String(userId)] = Object.assign({}, profile, { bikeModels: list });
+    return persist(userId, { id: profile.id, bikeModels: list });
 }
 
 // 履约明细是否对外公开：先改缓存即时反馈，再异步持久化到云端。
 function setRecordsPublic(userId, value) {
     const flag = !!value;
-    cache[String(userId)] = Object.assign({}, get(userId), { recordsPublic: flag });
-    return persist(userId, cache[String(userId)]);
+    const profile = get(userId);
+    cache[String(userId)] = Object.assign({}, profile, { recordsPublic: flag });
+    return persist(userId, { id: profile.id, recordsPublic: flag });
 }
 
 // 兼容旧调用：单个型号 -> 数组（保留旧数据里已有的其它车型）。
@@ -257,21 +306,25 @@ function setProfileInfo(userId, info) {
     if (info && typeof info.nickname === 'string') {
         partial.nickname = info.nickname.trim().slice(0, 30);
     }
-    if (info && isPersistentPhotoPath(info.avatarUrl)) {
+    // 头像：只接受可跨设备显示的地址，微信临时路径（http://tmp/、wxfile://）不写库，
+    // 否则换设备/重启后就是裂图。''
+    if (info && isUsableAvatar(info.avatarUrl)) {
         partial.avatarUrl = info.avatarUrl;
     } else if (info && info.avatarUrl === '') {
         partial.avatarUrl = '';
     }
     const profile = get(userId);
     cache[String(userId)] = Object.assign({}, profile, partial);
-    return persist(userId, cache[String(userId)]);
+    // 只提交昵称/头像：partial 之外的列（尤其 photos）一律不碰
+    return persist(userId, Object.assign({ id: profile.id }, partial));
 }
 
 // 照片统一以 data URI（base64）持久化到云端，保证跨设备/重启后仍可显示。
 // 微信 chooseMedia 返回的 tempFilePath（wxfile://tmp_...）只在本次会话有效，
 // 不能直接存云端当持久地址。调用方需先把图片读成 base64 再传入。
 function isPersistentPhotoPath(path) {
-    return typeof path === 'string' && /^(data:image\/|https?:\/\/)/.test(path);
+    // 与头像同一套严格口径：http(s)://tmp/ 是微信临时域名，不能当持久地址
+    return avatarUtil.isPersistentImage(path);
 }
 
 // 批量添加照片：一次读到全部 base64 后写入，避免多张图并发 persist 相互覆盖。
@@ -284,8 +337,10 @@ function addPhotos(userId, paths) {
     const photos = Array.isArray(profile.photos) ? profile.photos.slice() : [];
     const added = valid.map(path => ({ id: newId(), type: 'image', path }));
     // 新照片置顶
-    cache[String(userId)] = Object.assign({}, profile, { photos: added.concat(photos) });
-    return persist(userId, cache[String(userId)]);
+    const nextPhotos = added.concat(photos);
+    cache[String(userId)] = Object.assign({}, profile, { photos: nextPhotos });
+    // 只提交 photos 列：这是唯一要改的字段
+    return persist(userId, { id: profile.id, photos: nextPhotos });
 }
 
 function addPhoto(userId, path) {
@@ -296,30 +351,7 @@ function removePhoto(userId, id) {
     const profile = get(userId);
     const photos = (profile.photos || []).filter(p => String(p.id) !== String(id));
     cache[String(userId)] = Object.assign({}, profile, { photos });
-    return persist(userId, cache[String(userId)]);
-}
-
-function addReview(userId, review) {
-    const profile = get(userId);
-    const reviews = Array.isArray(profile.reviews) ? profile.reviews.slice() : [];
-    reviews.unshift({
-        id: newId(),
-        reviewerId: review && review.reviewerId ? String(review.reviewerId) : '',
-        reviewer: review && review.reviewer ? review.reviewer : '匿名摩友',
-        stars: review && review.stars ? review.stars : 5,
-        text: review && review.text ? review.text : '',
-        date: new Date().toISOString().slice(0, 10),
-    });
-    return patch(userId, { reviews });
-}
-
-// 判断 reviewerId 是否已评价过 targetUserId（用于"待评价"过滤与防重复评价）。
-function hasReviewed(targetUserId, reviewerId) {
-    const profile = get(targetUserId);
-    const reviews = Array.isArray(profile.reviews) ? profile.reviews : [];
-    const me = String(reviewerId || '');
-    if (!me) return false;
-    return reviews.some(r => String(r.reviewerId || '') === me);
+    return persist(userId, { id: profile.id, photos });
 }
 
 function clearCache() {
@@ -328,7 +360,9 @@ function clearCache() {
 
 module.exports = {
     load,
+    loadAll,
     loadMany,
+    loadPhotos,
     get,
     seedAvatar,
     isUsableAvatar,
@@ -343,8 +377,5 @@ module.exports = {
     addPhoto,
     addPhotos,
     removePhoto,
-    addReview,
-    hasReviewed,
-    averageStars,
     clearCache,
 };

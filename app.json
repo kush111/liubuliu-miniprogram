@@ -5,29 +5,35 @@
     "pages/detail/detail",
     "pages/profile/profile",
     "pages/city/city",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/ride-records/ride-records",
+    "pages/feedback/feedback"
   ],
   "window": {
     "navigationBarTitleText": "溜车不",
-    "navigationBarBackgroundColor": "#1b1d21",
+    "navigationBarBackgroundColor": "#161b18",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#f7f6f3",
-    "backgroundTextStyle": "dark",
+    "backgroundColor": "#161b18",
+    "backgroundTextStyle": "light",
     "enablePullDownRefresh": false
   },
   "tabBar": {
-    "color": "#8a9099",
-    "selectedColor": "#ff5a1f",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "black",
+    "color": "#8a948c",
+    "selectedColor": "#d8f04a",
+    "backgroundColor": "#121713",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "发现"
+        "text": "发现",
+        "iconPath": "images/tab-discover.png",
+        "selectedIconPath": "images/tab-discover-on.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "images/tab-mine.png",
+        "selectedIconPath": "images/tab-mine-on.png"
       }
     ]
   },

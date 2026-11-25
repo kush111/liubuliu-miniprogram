@@ -1,6 +1,5 @@
 const store = require('../../utils/ride-store');
 const cityStore = require('../../utils/city-store');
-const routePlanner = require('../../utils/route-planner');
 
 const BIKE_TYPES = ['不限车型', '街车', '跑车', '巡航', '复古', 'ADV', '踏板'];
 
@@ -8,6 +7,46 @@ const BIKE_TYPES = ['不限车型', '街车', '跑车', '巡航', '复古', 'ADV
 function bikeOptions(selected) {
     return BIKE_TYPES.map(function (name) {
         return { name: name, selected: (selected || []).indexOf(name) >= 0 };
+    });
+}
+
+// 地点占位文案黑名单：地图选点时若微信没返回 POI 名称，早期版本会把「所选位置」
+// 这类兜底文案当成地点名写进活动表，卡片就会显示「所选位置」而不是真实目的地。
+// 现在既不写入、也不允许提交这些字面量。
+const PLACEHOLDER_LOCATIONS = ['所选位置', '地图选点', '当前位置', '选择位置', '未命名地点'];
+
+function isPlaceholderLocation(value) {
+    const raw = typeof value === 'string' ? value.trim() : '';
+    return raw === '' || PLACEHOLDER_LOCATIONS.indexOf(raw) >= 0;
+}
+
+// 地图选点后，微信只在「点到有名称的 POI」时才返回 name；
+// 点到地图空白点或该点没有 POI 数据时 name 是空串，address 可能只有「河南省郑州市」这种粗地址。
+// 这时不能塞「所选位置」充数（会被存进活动表，卡片就显示不出目的地），
+// 而是弹一个可输入弹窗让用户起名。用户取消则用地址兜底，地址也没有就转手动填写。
+function askPlaceName(kind, addressLabel, done) {
+    const fallback = addressLabel || '';
+    const canEdit = typeof wx.canIUse === 'function' && wx.canIUse('showModal.editable');
+    if (!canEdit) {
+        done(fallback);
+        return;
+    }
+    wx.showModal({
+        title: '给' + kind + '起个名字',
+        content: '地图没有返回这个点的名称，队友只会看到地址。起个好认的名字，方便大家找路。',
+        editable: true,
+        placeholderText: kind === '目的地' ? '例如：豆腐店 / 雪花洞景区大门' : '例如：航海广场 A 座',
+        confirmText: '确定',
+        cancelText: fallback ? '用地址代替' : '自己填写',
+        confirmColor: '#ff4d3d',
+        success(r) {
+            const typed = r && r.confirm && typeof r.content === 'string' ? r.content.trim() : '';
+            // 空名字、或用户手输的正好是占位词，都退回地址兜底
+            done(isPlaceholderLocation(typed) ? fallback : typed);
+        },
+        fail() {
+            done(fallback);
+        },
     });
 }
 
@@ -30,8 +69,15 @@ function todayInfo() {
 }
 
 // 默认骑行日期：今天（发布时多为当天或近期出行）。
+// 例外：23 点之后，下一个整点会跨到次日 00:00，这时日期必须一起推到明天，
+// 否则默认组合是「今天 00:00」——一个已经过去 23 小时的时间，发布后立刻被判超时结束。
 function defaultRideDate() {
+    const now = new Date();
     const t = todayInfo();
+    if (now.getHours() >= 23) {
+        const tomorrow = new Date(t.y, t.m - 1, t.d + 1);
+        return dateStr(tomorrow.getFullYear(), tomorrow.getMonth() + 1, tomorrow.getDate());
+    }
     return dateStr(t.y, t.m, t.d);
 }
 
@@ -40,72 +86,6 @@ function defaultMeetTime() {
     const now = new Date();
     const nextHour = (now.getHours() + 1) % 24;
     return pad(nextHour) + ':00';
-}
-
-// 把路线坐标点转成地图组件所需的 markers / polyline / 视野中心。
-// 起点绿色、终点红色、途经橙色；path 为真实沿路坐标串时优先画曲线，否则关键点直线兜底。
-function routeMapView(points, path) {
-    const pts = Array.isArray(points) ? points : [];
-    if (!pts.length) return { routeMarkers: [], routeLines: [], routeIncludePoints: [], routeCenterLat: 39.9042, routeCenterLng: 116.4074, routeScale: 11 };
-    const markers = pts.map(function (p, i) {
-        const isStart = i === 0;
-        const isEnd = i === pts.length - 1 && pts.length > 1;
-        const color = isStart ? '#2e9e5b' : (isEnd ? '#e05252' : '#ff5a1f');
-        return {
-            id: i + 1,
-            latitude: p.lat,
-            longitude: p.lng,
-            callout: {
-                content: (isStart ? '起点' : (isEnd ? '终点' : '途经' + i)) + (p.name ? ' · ' + p.name : ''),
-                color: '#ffffff',
-                bgColor: color,
-                padding: 8,
-                borderRadius: 8,
-                display: 'ALWAYS',
-                fontSize: 11,
-            },
-        };
-    });
-    // 优先真实路线点串；无则用关键点直线兜底
-    const pathPts = Array.isArray(path) ? path : [];
-    const isRealPath = pathPts.length >= 2;
-    const linePts = isRealPath ? pathPts : pts;
-    const lineGeo = linePts.map(function (p) { return { latitude: p.lat, longitude: p.lng }; });
-    // 发布时即时算路在真机多会失败，routePath 为空：用关键点虚线示意，不算"生硬直线"，后台算好后详情页自动切实线曲线。
-    const lines = linePts.length > 1
-        ? [{ points: lineGeo, color: isRealPath ? '#ff5a1f' : '#ff9a6b', width: isRealPath ? 6 : 4, dottedLine: !isRealPath, arrowLine: false }]
-        : [];
-    // 按整条线路算视野：跨度越大 scale 越小，保证曲线完整可见。
-    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-    for (const p of linePts) {
-        if (p.lat < minLat) minLat = p.lat;
-        if (p.lat > maxLat) maxLat = p.lat;
-        if (p.lng < minLng) minLng = p.lng;
-        if (p.lng > maxLng) maxLng = p.lng;
-    }
-    const midLat = (minLat + maxLat) / 2;
-    const lngSpanAdj = (maxLng - minLng) * Math.max(0.4, Math.cos(midLat * Math.PI / 180));
-    const span = Math.max(maxLat - minLat, lngSpanAdj);
-    let scale = 13;
-    if (span > 8) scale = 3;
-    else if (span > 4) scale = 4;
-    else if (span > 2) scale = 5;
-    else if (span > 1) scale = 6;
-    else if (span > 0.5) scale = 7;
-    else if (span > 0.25) scale = 8;
-    else if (span > 0.12) scale = 9;
-    else if (span > 0.06) scale = 10;
-    else if (span > 0.03) scale = 11;
-    else if (span > 0.015) scale = 12;
-    if (linePts.length <= 1) scale = 16;
-    return {
-        routeMarkers: markers,
-        routeLines: lines,
-        routeIncludePoints: lineGeo,
-        routeCenterLat: (minLat + maxLat) / 2,
-        routeCenterLng: (minLng + maxLng) / 2,
-        routeScale: scale,
-    };
 }
 
 // 活动必须归属具体城市；"全国"不能作为活动城市，留空让用户选。
@@ -117,6 +97,17 @@ function formCityDefault() {
 function parseDate(str) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
     return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null;
+}
+
+// 日期 + 集合时间 -> 时间戳。用 Date(y,m,d,h,mi) 构造而不是拼字符串：
+// iOS 不认 "yyyy-mm-dd hh:mm" 里的短横线，构造函数两个平台结果一致。
+// 解析失败返回 null，由调用方决定是否放行。
+function parseDepartTime(date, time) {
+    const d = parseDate(date);
+    const t = /^(\d{1,2}):(\d{2})$/.exec(time || '');
+    if (!d || !t) return null;
+    const stamp = new Date(d.y, d.m - 1, d.d, Number(t[1]), Number(t[2]), 0, 0).getTime();
+    return Number.isFinite(stamp) ? stamp : null;
 }
 
 // 月份序号，用于比较范围边界
@@ -162,8 +153,10 @@ Page({
         })(),
         form: {
             title: '',
-            route: '',
-            routePoints: [],
+            destinationPoint: '',
+            destinationAddress: '',
+            destinationLat: null,
+            destinationLng: null,
             rideDate: defaultRideDate(),
             meetTime: defaultMeetTime(),
             meetPoint: '',
@@ -175,17 +168,10 @@ Page({
             maxRiders: '8',
             note: '',
         },
-        // 地图规划路线：关键点 + 真实沿路坐标串 + 地图组件视图
-        routePath: [],
-        routePlanning: false,
-        routeMarkers: [],
-        routeLines: [],
-        routeIncludePoints: [],
-        routeCenterLat: 39.9042,
-        routeCenterLng: 116.4074,
-        routeScale: 11,
         // 集合地点输入方式：map = 微信地图选点；manual = 手动填写
         locationMode: 'map',
+        // 目的地输入方式：map = 微信地图选点；manual = 手动填写
+        destinationMode: 'map',
         // 自定义月历状态
         weekLabels: WEEK_LABELS,
         calendarOpen: false,
@@ -255,98 +241,79 @@ Page({
             patch['form.meetLat'] = null;
             patch['form.meetLng'] = null;
         }
+        // 手动改动目的地名称时，清掉地图选点留下的地址与经纬度
+        if (field === 'destinationPoint') {
+            patch['form.destinationAddress'] = '';
+            patch['form.destinationLat'] = null;
+            patch['form.destinationLng'] = null;
+        }
         this.setData(patch);
     },
 
-    // ===== 骑行路线规划：在微信地图上依次选点，连成路线 =====
-    // 先用关键点立刻画出直线（即时反馈），再异步算真实道路曲线覆盖。
-    syncRouteMap() {
-        const pts = this.data.form.routePoints || [];
-        const v = routeMapView(pts, this.data.routePath);
-        this.setData({
-            routeMarkers: v.routeMarkers,
-            routeLines: v.routeLines,
-            routeIncludePoints: v.routeIncludePoints,
-            routeCenterLat: v.routeCenterLat,
-            routeCenterLng: v.routeCenterLng,
-            routeScale: v.routeScale,
-        });
-        this.replanRoute();
-    },
-
-    // 选点变化后即时重算真实路线。用递增 token 丢弃过期结果（防抖 + 竞态保护）：
-    // 用户连续加点/删点时，只认最后一次的算路结果，避免旧结果把新路线覆盖回去。
-    async replanRoute() {
-        const token = (this._routePlanToken || 0) + 1;
-        this._routePlanToken = token;
-        const pts = (this.data.form.routePoints || []).slice();
-        if (pts.length < 2 || !routePlanner) return;
-        // 每次重算先清掉旧曲线，回到关键点直线，避免展示已失效的路线
-        if (this.data.routePath.length) {
-            this.setData({ routePath: [] });
-            const base = routeMapView(pts, []);
-            this.setData({
-                routeLines: base.routeLines,
-                routeIncludePoints: base.routeIncludePoints,
-                routeCenterLat: base.routeCenterLat,
-                routeCenterLng: base.routeCenterLng,
-                routeScale: base.routeScale,
-            });
-        }
-        this.setData({ routePlanning: true });
-        const path = await routePlanner.planRoute(pts);
-        if (token !== this._routePlanToken) return; // 已有更新的重算，丢弃本次结果
-        this.setData({ routePath: path, routePlanning: false });
-        if (path.length >= 2) {
-            const v = routeMapView(pts, path);
-            this.setData({
-                routeLines: v.routeLines,
-                routeIncludePoints: v.routeIncludePoints,
-                routeCenterLat: v.routeCenterLat,
-                routeCenterLng: v.routeCenterLng,
-                routeScale: v.routeScale,
-            });
-        }
-    },
-
-    // 在地图上新增一个途经点（用微信原生选点，和发送位置一致）。
-    addRoutePoint() {
+    // ===== 目的地位置：微信原生地图选点 / 手动填写 =====
+    chooseDestination() {
         const self = this;
         wx.chooseLocation({
             success(res) {
-                const points = (self.data.form.routePoints || []).slice();
-                points.push({ lat: res.latitude, lng: res.longitude, name: res.name || '途经点' });
-                self.setData({ 'form.routePoints': points }, () => self.syncRouteMap());
+                // name 为空说明这个点没有 POI 名称（点空白点、或小地方没收录），
+                // 交给 askPlaceName 让用户起名；绝不写「所选位置」这种占位文案进活动表。
+                const poiName = (res.name || '').trim();
+                const poiAddress = (res.address || '').trim();
+                const apply = label => {
+                    self.setData({
+                        'form.destinationPoint': label,
+                        'form.destinationAddress': poiAddress,
+                        'form.destinationLat': res.latitude,
+                        'form.destinationLng': res.longitude,
+                        // 起不出名字就不硬留在地图卡片里，转手动填写让用户直接打
+                        destinationMode: label ? 'map' : 'manual',
+                        formError: '',
+                    });
+                };
+                if (poiName !== '') {
+                    apply(poiName);
+                    return;
+                }
+                askPlaceName('目的地', poiAddress, apply);
             },
             fail(err) {
                 const msg = err && err.errMsg ? err.errMsg : '';
                 if (msg.indexOf('auth deny') >= 0 || msg.indexOf('authorize') >= 0) {
                     wx.showModal({
                         title: '需要位置权限',
-                        content: '请在设置里允许获取位置，才能在地图上规划路线。',
+                        content: '请在设置里允许获取位置，才能在地图上选择目的地；也可以切换到手动填写。',
                         confirmText: '去设置',
+                        cancelText: '手动填写',
                         confirmColor: '#ff5a1f',
-                        success(r) { if (r.confirm) wx.openSetting(); },
+                        success(r) {
+                            if (r.confirm) {
+                                wx.openSetting();
+                            } else {
+                                self.setData({ destinationMode: 'manual' });
+                            }
+                        },
                     });
                 } else if (msg.indexOf('cancel') < 0) {
-                    wx.showToast({ title: '选点失败，请重试', icon: 'none' });
+                    wx.showToast({ title: '选点失败，可手动填写目的地', icon: 'none' });
                 }
             },
         });
     },
 
-    // 删除某个途经点
-    removeRoutePoint(event) {
-        const index = Number(event.currentTarget.dataset.index);
-        const points = (this.data.form.routePoints || []).slice();
-        if (!Number.isFinite(index) || index < 0 || index >= points.length) return;
-        points.splice(index, 1);
-        this.setData({ 'form.routePoints': points }, () => this.syncRouteMap());
+    switchDestinationMode(event) {
+        this.setData({ destinationMode: event.currentTarget.dataset.mode });
     },
 
-    // 清空路线点
-    clearRoutePoints() {
-        this.setData({ 'form.routePoints': [] }, () => this.syncRouteMap());
+    openPickedDestination() {
+        const f = this.data.form;
+        if (f.destinationLat === null || f.destinationLat === undefined || f.destinationLng === null || f.destinationLng === undefined) return;
+        wx.openLocation({
+            latitude: f.destinationLat,
+            longitude: f.destinationLng,
+            name: f.destinationPoint,
+            address: f.destinationAddress,
+            scale: 16,
+        });
     },
 
     // ===== 集合地点：微信原生地图选点 =====
@@ -356,15 +323,25 @@ Page({
             success(res) {
                 // 选点后按经纬度自动落到最近城市，作为活动所属城市
                 const match = cityStore.nearestCity(res.latitude, res.longitude);
-                self.setData({
-                    'form.meetPoint': res.name || '所选位置',
-                    'form.meetAddress': res.address || '',
-                    'form.meetLat': res.latitude,
-                    'form.meetLng': res.longitude,
-                    'form.city': match ? match.city : self.data.form.city,
-                    locationMode: 'map',
-                    formError: '',
-                });
+                // 同目的地：name 为空时引导用户起名，不写占位文案
+                const poiName = (res.name || '').trim();
+                const poiAddress = (res.address || '').trim();
+                const apply = label => {
+                    self.setData({
+                        'form.meetPoint': label,
+                        'form.meetAddress': poiAddress,
+                        'form.meetLat': res.latitude,
+                        'form.meetLng': res.longitude,
+                        'form.city': match ? match.city : self.data.form.city,
+                        locationMode: label ? 'map' : 'manual',
+                        formError: '',
+                    });
+                };
+                if (poiName !== '') {
+                    apply(poiName);
+                    return;
+                }
+                askPlaceName('集合点', poiAddress, apply);
             },
             fail(err) {
                 const msg = err && err.errMsg ? err.errMsg : '';
@@ -504,11 +481,19 @@ Page({
     validate() {
         const f = this.data.form;
         if (!f.title || f.title.trim() === '') return '请填写活动标题';
-        if (!f.route || f.route.trim() === '') return '请填写骑行路线';
+        if (!f.destinationPoint || f.destinationPoint.trim() === '') return '请填写目的地位置';
+        if (isPlaceholderLocation(f.destinationPoint)) return '目的地请填写真实地点名称，不要用「所选位置」';
         if (!f.rideDate) return '请选择骑行日期';
         if (!f.meetTime) return '请选择集合时间';
         if (!f.meetPoint || f.meetPoint.trim() === '') return '请填写集合地点';
+        if (isPlaceholderLocation(f.meetPoint)) return '集合地点请填写真实地点名称，不要用「所选位置」';
         if (!f.city || f.city === cityStore.NATIONWIDE) return '请选择活动城市';
+        // 集合时间必须晚于当前时间：日期只限制到「今天及以后」，时间却能选任意时刻，
+        // 「今天 + 08:00」这种组合发布出去就是一条已过期活动，会被超时逻辑立刻结束。
+        const startAt = parseDepartTime(f.rideDate, f.meetTime);
+        if (startAt !== null && startAt <= Date.now()) {
+            return '集合时间已过，请改到更晚的时间或换一天';
+        }
         const max = Number(f.maxRiders);
         if (!Number.isFinite(max) || max < 2) return '人数至少 2 人（含发起人）';
         if (max > 18) return '人数上限最多 18 人';
@@ -519,7 +504,11 @@ Page({
         if (this.data.submitting) return;
         const error = this.validate();
         if (error) {
+            // 错误提示条在表单顶部、按钮在底部，表单长时用户根本看不到：
+            // 同时给 toast + 滚回顶部，避免「点了没反应」的错觉。
             this.setData({ formError: error });
+            wx.showToast({ title: error, icon: 'none' });
+            wx.pageScrollTo({ scrollTop: 0, duration: 200 });
             return;
         }
 
@@ -539,9 +528,6 @@ Page({
                 maxRiders: Number(this.data.form.maxRiders),
                 // 车型多选落库为顿号串，详情页/活动卡直接显示"街车、ADV"
                 bikeType: (this.data.form.bikeTypes || []).join('、') || '不限车型',
-                // 即时算出的真实沿路坐标：写入后详情页发布即显示曲线，不必等每小时任务。
-                // 未配 key / 算路失败时为空，toRow 会跳过该列，交给服务端任务兜底。
-                routePath: this.data.routePath || [],
             });
             delete form.bikeTypes;
             const result = await store.create(form, session && session.session);
@@ -555,6 +541,9 @@ Page({
             } else if (form.city) {
                 cityStore.setCurrentCity(form.city);
             }
+            // 一次性标记：回首页后把日期筛选重置为"全部"，保证刚发布的活动（尤其非今天）
+            // 不会被首页残留的日期筛选过滤掉、看起来像发布失败。标记读完即删。
+            try { wx.setStorageSync('moto_reset_date_filter', 'all'); } catch (e) { /* 存储失败不影响发布 */ }
             wx.showToast({ title: '发布成功', icon: 'success' });
             this.resetForm();
             wx.switchTab({ url: '/pages/index/index' });
@@ -567,8 +556,10 @@ Page({
         this.setData({
             form: {
                 title: '',
-                route: '',
-                routePoints: [],
+                destinationPoint: '',
+                destinationAddress: '',
+                destinationLat: null,
+                destinationLng: null,
                 rideDate: defaultRideDate(),
                 meetTime: defaultMeetTime(),
                 meetPoint: '',
@@ -583,16 +574,9 @@ Page({
             bikeTypes: bikeOptions(['不限车型']),
             maxRiderIndex: MAX_RIDERS_OPTIONS.indexOf(8),
             locationMode: 'map',
+            destinationMode: 'map',
             calendarOpen: false,
             formError: '',
-            routePath: [],
-            routeMarkers: [],
-            routeLines: [],
-            routeIncludePoints: [],
-            routeCenterLat: 39.9042,
-            routeCenterLng: 116.4074,
-            routeScale: 11,
         });
-        this._routePlanToken = (this._routePlanToken || 0) + 1; // 作废未完成的算路回调
     },
 });

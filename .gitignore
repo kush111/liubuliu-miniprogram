@@ -12,3 +12,19 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# 项目内部数据：工作记忆、自动化配置
+.workbuddy/
+logs/
+*.log
+
+# 运维脚本与部署记录：含本地数据与部署凭据说明
+scripts/
+scf/
+
+# 设计稿与内部申请文档
+design-preview-*.html
+给WorkBuddy-域名配置申请.md
+
+# 微信开发者工具个人配置
+project.private.config.json

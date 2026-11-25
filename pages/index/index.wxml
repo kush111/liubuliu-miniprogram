@@ -5,7 +5,7 @@
     <!-- 登录中 -->
     <view class="state-card" wx:if="{{authState === 'checking'}}">
         <view class="spinner"></view>
-        <text class="state-title">正在连接溜车社区</text>
+        <text class="state-title">正在加载活动</text>
         <text class="state-description">请稍候…</text>
     </view>
 
@@ -127,11 +127,14 @@
                 data-id="{{item.id}}"
                 bindtap="openDetail"
             >
-                <!-- 标题置顶醒目；集合时间保留为标题下方小字 -->
+                <!-- 标题置顶醒目；日期 + 集合时间在标题下方，默认看「全部」时也要能看出是哪天 -->
                 <view class="card-head">
                     <view class="card-head-main">
                         <text class="card-title">{{item.title}}</text>
-                        <text class="card-meet-time">⏰ {{item.meetTime}} 集合</text>
+                        <view class="card-when">
+                            <text class="card-date {{item.dateDiff === 0 ? 'card-date-today' : ''}}" wx:if="{{item.dateText}}">{{item.dateText}}</text>
+                            <text class="card-meet-time">⏰ {{item.meetTime}} 集合</text>
+                        </view>
                     </view>
                     <view class="spots {{item.spotsLeft === 0 ? 'spots-full' : ''}}">
                         <text wx:if="{{item.spotsLeft > 0}}">剩 {{item.spotsLeft}} 席</text>
@@ -143,9 +146,10 @@
                     <text class="card-icon">📍</text>
                     <text class="card-text">{{item.meetPoint}}</text>
                 </view>
-                <view class="card-row">
-                    <text class="card-icon">🛣️</text>
-                    <text class="card-text">{{item.route}}</text>
+                <!-- 补充说明：有内容才占位，没说明整行不渲染；目的地只留在详情页 -->
+                <view class="card-row card-row-note" wx:if="{{item.note}}">
+                    <text class="card-icon">📝</text>
+                    <text class="card-text card-note">{{item.note}}</text>
                 </view>
 
                 <!-- 已参加摩友头像堆叠：男蓝女粉区分性别，点头像看资料 -->
@@ -171,7 +175,6 @@
                     <view class="tags">
                         <text class="tag">{{item.bikeType}}</text>
                         <view class="count-badge {{item.joinCount >= item.maxRiders ? 'count-badge-full' : ''}}">
-                            <text class="count-badge-icon">👥</text>
                             <text class="count-badge-cur">{{item.joinCount}}</text>
                             <text class="count-badge-sep">/</text>
                             <text class="count-badge-max">{{item.maxRiders}}</text>

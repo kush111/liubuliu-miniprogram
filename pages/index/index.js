@@ -4,6 +4,7 @@ const weatherStore = require('../../utils/weather-store');
 const riderRecords = require('../../utils/rider-records');
 const profileStore = require('../../utils/user-profile-store');
 const sharePoster = require('../../utils/share-poster');
+const avatarUtil = require('../../utils/avatar-util');
 
 // 卡片上最多展示的参加者头像数量，超出部分用 +N 表示。
 const MAX_AVATARS = 6;
@@ -173,6 +174,15 @@ Page({
     },
 
     onShow() {
+        // 发布页返回的一次性标记：重置日期筛选为"全部"，保证刚发布的活动一定能看到。
+        // 标记读完即删，避免以后每次进首页都被重置。
+        try {
+            const resetFilter = wx.getStorageSync('moto_reset_date_filter');
+            if (resetFilter) {
+                wx.removeStorageSync('moto_reset_date_filter');
+                this.setData({ dateFilter: resetFilter === 'all' ? 'all' : String(resetFilter) });
+            }
+        } catch (e) { /* 存储读取失败不影响主流程 */ }
         // 从城市选择页返回时同步当前城市
         const city = cityStore.getCurrentCity() || cityStore.NATIONWIDE;
         const cityChanged = city !== this.data.currentCity;
@@ -271,10 +281,28 @@ Page({
     },
 
     async loadRides(done) {
-        this.setData({ viewState: 'loading', errorMessage: '' });
-        const result = await store.list();
+        // 已有列表时静默刷新：从详情页/发布页返回不该先闪一屏 loading。
+        if (!this.data.allRides || this.data.allRides.length === 0) {
+            this.setData({ viewState: 'loading', errorMessage: '' });
+        }
+        // 活动列表与全部用户资料并行拉：
+        // 原来这里是「查活动 → 再整表拉报名名单 → 再按 id 拉用户资料」三段串行，
+        // 而且报名名单被重复拉了两遍。现在名单与活动在 store.list 内部并行，
+        // 用户资料与列表也同时发起（资料是全表轻量查询，不依赖成员 id），共 1 轮往返。
+        let result;
+        try {
+            const parts = await Promise.all([
+                store.list({ light: true }),
+                profileStore.loadAll().catch(() => { /* 头像资料失败不影响列表 */ }),
+            ]);
+            result = parts[0];
+        } catch (error) {
+            result = { data: null, error: error || { message: '加载失败，请稍后重试' } };
+        }
         if (typeof done === 'function') done();
         if (result.error) {
+            // 静默刷新失败：保留用户正在看的列表，不切成错误页。
+            if (this.data.allRides && this.data.allRides.length) return;
             this.setData({
                 viewState: 'error',
                 errorMessage: result.error.message || '加载失败，请稍后重试',
@@ -282,18 +310,6 @@ Page({
             return;
         }
         const rides = Array.isArray(result.data) ? result.data : [];
-        // 并行加载报名名单 + 所有可能的成员资料，供卡片头像展示；失败时头像置空，不影响活动列表。
-        try {
-            await riderRecords.load();
-            const ids = [];
-            rides.forEach(r => {
-                riderRecords.listJoiners(r.id, '', r.maxRiders).forEach(u => ids.push(u.id));
-                if (r.ownerId) ids.push(String(r.ownerId));
-            });
-            await profileStore.loadMany(ids);
-        } catch (e) {
-            // 头像资料加载失败静默降级：卡片仍正常显示。
-        }
         const allRides = this.decorateRides(rides);
         this.setData({ allRides });
         this.applyCityFilter(allRides, this.data.currentCity);
@@ -355,7 +371,8 @@ Page({
             let ownerAvatar = r.ownerAvatar;
             if (isMine) {
                 if (!ownerName || ownerName === '匿名摩友') ownerName = me.name || ownerName;
-                if (!ownerAvatar) ownerAvatar = me.avatarUrl || '';
+                // 本地会话里的头像可能是本次会话的临时路径，重启即失效，不能拿来当展示地址
+                if (!ownerAvatar && avatarUtil.isPersistentImage(me.avatarUrl)) ownerAvatar = me.avatarUrl;
             }
             const displayName = ownerName || '匿名摩友';
             const d = decorateDate(r.rideDate);
@@ -373,6 +390,9 @@ Page({
                 dateLabel: d.dateLabel,
                 dateDiff: d.dateDiff,
                 dateWeekend: d.dateWeekend,
+                // 卡片上的日期文字：默认看「全部」时必须能一眼看出是哪天，
+                // 7 天内用相对说法（今天/明天/3 天后），更远的用「11-29」。
+                dateText: d.dateLabel || (d.dateMonth ? d.dateMonth + '-' + d.dateDay : ''),
             });
         }).sort(function (a, b) {
             const ga = groupOf(a.dateDiff);
@@ -534,6 +554,13 @@ Page({
 
     openDetail(event) {
         const id = event.currentTarget.dataset.id;
+        // 把列表里已加载的这条活动交给详情页做首屏种子：
+        // 详情页先用它渲染完整界面，再后台拉最新数据，点进来不再先看一屏 loading。
+        const ride = (this.data.allRides || []).filter(r => String(r.id) === String(id))[0];
+        if (ride) {
+            const cache = getApp().globalData.rideCache || (getApp().globalData.rideCache = {});
+            cache[String(id)] = ride;
+        }
         wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
     },
 

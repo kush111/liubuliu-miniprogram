@@ -1,7 +1,7 @@
 page {
     min-height: 100%;
-    background: #f7f6f3;
-    color: #1b1d21;
+    background: #161b18;
+    color: #f5f6f2;
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
     /* 全局字号基准：整体收紧一档，观感更清爽 */
     font-size: 28rpx;
@@ -9,56 +9,60 @@ page {
 }
 
 button {
-    border-radius: 16rpx;
+    border-radius: 20rpx;
 }
 
 button::after {
     border: none;
 }
 
-/* ===== 溜车 · 统一设计令牌（Sliding Design Tokens） =====
+/* ===== 溜车 · 统一设计令牌（Sliding Design Tokens）· 暗黑运动风 =====
    WXSS 变量兼容性有限，统一用具体值；此处为全站唯一配色准则，各页面向此靠拢。
+   核心底线：深底配浅字，任何区块改完都要能看清；原深色 hero / 仪表区保持深色质感。
 
-   ● 品牌主色（=小程序图标橙，全站唯一行动色）
-     橙      #ff5a1f   主按钮 / 激活态 / 图标选中色
-     橙渐变  #ff9a6b → #ff5a1f → #e8460c   火焰质感主按钮
-     橙浅底  #fff2ea / #fff5f0 / #fff8f3   主色弱化的选中块、提示条
-   ● 中性背景（暖白体系，呼应橙色，摒弃冷灰）
-     页面底  #f7f6f3   卡片 #ffffff   内嵌槽 #f4f2ee
-     分割线  #f0f1f3 / #f2f3f5   描边 #e8eaed
-   ● 文字色阶（收敛为三级，保证层级清晰）
-     主文字  #1b1d21   次文字 #8a9099   弱文字/占位 #a8aeb8
-   ● 深墨品牌资产（仅 hero / 深色区，保留机械仪表质感）
-     深墨阶  #14161b / #1b1d21 / #262b35   荧光绿 #d8ff3e（仪表读数/在线点）
+   ● 品牌强调色（=荧光黄绿，全站唯一高亮 / 激活色）
+     荧光黄绿 #d8f04a   激活态 / 数据高亮 / 在线点 / 选中文字
+     橄榄绿底 #38451d   荧光色的弱化底（选中块 / 胶囊 / 标签）
+   ● 行动色（橙红，主按钮与关键数据）
+     橙红 #ff4d3d   主按钮 / 关键数据（同色系 #ff4d3d → #e8432f，不用花哨渐变）
+     橙红弱底 rgba(255,77,61,.12)   橙色的弱化提示底
+   ● 中性背景（暗黑墨绿体系）
+     页面底 #161b18   卡片 #1e2621   内嵌槽 #2a332c
+     分割线 #2a332c / rgba(255,255,255,.08)   描边 #3a443c
+     tabBar 底 #121713   选中 #d8f04a   未选中 #8a948c
+   ● 文字色阶（收敛为三级，保证深底浅字可读）
+     主文字 #f5f6f2   次文字 #8a948c   弱文字/占位 #6b756d
+   ● 深墨资产（仅 hero / 仪表区，保留机械仪表质感，保持深色不变）
+     深墨阶  #14161b / #1b1d21 / #252932 / #262b35
      金属细线 rgba(255,255,255,.10)
-   ● 语义色（语义唯一，不再混用近似红）
-     成功绿 #2e9e5b  违约红 #e05252  晚到橙 #d97a1f  ♂蓝 #3d7fe0  ♀粉 #ff5a86
+   ● 语义色（语义唯一，不混用近似色）
+     成功绿 同荧光绿 #d8f04a  违约红 #e05252  晚到橙 #d97a1f  ♂蓝 #3d7fe0  ♀粉 #ff5a86
    ● 弹窗规范
-     遮罩 rgba(20,22,28,.5)   面板圆角 32rpx   底部弹层顶部圆角 32rpx
+     遮罩 rgba(20,22,28,.5)   抓手条 #3a443c   面板圆角 32rpx   底部弹层顶部圆角 32rpx
    ● 等宽数字 'SF Mono', Menlo, Consolas, monospace —— 仪表读数感
    ============================================================================ */
 
 /* 全局清爽规范：卡片柔阴影 / 留白优先 */
 .ui-card {
-    background: #ffffff;
-    border-radius: 24rpx;
-    box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.05);
+    background: #1e2621;
+    border-radius: 32rpx;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.22);
 }
 
 .ui-muted {
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .ui-title {
     font-size: 34rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.35;
 }
 
 .ui-divider {
     height: 1rpx;
-    background: #f0f1f3;
+    background: #2a332c;
 }
 
 /* 底部弹层统一抓手条：提示可下滑关闭，纯装饰不拦截事件
@@ -75,7 +79,7 @@ button::after {
     width: 72rpx;
     height: 8rpx;
     border-radius: 8rpx;
-    background: #e2e5e9;
+    background: #3a443c;
     pointer-events: none;
     z-index: 1;
 }
@@ -87,16 +91,16 @@ button::after {
 }
 
 .primary-button {
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    background: #ff4d3d;
     color: #ffffff;
     font-size: 30rpx;
     font-weight: 600;
-    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.24);
+    box-shadow: 0 8rpx 20rpx rgba(255, 77, 61, 0.24);
 }
 
 .primary-button[disabled] {
-    background: #ffc4ab;
-    color: #ffffff;
+    background: #2a332c;
+    color: #6b756d;
 }
 
 .state-card {
@@ -109,7 +113,7 @@ button::after {
     justify-content: center;
     text-align: center;
     border-radius: 28rpx;
-    background: #ffffff;
+    background: #1e2621;
 }
 
 .state-icon {
@@ -121,14 +125,14 @@ button::after {
     margin-top: 24rpx;
     font-size: 32rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .state-description {
     margin-top: 14rpx;
     font-size: 26rpx;
     line-height: 1.6;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .state-button {
@@ -137,9 +141,9 @@ button::after {
     height: 76rpx;
     line-height: 76rpx;
     font-size: 28rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    background: #ff4d3d;
     color: #ffffff;
-    box-shadow: 0 8rpx 18rpx rgba(255, 90, 31, 0.22);
+    box-shadow: 0 8rpx 18rpx rgba(255, 77, 61, 0.22);
 }
 
 /* 仪表数字：等宽字体 + 荧光点火色，用于深色 hero 内的读数 */
@@ -149,7 +153,7 @@ button::after {
 }
 
 .lime {
-    color: #d8ff3e;
+    color: #d8f04a;
 }
 
 /* LIVE 呼吸点：荧光绿圆点 + 微光 */
@@ -158,8 +162,8 @@ button::after {
     width: 12rpx;
     height: 12rpx;
     border-radius: 50%;
-    background: #d8ff3e;
-    box-shadow: 0 0 10rpx rgba(216, 255, 62, 0.8);
+    background: #d8f04a;
+    box-shadow: 0 0 10rpx rgba(216, 240, 74, 0.8);
 }
 
 /* 深墨 hero 通用底：斜向渐变 + 金属细边 + 右上橙色环装饰 */
@@ -178,7 +182,7 @@ button::after {
     top: -80rpx;
     width: 260rpx;
     height: 260rpx;
-    border: 1rpx solid rgba(255, 90, 31, 0.22);
+    border: 1rpx solid rgba(255, 77, 61, 0.22);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -187,7 +191,7 @@ button::after {
     width: 48rpx;
     height: 48rpx;
     border: 6rpx solid #ffe0d3;
-    border-top-color: #ff5a1f;
+    border-top-color: #ff4d3d;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }

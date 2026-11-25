@@ -28,40 +28,31 @@
             </view>
 
             <view class="field-group">
-                <text class="field-label">骑行路线 <text class="required">*</text></text>
-                <input class="field-input" placeholder="例如：市区—雁栖湖环线" value="{{form.route}}" data-field="route" bindinput="onFieldInput" maxlength="80" />
-                <text class="field-help">填写路线名称，再在地图上规划途经点，队友可查看路线图</text>
+                <text class="field-label">目的地位置 <text class="required">*</text></text>
 
-                <view class="route-map">
-                    <map
-                        class="route-map-canvas"
-                        latitude="{{routeCenterLat}}"
-                        longitude="{{routeCenterLng}}"
-                        scale="{{routeScale}}"
-                        markers="{{routeMarkers}}"
-                        polyline="{{routeLines}}"
-                        include-points="{{routeIncludePoints}}"
-                        show-location
-                    ></map>
-                    <view class="route-map-hint" wx:if="{{form.routePoints.length === 0}}">还没有途经点 · 点下方按钮在地图上选点</view>
-                    <view class="route-map-calc" wx:if="{{routePlanning}}">正在规划沿道路路线…</view>
-                    <view class="route-map-hint" wx:if="{{form.routePoints.length > 0 && !routePlanning && !routePath.length}}">虚线为途经点示意 · 发布后自动完善为贴路路线</view>
+                <view class="loc-switch">
+                    <text class="loc-switch-item {{destinationMode === 'map' ? 'loc-switch-active' : ''}}" data-mode="map" bindtap="switchDestinationMode">地图选点</text>
+                    <text class="loc-switch-item {{destinationMode === 'manual' ? 'loc-switch-active' : ''}}" data-mode="manual" bindtap="switchDestinationMode">手动填写</text>
                 </view>
 
-                <view class="route-point-list" wx:if="{{form.routePoints.length > 0}}">
-                    <view class="route-point-item" wx:for="{{form.routePoints}}" wx:key="index">
-                        <text class="route-point-index route-point-start" wx:if="{{index === 0}}">起</text>
-                        <text class="route-point-index route-point-end" wx:elif="{{index === form.routePoints.length - 1 && form.routePoints.length > 1}}">终</text>
-                        <text class="route-point-index" wx:else>{{index + 1}}</text>
-                        <text class="route-point-name">{{item.name}}</text>
-                        <text class="route-point-del" data-index="{{index}}" bindtap="removeRoutePoint">×</text>
+                <view wx:if="{{destinationMode === 'map'}}">
+                    <view class="loc-card" bindtap="chooseDestination">
+                        <view class="loc-card-icon">🏁</view>
+                        <view class="loc-card-body">
+                            <text class="loc-card-title">{{form.destinationPoint || '在微信地图上选择目的地'}}</text>
+                            <text class="loc-card-sub" wx:if="{{form.destinationAddress}}">{{form.destinationAddress}}</text>
+                            <text class="loc-card-sub loc-card-sub-hint" wx:else>和微信聊天里「发送位置」一样，选好后队友可直接导航</text>
+                        </view>
+                        <text class="loc-card-arrow">›</text>
+                    </view>
+                    <view class="loc-actions" wx:if="{{form.destinationLat !== null && form.destinationLng !== null}}">
+                        <text class="loc-action" bindtap="openPickedDestination">在地图中查看</text>
+                        <text class="loc-coord">{{form.destinationLat}}, {{form.destinationLng}}</text>
                     </view>
                 </view>
 
-                <view class="route-actions">
-                    <view class="route-add" bindtap="addRoutePoint">＋ 添加途经点</view>
-                    <view class="route-clear" wx:if="{{form.routePoints.length > 0}}" bindtap="clearRoutePoints">清空</view>
-                </view>
+                <input wx:else class="field-input" placeholder="例如：雁栖湖景区大门" value="{{form.destinationPoint}}" data-field="destinationPoint" bindinput="onFieldInput" maxlength="80" />
+                <text class="field-help">本次骑行的终点，队友可在详情页一键导航到这里</text>
             </view>
 
             <view class="field-group">
