@@ -1,0 +1,152 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 28rpx 60rpx;
+    background: #161b18;
+}
+
+.state-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 120rpx 0;
+}
+
+.spinner {
+    width: 56rpx;
+    height: 56rpx;
+    border: 4rpx solid #2a332c;
+    border-top-color: #d8f04a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.state-title {
+    margin-top: 24rpx;
+    font-size: 26rpx;
+    color: #8a948c;
+}
+
+.summary {
+    margin: 8rpx 8rpx 20rpx;
+    font-size: 24rpx;
+    color: #8a948c;
+}
+
+.rec-list {
+    border: 2rpx solid #2a332c;
+    border-radius: 24rpx;
+    background: #1e2621;
+    box-shadow: 0 4rpx 18rpx rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+}
+
+.rec-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 32rpx;
+    border-bottom: 2rpx solid #2a332c;
+}
+
+.rec-item:last-child {
+    border-bottom: 0;
+}
+
+.rec-item-hover {
+    background: #2a332c;
+}
+
+.rec-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.rec-title-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.rec-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #f5f6f2;
+}
+
+.rec-badge {
+    margin-left: 14rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 100rpx;
+    font-size: 20rpx;
+    flex-shrink: 0;
+}
+
+.st-attended {
+    background: #38451d;
+    color: #d8f04a;
+}
+
+.st-upcoming {
+    background: #2a332c;
+    color: #8a948c;
+}
+
+.st-absent {
+    background: rgba(255, 77, 61, 0.14);
+    color: #ff4d3d;
+}
+
+.rec-meta {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10rpx;
+    font-size: 24rpx;
+    color: #8a948c;
+}
+
+/* 发起人身份用激活色标出 */
+.rec-role-owner {
+    color: #d8f04a;
+    font-weight: 600;
+}
+
+.rec-sep {
+    margin: 0 10rpx;
+}
+
+.rec-arrow {
+    margin-left: 16rpx;
+    font-size: 44rpx;
+    color: #6b756d;
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 120rpx 32rpx;
+    border: 2rpx solid #2a332c;
+    border-radius: 24rpx;
+    background: #1e2621;
+}
+
+.empty-icon {
+    font-size: 72rpx;
+}
+
+.empty-title {
+    margin-top: 20rpx;
+    font-size: 28rpx;
+    color: #8a948c;
+}

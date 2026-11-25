@@ -3,95 +3,10 @@ const riderRecords = require('../../utils/rider-records');
 const checkinStore = require('../../utils/checkin-store');
 const profileStore = require('../../utils/user-profile-store');
 const sharePoster = require('../../utils/share-poster');
-const routePlanner = require('../../utils/route-planner');
 
 // 实时同步轮询间隔（毫秒）：报名名单/签到/车型变化需在多设备间快速同步。
+// 保持 2 秒；单次轮询已改为只取摘要列（几百字节），高频也不会再有流量压力。
 const POLL_INTERVAL = 2000;
-
-// 路线坐标点 -> 地图组件视图。
-// markers 用关键途经点（起绿终红、途经橙，带名称气泡）；连线路线优先用 path（服务端算出的
-// 沿道路真实坐标串），没有时用关键点的直线兜底。这样未算路也能显示，算出后自动变真实路线。
-// 关键修复：路线可能横跨几十公里，固定 scale 只能看到局部一段。这里按整条线路算经纬度跨度，
-// 动态给出 scale，并附带 includePoints 让微信 map 自动缩放包裹全部点。
-function routeMapView(points, path) {
-    const pts = Array.isArray(points) ? points : [];
-    const pathPts = Array.isArray(path) ? path : [];
-    // 优先用真实沿路坐标串；没有则用关键点直线兜底。
-    // 注意：老数据的 route_points 可能为空但 route_path 已算好，此时仍能画曲线，不能被 pts 为空挡住。
-    const linePts = pathPts.length >= 2 ? pathPts : pts;
-    if (!linePts.length && !pts.length) {
-        return { markers: [], lines: [], includePoints: [], lat: 39.9042, lng: 116.4074, scale: 11 };
-    }
-    // 标记点：优先用关键点（含起终点名称）；只有真实路线时用其首尾生成简化标记。
-    let markerSrc = pts;
-    if (!markerSrc.length && pathPts.length >= 2) {
-        markerSrc = [
-            { lat: pathPts[0].lat, lng: pathPts[0].lng, name: '' },
-            { lat: pathPts[pathPts.length - 1].lat, lng: pathPts[pathPts.length - 1].lng, name: '' },
-        ];
-    }
-    const markers = markerSrc.map(function (p, i) {
-        const isStart = i === 0;
-        const isEnd = i === markerSrc.length - 1 && markerSrc.length > 1;
-        const color = isStart ? '#2e9e5b' : (isEnd ? '#e05252' : '#ff5a1f');
-        return {
-            id: i + 1,
-            latitude: p.lat,
-            longitude: p.lng,
-            callout: {
-                content: (isStart ? '起点' : (isEnd ? '终点' : '途经' + i)) + (p.name ? ' · ' + p.name : ''),
-                color: '#ffffff',
-                bgColor: color,
-                padding: 8,
-                borderRadius: 8,
-                display: 'ALWAYS',
-                fontSize: 11,
-            },
-        };
-    });
-    const lineGeo = linePts.map(function (p) { return { latitude: p.lat, longitude: p.lng }; });
-    // 真实路线用橙红实线；尚未算好时用关键点虚线示意，避免把临时直线误当成最终路线。
-    const isRealPath = pathPts.length >= 2;
-    const lines = linePts.length > 1
-        ? [{ points: lineGeo, color: isRealPath ? '#ff5a1f' : '#ff9a6b', width: isRealPath ? 6 : 4, dottedLine: !isRealPath, arrowLine: false }]
-        : [];
-
-    // 按整条线路算视野：经纬度跨度越大，scale 越小（视野越远）。
-    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-    for (const p of linePts) {
-        if (p.lat < minLat) minLat = p.lat;
-        if (p.lat > maxLat) maxLat = p.lat;
-        if (p.lng < minLng) minLng = p.lng;
-        if (p.lng > maxLng) maxLng = p.lng;
-    }
-    // 高纬地区经度1度的实际距离更短，折算成纬度等价后取较大跨度
-    const midLat = (minLat + maxLat) / 2;
-    const lngSpanAdj = (maxLng - minLng) * Math.max(0.4, Math.cos(midLat * Math.PI / 180));
-    const span = Math.max(maxLat - minLat, lngSpanAdj);
-    let scale = 13;
-    if (span > 8) scale = 3;
-    else if (span > 4) scale = 4;
-    else if (span > 2) scale = 5;
-    else if (span > 1) scale = 6;
-    else if (span > 0.5) scale = 7;
-    else if (span > 0.25) scale = 8;
-    else if (span > 0.12) scale = 9;
-    else if (span > 0.06) scale = 10;
-    else if (span > 0.03) scale = 11;
-    else if (span > 0.015) scale = 12;
-    if (linePts.length <= 1) scale = 16; // 单点放大到街区级
-
-    const centerLat = (minLat + maxLat) / 2;
-    const centerLng = (minLng + maxLng) / 2;
-    return {
-        markers: markers,
-        lines: lines,
-        includePoints: lineGeo,
-        lat: centerLat,
-        lng: centerLng,
-        scale: scale,
-    };
-}
 
 Page({
     data: {
@@ -125,41 +40,32 @@ Page({
         ended: false, // 活动是否已关闭（已出发或已取消）
         cancelled: false, // 是否为取消状态（仅用于横幅文案）
         ending: false, // 结束操作中
-        // 骑行路线地图缩略图 / 发起人编辑
-        routeMapOpen: false,
-        routeMarkers: [],
-        routeLines: [],
-        routeIncludePoints: [], // 让地图自动缩放包裹整条路线（长距离路线关键）
-        routeCenterLat: 39.9042,
-        routeCenterLng: 116.4074,
-        routeScale: 13,
-        routeEditing: false,
-        routeDraftText: '',
-        routeDraftPoints: [],
-        routeDraftPath: [],
-        draftMarkers: [],
-        draftLines: [],
-        draftIncludePoints: [],
-        draftCenterLat: 39.9042,
-        draftCenterLng: 116.4074,
-        draftScale: 13,
-        savingRoute: false,
     },
 
     onLoad(options) {
+        const rideId = options.id || '';
         this.setData({
-            rideId: options.id || '',
+            rideId: rideId,
             fromShare: options.from === 'share',
         });
-        this.loadDetail();
+        // 从列表点进来时，首页已把这场活动的摘要放进 rideCache：先用它渲染完整首屏，
+        // 再静默拉最新数据。分享链接/冷启动没有种子，走正常 loading。
+        const seeds = (getApp().globalData && getApp().globalData.rideCache) || {};
+        const seed = rideId ? seeds[String(rideId)] : null;
+        if (seed) {
+            this.setData({ ride: seed, viewState: 'ready' });
+            this.loadDetail({ silent: true });
+        } else {
+            this.loadDetail();
+        }
         // 实时同步：停留页面也定时拉取签到/人数/车型的最新状态，无需返回重进。
         this._pollTimer = setInterval(() => this.pollRefresh(), POLL_INTERVAL);
     },
 
     onShow() {
         // 返回页面时重新加载详情，同步"活动是否已被发起人结束"的最新状态。
-        // 首次 onLoad 时 viewState 还是 loading，不会重复加载。
-        if (this.data.viewState === 'ready') this.loadDetail();
+        // 首次 onLoad 时 viewState 还是 loading，不会重复加载；已就绪时静默刷新，不闪 loading。
+        if (this.data.viewState === 'ready') this.loadDetail({ silent: true });
         if (!this._pollTimer) {
             this._pollTimer = setInterval(() => this.pollRefresh(), POLL_INTERVAL);
         }
@@ -187,30 +93,21 @@ Page({
         if (this._polling) return; // 正在轮询时跳过
         this._polling = true;
         try {
-            const result = await store.getById(this.data.rideId);
+            // 轮询只要摘要列（几百字节）：头像/历史路线这些详情字段首屏已经拿到，无需每 2 秒重传。
+            const result = await store.getById(this.data.rideId, { light: true });
             if (result && !result.error && result.data) {
                 // 只在关键字段变化时更新 ride，避免无谓 setData。
                 const r = result.data;
                 const old = this.data.ride || {};
-                const pathChanged = JSON.stringify(r.routePath || []) !== JSON.stringify(old.routePath || []);
                 if (r.status !== old.status || r.joinCount !== old.joinCount ||
-                    r.departAt !== old.departAt || r.ownerName !== old.ownerName || pathChanged) {
-                    this.setData({ ride: r });
-                    // 路线地图正打开（查看态）且真实路线刚算出：即时刷新线条为沿道路路线
-                    if (pathChanged && this.data.routeMapOpen && !this.data.routeEditing) {
-                        const pts = Array.isArray(r.routePoints) ? r.routePoints : [];
-                        const v = routeMapView(pts, r.routePath);
-                        this.setData({
-                            routeMarkers: v.markers,
-                            routeLines: v.lines,
-                            routeIncludePoints: v.includePoints,
-                            routeCenterLat: v.lat,
-                            routeCenterLng: v.lng,
-                            routeScale: v.scale,
-                        });
-                    }
+                    r.departAt !== old.departAt || r.ownerName !== old.ownerName ||
+                    r.destinationPoint !== old.destinationPoint || r.destinationAddress !== old.destinationAddress) {
+                    // 摘要列合并到现有 ride 上：直接覆盖会丢掉 ownerAvatar / 历史路线等详情字段。
+                    this.setData({ ride: Object.assign({}, old, r) });
                 }
-                // getById → listAll 已经刷新过报名名单/结算缓存，这里跳过重复拉取。
+                // 单条查询不再顺带刷新报名名单，这里显式刷本场：新报名的人要及时出现。
+                // 只查本场（几 KB），不像原来那样把整张名单表拉一遍。
+                await riderRecords.loadForRide(this.data.rideId);
                 await this.refreshJoined({ rosterReady: true });
             }
         } catch (e) {
@@ -249,15 +146,23 @@ Page({
         };
     },
 
-    loadDetail() {
+    loadDetail(opts) {
+        const silent = !!(opts && opts.silent);
         // 每次重新加载都释放「无法到达」提交锁，避免上次异常遗留导致按钮永久无响应。
-        this.setData({ viewState: 'loading', errorMessage: '', markingAbsent: false });
+        // silent=true：页面已有可读内容（列表带来的首屏种子/上次加载结果），
+        // 不切回 loading，避免整页闪一下再回来。
+        this.setData(silent
+            ? { errorMessage: '', markingAbsent: false }
+            : { viewState: 'loading', errorMessage: '', markingAbsent: false });
         store.getById(this.data.rideId).then(result => {
             if (result.error) {
+                // 静默刷新遇到网络抖动：保留用户已经看到的页面，不切成错误页。
+                if (silent && this.data.ride) return;
                 this.setData({ viewState: 'error', errorMessage: result.error.message || '加载失败' });
                 return;
             }
             if (!result.data) {
+                // 活动确实被删了：这种情况即使静默也必须告知，不能继续展示过期内容。
                 this.setData({ viewState: 'error', errorMessage: '活动不存在或已被删除' });
                 return;
             }
@@ -291,8 +196,10 @@ Page({
         if (rosterReady) {
             await checkinStore.load(this.data.rideId);
         } else {
+            // 只刷本场名单：原先进详情页会把「所有活动」的报名记录整表拉下来再筛，
+            // 现在按 ride_id 精确查询，场次多了也不会变慢。
             await Promise.all([
-                riderRecords.load(),
+                riderRecords.loadForRide(this.data.rideId),
                 riderRecords.loadDeparted(),
                 checkinStore.load(this.data.rideId),
             ]);
@@ -311,7 +218,11 @@ Page({
             });
         }
         const ids = joinersBase.map(u => u.id);
-        await profileStore.loadMany(ids);
+        // 轮询路径跳过资料全表刷新：成员资料首次加载已填好，每 10 秒再拉一遍
+        // 全部用户资料（约 20KB）对「看人数/签到变化」没有收益，只会白耗流量。
+        if (!rosterReady) {
+            await profileStore.loadMany(ids);
+        }
 
         // 发起人判定：owner_id 精确匹配优先。
         // 兼容历史脏数据：部分活动发布时登录态是匿名的，owner_id 被服务端写成 'anon'，
@@ -330,15 +241,22 @@ Page({
         // cancelled 单独标识，仅用于展示不同的横幅文案。
         const cancelled = !!(ride && ride.status === 'cancelled');
         const ended = !!(ride && (ride.status === 'ended' || ride.status === 'cancelled'));
+        const avatarFailed = this._avatarFailed || {};
         const joiners = joinersBase.map(function (u) {
             const p = profileStore.get(u.id);
             const genderSymbol = profileStore.genderSymbol(p.gender);
             const genderClass = p.gender === '男' ? 'male' : (p.gender === '女' ? 'female' : 'unknown');
             const bikeModels = profileStore.normalizeBikeModels(p.bikeModels);
+            // 头像可用性过滤：注册/分享快照里可能残留 wxfile://、http://tmp/ 等临时路径，
+            // 直接塞给 <image> 会加载失败显示空白圆圈。必须逐个校验后才能用，否则回退文字占位。
+            const usable = profileStore.isUsableAvatar;
+            let avatar = usable(p.avatarUrl) ? p.avatarUrl
+                : (usable(u.avatarUrl) ? u.avatarUrl : '');
+            if (avatar && avatarFailed[String(u.id)]) avatar = '';
             return Object.assign({}, u, {
                 // 昵称头像优先取云端最新资料（用户改过资料后各处一致），快照兜底。
                 name: p.nickname || u.name || '摩友',
-                avatarUrl: p.avatarUrl || u.avatarUrl || '',
+                avatarUrl: avatar,
                 initial: (p.nickname || u.name || '摩').slice(0, 1),
                 gender: p.gender || '',
                 genderSymbol: genderSymbol,
@@ -385,6 +303,19 @@ Page({
         // 超时活动即时结束补强：发起人打开/停留详情页时检测，若已超时1小时且未延迟，
         // 立刻结算并结束，不必等每小时的服务端定时任务。加载与2秒轮询都会走到这里。
         this.maybeAutoEnd(ride, isOwner, ended, session, uid);
+    },
+
+    // 成员头像加载失败兜底：把该成员头像置空，<image> 切到文字占位，避免空白圆圈。
+    // 用实例集合记住失败者，轮询重建 joiners 时仍按此过滤，不会每 2 秒又渲染坏图。
+    onMemberAvatarError(event) {
+        const id = String((event && event.currentTarget && event.currentTarget.dataset.id) || '');
+        if (!id) return;
+        if (!this._avatarFailed) this._avatarFailed = {};
+        this._avatarFailed[id] = true;
+        const joiners = (this.data.joiners || []).map(function (u) {
+            return String(u.id) === id ? Object.assign({}, u, { avatarUrl: '' }) : u;
+        });
+        this.setData({ joiners: joiners });
     },
 
     // 活动整体状态总览：把活动生命周期 + 点名进度压成一个对象，供 hero 右侧仪表展示。
@@ -532,198 +463,26 @@ Page({
         wx.navigateTo({ url: '/pages/profile/profile?id=' + id + '&name=' + name });
     },
 
-    // ===== 骑行路线：点击查看地图缩略图，发起人可修改 =====
-    openRouteMap() {
-        const ride = this.data.ride || {};
-        const pts = Array.isArray(ride.routePoints) ? ride.routePoints : [];
-        const path = Array.isArray(ride.routePath) ? ride.routePath : [];
-        // 关键点或真实路线任一有值即可打开；老数据可能只有 route_path 没有 route_points。
-        if (!pts.length && path.length < 2) {
-            wx.showToast({ title: '该活动暂未规划地图路线', icon: 'none' });
-            return;
-        }
-        const v = routeMapView(pts, path);
-        this.setData({
-            routeMapOpen: true,
-            routeEditing: false,
-            routeMarkers: v.markers,
-            routeLines: v.lines,
-            routeIncludePoints: v.includePoints,
-            routeCenterLat: v.lat,
-            routeCenterLng: v.lng,
-            routeScale: v.scale,
-        });
-    },
-
-    closeRouteMap() {
-        this.setData({ routeMapOpen: false, routeEditing: false });
-    },
-
-    // 导出路线到高德地图：微信禁止小程序主动拉起外部 App，故生成高德 URI 导航链接复制到剪贴板，
-    // 用户粘贴到浏览器打开即可唤起高德 App 按这条路线导航。坐标本就是 GCJ-02，与高德 coordinate=gaode 匹配。
-    openInAmap() {
-        const ride = this.data.ride || {};
-        const pts = Array.isArray(ride.routePoints) ? ride.routePoints : [];
-        const usable = pts.filter(function (p) {
-            return p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng));
-        });
-        if (usable.length < 2) {
-            wx.showToast({ title: '该活动路线点不足，无法导出', icon: 'none' });
-            return;
-        }
-        const fmt = function (p) {
-            return Number(p.lng) + ',' + Number(p.lat) + (p.name ? ',' + encodeURIComponent(p.name) : '');
-        };
-        const first = usable[0];
-        const last = usable[usable.length - 1];
-        const mids = usable.slice(1, -1);
-        // 高德 URI API 导航：from/to 为起终点，via 为途经点（多个用 | 分隔），callnative=1 尝试唤起 App。
-        let url = 'https://uri.amap.com/navigation?from=' + fmt(first) + '&to=' + fmt(last)
-            + '&mode=car&policy=1&src=liubuliu&coordinate=gaode&callnative=1';
-        if (mids.length) {
-            url += '&via=' + mids.map(fmt).join('|');
-        }
-        wx.setClipboardData({
-            data: url,
-            success: function () {
-                wx.showModal({
-                    title: '路线链接已复制',
-                    content: '这是含全部途经点的高德导航链接，粘贴到浏览器打开即可按整条路线导航。若只需到集合点，点「打开地图导航」可一步打开。',
-                    showCancel: false,
-                    confirmText: '知道了',
-                });
-            },
-        });
-    },
-
-    // 一键打开地图导航：wx.openLocation 打开微信内置地图，用户在地图里点「导航」即可唤起手机自带地图 App。
+    // 目的地位置：wx.openLocation 打开微信内置地图，用户在地图里点「导航」即可唤起手机自带地图 App。
     // 微信不允许小程序直接拉起任何外部 App（高德/百度/苹果都不行），这是真机唯一可靠的「一步打开地图」路径。
-    openMapNav() {
+    openDestinationNav() {
         const ride = this.data.ride || {};
-        let lat = ride.meetLat;
-        let lng = ride.meetLng;
-        let name = ride.meetPoint || '集合地点';
-        let address = ride.meetAddress || '';
-        // 老活动可能没有独立集合点坐标，用路线首点兜底。
+        const lat = ride.destinationLat;
+        const lng = ride.destinationLng;
         if (lat === null || lat === undefined || lng === null || lng === undefined) {
-            const pts = Array.isArray(ride.routePoints) ? ride.routePoints : [];
-            if (!pts.length || !pts[0]) {
-                wx.showToast({ title: '暂无可导航的位置', icon: 'none' });
-                return;
-            }
-            lat = pts[0].lat;
-            lng = pts[0].lng;
-            name = pts[0].name || '路线起点';
+            wx.showToast({ title: '这场活动未设置目的地坐标', icon: 'none' });
+            return;
         }
         wx.openLocation({
             latitude: Number(lat),
             longitude: Number(lng),
-            name: name,
-            address: address,
+            name: ride.destinationPoint || '目的地',
+            address: ride.destinationAddress || '',
             scale: 16,
         });
     },
 
     noop() {},
-
-    // 发起人进入路线编辑：把当前路线拷到草稿
-    startRouteEdit() {
-        if (!this.data.isOwner || this.data.ended) return;
-        const ride = this.data.ride || {};
-        const text = ride.route || '';
-        const pts = (Array.isArray(ride.routePoints) ? ride.routePoints : []).map(function (p) {
-            return { lat: p.lat, lng: p.lng, name: p.name || '' };
-        });
-        const draftPath = Array.isArray(ride.routePath) ? ride.routePath : [];
-        const v = routeMapView(pts, draftPath);
-        this.setData({
-            routeEditing: true,
-            routeDraftText: text,
-            routeDraftPoints: pts,
-            routeDraftPath: draftPath,
-            draftMarkers: v.markers,
-            draftLines: v.lines,
-            draftIncludePoints: v.includePoints,
-            draftCenterLat: v.lat,
-            draftCenterLng: v.lng,
-            draftScale: v.scale,
-        });
-    },
-
-    syncDraftMap() {
-        const v = routeMapView(this.data.routeDraftPoints, this.data.routeDraftPath || []);
-        this.setData({
-            draftMarkers: v.markers,
-            draftLines: v.lines,
-            draftIncludePoints: v.includePoints,
-            draftCenterLat: v.lat,
-            draftCenterLng: v.lng,
-            draftScale: v.scale,
-        });
-    },
-
-    onRouteDraftText(event) {
-        this.setData({ routeDraftText: event.detail.value });
-    },
-
-    // 编辑态新增途经点
-    addDraftPoint() {
-        const self = this;
-        wx.chooseLocation({
-            success(res) {
-                const pts = self.data.routeDraftPoints.slice();
-                pts.push({ lat: res.latitude, lng: res.longitude, name: res.name || '途经点' });
-                // 关键点变了，旧曲线失效：先回退直线，保存时再重算
-                self.setData({ routeDraftPoints: pts, routeDraftPath: [] }, () => self.syncDraftMap());
-            },
-            fail(err) {
-                const msg = err && err.errMsg ? err.errMsg : '';
-                if (msg.indexOf('cancel') < 0) wx.showToast({ title: '选点失败，请重试', icon: 'none' });
-            },
-        });
-    },
-
-    removeDraftPoint(event) {
-        const index = Number(event.currentTarget.dataset.index);
-        const pts = this.data.routeDraftPoints.slice();
-        if (!Number.isFinite(index) || index < 0 || index >= pts.length) return;
-        pts.splice(index, 1);
-        this.setData({ routeDraftPoints: pts, routeDraftPath: [] }, () => this.syncDraftMap());
-    },
-
-    clearDraftPoints() {
-        this.setData({ routeDraftPoints: [], routeDraftPath: [] }, () => this.syncDraftMap());
-    },
-
-    // 保存路线：调用数据层 updateRoute（RLS 保证只有发起人能改）
-    async saveRoute() {
-        if (this.data.savingRoute) return;
-        const text = (this.data.routeDraftText || '').trim();
-        if (!text) {
-            wx.showToast({ title: '请填写路线名称', icon: 'none' });
-            return;
-        }
-        this.setData({ savingRoute: true });
-        try {
-            const result = await getApp().ensureSession();
-            const session = result && !result.error ? result.session : null;
-            // 先即时算真实道路曲线，保存时一起写回；失败则 path 为空，保留服务端已算的旧曲线。
-            const path = await routePlanner.planRoute(this.data.routeDraftPoints);
-            const res = await store.updateRoute(this.data.ride, session, text, this.data.routeDraftPoints, path);
-            if (res.error) {
-                wx.showToast({ title: res.error.message || '保存失败', icon: 'none' });
-                this.setData({ savingRoute: false });
-                return;
-            }
-            // 用返回结果刷新路线，关闭编辑态，重新加载详情确保数据一致
-            this.setData({ savingRoute: false, routeEditing: false, routeMapOpen: false });
-            wx.showToast({ title: '路线已更新', icon: 'success' });
-            this.loadDetail();
-        } catch (e) {
-            this.setData({ savingRoute: false });
-            wx.showToast({ title: '保存失败，请重试', icon: 'none' });
-        }
-    },
 
     // ===== 集合签到 =====
     // 发起人确认出发：出发后活动从发现页移除，不能再报名或点名
@@ -734,7 +493,7 @@ Page({
         const notReady = state.total - state.arrived;
         const content = notReady > 0
             ? '还有 ' + notReady + ' 人未标记到达，出发后这几位将计入违约记录（影响违约率）。仍要出发吗？'
-            : '全员已到达，确认出发？出发后活动将从发现页移除。';
+            : '全员已到达，确认出发？';
         // 用页面内自定义确认弹层（真机 wx.showModal 偶发不弹）。
         self._absentCtx = { mode: 'depart' };
         self.setData({
@@ -788,7 +547,13 @@ Page({
             return;
         }
         const operator = { id: uid, name: this._userName || '摩友' };
-        checkinStore.mark(this.data.rideId, uid, next, operator).then(() => {
+        checkinStore.mark(this.data.rideId, uid, next, operator).then(res => {
+            // 写库失败必须明确告知：签到状态直接决定出发结算时的违约判定，
+            // 假装成功会让用户以为已签到，实际在云端仍是未签到。
+            if (!res || !res.ok) {
+                wx.showToast({ title: '标记失败，请检查网络后重试', icon: 'none' });
+                return;
+            }
             this.refreshCheckin();
             const tip = next === 'onway' ? '已报在途' : (next === 'arrived' ? '已标记到达' : '已报备晚到');
             wx.showToast({ title: tip, icon: 'success' });
@@ -800,7 +565,6 @@ Page({
     markCannotArrive() {
         // 点击自检：真机上轻震一下，确认事件确实被接收（弹窗未出现时可据此判断是代码未更新还是逻辑拦截）。
         try { wx.vibrateShort({ type: 'light', fail() {} }); } catch (e) {}
-        console.log('[溜车] markCannotArrive tapped, ended=', this.data.ended, 'uid=', this.data.currentUserId, 'cur=', this.data.myCheckStatus, 'marking=', this.data.markingAbsent);
         if (this.data.ended) {
             wx.showToast({ title: this.data.cancelled ? '活动已取消，状态已锁定' : '已出发，状态已锁定', icon: 'none' });
             return;
@@ -828,7 +592,7 @@ Page({
             ? (successor
                 ? '你是发起人。标记无法到达后，本场将自动转交给 ' + (successor.name || '接任摩友') + ' 继续组织；你本人本场计违约。确认继续吗？'
                 : '当前没有其他摩友可接手。确认后本场活动将取消，所有人均不计违约。你仍可随时重新发起新的溜车。确认取消吗？')
-            : '标记后将直接判定你本场违约（记入履约档案、影响履约率），且状态实时同步给所有摩友，不可撤销。确认继续吗？';
+            : '标记后将直接判定你本场违约（记入履约档案、影响履约率），队伍不会等你、到点照常出发，状态实时同步给所有摩友且不可撤销。确认继续吗？';
         const title = isOwner ? (successor ? '发起人无法到达' : '取消本场活动') : '确认无法到达';
         const confirmText = isOwner ? (successor ? '确认并转交' : '确认取消活动') : '确认违约';
         // 用页面内自定义确认弹层替代 wx.showModal：真机上原生 modal 偶发不弹出，
@@ -889,7 +653,11 @@ Page({
             const targetId = String(ctx.targetId || '');
             if (!targetId) return;
             const operator = { id: String(this.data.currentUserId || ''), name: this._userName || '发起人' };
-            checkinStore.mark(this.data.rideId, targetId, ctx.next || 'absent', operator).then(() => {
+            checkinStore.mark(this.data.rideId, targetId, ctx.next || 'absent', operator).then(res => {
+                if (!res || !res.ok) {
+                    wx.showToast({ title: '操作失败，请检查网络后重试', icon: 'none' });
+                    return;
+                }
                 this.refreshCheckin();
                 wx.showToast({ title: ctx.targetName + ' · ' + (ctx.label || '无法到达'), icon: 'success' });
             }).catch(() => {
@@ -922,7 +690,14 @@ Page({
             }
             // 先标本人 absent：普通成员即终态违约；发起人若随后转交，本人仍计违约；
             // 若随后取消，活动不写 departed，故该 absent 不进入履约率分母。
-            await checkinStore.mark(self.data.rideId, uid, 'absent', operator);
+            // 这一步写库失败必须中断：否则「本人没标违约，活动却被转交/取消」。
+            const absentRes = await checkinStore.mark(self.data.rideId, uid, 'absent', operator);
+            if (!absentRes || !absentRes.ok) {
+                self.setData({ markingAbsent: false });
+                self.refreshCheckin();
+                wx.showToast({ title: '标记失败，请检查网络后重试', icon: 'none' });
+                return;
+            }
             if (isOwner) {
                 const result = successor
                     ? await store.transferOwner(self.data.ride, session, successor)
@@ -1034,7 +809,11 @@ Page({
                 // 发起人把成员标记为「无法到达」等同于判其违约，二次确认防误触。
                 const apply = function () {
                     const operator = { id: String(self.data.currentUserId || ''), name: self._userName || '发起人' };
-                    checkinStore.mark(self.data.rideId, targetId, next, operator).then(() => {
+                    checkinStore.mark(self.data.rideId, targetId, next, operator).then(res => {
+                        if (!res || !res.ok) {
+                            wx.showToast({ title: '操作失败，请检查网络后重试', icon: 'none' });
+                            return;
+                        }
                         self.refreshCheckin();
                         wx.showToast({ title: targetName + ' · ' + label, icon: 'success' });
                     });

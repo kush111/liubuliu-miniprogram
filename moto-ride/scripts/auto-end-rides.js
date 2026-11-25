@@ -1,7 +1,8 @@
 // 超时活动自动结束 + 履约结算脚本（服务端运行，不在小程序内执行）
 //
-// 规则：活动仍在招募/进行中(status='active')、发起人从未点过延迟出发(delay_count=0)、
-//       且集合/出发时间(depart_at)已过去超过 1 小时 —— 视为自动结束。
+// 规则：活动仍在招募/进行中(status='active')、且集合/出发时间(depart_at)已到（早于当前时间）
+//       —— 视为自动结束并结算。点过延迟出发的活动不再被排除：延迟后的新时间会写回 depart_at，
+//       新时间一到即纳入结算。
 // 结算：按每位报名者当前签到状态判定 —— 只有 arrived(已到) 算 attended(参加)，
 //       其余(in-the-way 在途 / delayed 晚到 / absent 无法到达 / 空 未到)一律 absent(违约)，
 //       与发起人手动点「出发」的结算口径完全一致。
@@ -22,11 +23,8 @@
 const fs = require('fs');
 const path = require('path');
 
-// 判定基准：depart_at 超过 now() 多少分钟算超时。用户口径 = 1 小时。
-const OVERDUE_MINUTES = 60;
-
 // 结算 SQL：
-//  - targets：符合"active + 未延迟 + 超时1h"的活动
+//  - targets：符合"active + 集合时间已到"的活动（含点过延迟的，按延迟后新时间判断）
 //  - joiners：每场活动的报名名单（含发起人，发布时已自动写入）
 //  - outcomes：把每个报名者按 checkins.status 映射成 attended/absent，聚合成 jsonb
 //  - 幂等：departed 已存在该 ride_id 则整场跳过（避免重复结算覆盖）
@@ -35,9 +33,8 @@ WITH targets AS (
     SELECT id, title, ride_date
     FROM rides
     WHERE status = 'active'
-      AND COALESCE(delay_count, 0) = 0
       AND depart_at <> ''
-      AND depart_at::timestamp < now() - interval '${OVERDUE_MINUTES} minutes'
+      AND depart_at::timestamp < now()
 ),
 per_user AS (
     SELECT
@@ -80,9 +77,8 @@ SET status = 'ended',
     ended_by = 'system',
     ended_by_name = '系统自动'
 WHERE status = 'active'
-  AND COALESCE(delay_count, 0) = 0
   AND depart_at <> ''
-  AND depart_at::timestamp < now() - interval '${OVERDUE_MINUTES} minutes';
+  AND depart_at::timestamp < now();
 `;
 
 function b64(sql) {
@@ -94,15 +90,13 @@ const preCheckSQL = `
 SELECT id, title, depart_at, delay_count
 FROM rides
 WHERE status = 'active'
-  AND COALESCE(delay_count, 0) = 0
   AND depart_at <> ''
-  AND depart_at::timestamp < now() - interval '${OVERDUE_MINUTES} minutes'
+  AND depart_at::timestamp < now()
 ORDER BY id;
 `;
 
 const output = {
-    rule: 'status=active AND delay_count=0 AND depart_at 超过 now() 1 小时',
-    overdueMinutes: OVERDUE_MINUTES,
+    rule: 'status=active AND depart_at 已到(< now())，点过延迟的活动按延迟后新时间一到即结算',
     preCheckSqlB64: b64(preCheckSQL),
     settleSqlB64: b64(settleSQL),
     endSqlB64: b64(endSQL),

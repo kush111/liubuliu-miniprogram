@@ -9,6 +9,30 @@
       {
         "value": "scripts",
         "type": "folder"
+      },
+      {
+        "value": "node_modules",
+        "type": "folder"
+      },
+      {
+        "value": "logs",
+        "type": "folder"
+      },
+      {
+        "value": "scf",
+        "type": "folder"
+      },
+      {
+        "value": "debug.log",
+        "type": "file"
+      },
+      {
+        "value": ".md",
+        "type": "suffix"
+      },
+      {
+        "value": "design-preview-dark-sport.html",
+        "type": "file"
       }
     ],
     "include": []

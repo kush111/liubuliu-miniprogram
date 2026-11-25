@@ -103,8 +103,9 @@ function paint(ctx, r) {
 
     // 集合地点
     text(ctx, '📍 ' + (r.meetPoint || '待定'), 36, 326, '24px sans-serif', '#f2f3f5', W - 72);
-    // 路线
-    if (r.route) text(ctx, '🛣 ' + r.route, 36, 370, '22px sans-serif', 'rgba(255,255,255,.7)', W - 72);
+    // 目的地位置
+    const dest = r.destinationPoint || r.destination || '';
+    if (dest) text(ctx, '🏁 ' + dest, 36, 370, '22px sans-serif', 'rgba(255,255,255,.7)', W - 72);
 
     // 底部：车型 / 人数 / 城市
     const chips = [];

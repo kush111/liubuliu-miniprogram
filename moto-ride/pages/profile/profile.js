@@ -1,6 +1,7 @@
 const profileStore = require('../../utils/user-profile-store');
 const riderRecords = require('../../utils/rider-records');
 const bikeCatalog = require('../../utils/bike-catalog');
+const avatarUtil = require('../../utils/avatar-util');
 
 // 性别只在注册时选定；这里仅按性别生成名片符号的配色 class（♂ 蓝 / ♀ 粉）。
 function genderClassOf(gender) {
@@ -27,15 +28,6 @@ function decorateHistory(history) {
 }
 
 // WXML 不支持 String.repeat，这里预计算星级展示串。
-function decorateReviews(reviews) {
-    return (Array.isArray(reviews) ? reviews : []).map(function (r) {
-        const stars = Number(r.stars) || 0;
-        return Object.assign({}, r, {
-            starsText: '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars)),
-        });
-    });
-}
-
 Page({
     data: {
         userId: '',
@@ -54,15 +46,11 @@ Page({
         bikeQuery: '', // 车型搜索关键词
         bikeResults: [], // 搜索结果（无关键词时为热门车型）
         photos: [],
-        reviews: [],
-        canReview: false, // 是否可评价此人：非本人 + 共同参加过 + 未评价过
-        myId: '', // 当前登录用户 id（评价者）
-        myName: '', // 当前登录用户昵称（评价署名）
         // 履约记录
         recordStats: { total: 0, attended: 0, absent: 0, upcoming: 0, rate: 100 },
         recordHistory: [],
-        recordsPublic: true, // 履约明细是否对外公开（本人开关状态）
-        recordsVisible: true, // 当前访客是否可见明细：本人恒 true，外人看 recordsPublic
+        recordsPublic: true, // 履约明细是否对外公开（本人开关状态，默认公开）
+        recordsVisible: false, // 个人资料页是否显示活动记录：仅当对方设为公开、且访客非本人时显示
         // 编辑头像昵称弹层
         profileSheetOpen: false,
         editNickname: '',
@@ -94,15 +82,20 @@ Page({
         const userId = self ? (user.id || 'self') : this.data.userId;
 
         // 云端：先拉资料与履约数据到本地缓存，再读取渲染。
+        // 照片墙单独拉（大字段，只在资料页需要）。
+        // 履约记录只按关系字段统计，走轻量名单（不拉头像快照）。
         await Promise.all([
             profileStore.load(userId),
-            riderRecords.load(),
+            profileStore.loadPhotos(userId),
+            riderRecords.loadLight(),
             riderRecords.loadDeparted(),
+            // 活动记录里要标「发起人 / 参加者」，也靠它识别已取消
+            riderRecords.loadRideMeta(),
         ]);
         const profile = profileStore.get(userId);
         const records = riderRecords.recordsOf(userId);
         const models = profileStore.normalizeBikeModels(profile.bikeModels);
-        // 明细公开开关：老数据缺失按公开处理；本人永远可见，外人依开关。
+        // 明细公开开关：默认公开，老数据缺失/null 按公开处理；仅明确设为不公开才隐藏。
         const recordsPublic = profile.recordsPublic !== false;
         // 昵称头像优先取云端资料（跨设备、别人可见），本地会话/传入名作为兜底。
         const displayName = profile.nickname
@@ -119,10 +112,6 @@ Page({
         for (let i = 0; i < candidates.length; i++) {
             if (usable(candidates[i])) { displayAvatar = candidates[i]; break; }
         }
-        // 评价权限：非本人 + 当前已登录 + 双方共同参加过活动 + 我还没评价过对方。
-        const myId = user.id || '';
-        const coAttended = !self && !!myId && riderRecords.hasCoAttended(myId, userId);
-        const alreadyReviewed = !!myId && profileStore.hasReviewed(userId, myId);
         this.setData({
             loading: false,
             userId: userId,
@@ -134,14 +123,11 @@ Page({
             bikeModels: models,
             bikeText: models.join('、'),
             photos: Array.isArray(profile.photos) ? profile.photos : [],
-            reviews: decorateReviews(profile.reviews),
             recordStats: records.stats,
             recordHistory: decorateHistory(records.history),
             recordsPublic: recordsPublic,
-            recordsVisible: self || recordsPublic,
-            canReview: coAttended && !alreadyReviewed,
-            myId: myId,
-            myName: user.name || '摩友',
+            // 公开只对外人生效：本人进自己资料页始终不显示记录（看自己的记录去「我的」页）
+            recordsVisible: recordsPublic && !self,
         });
     },
 
@@ -174,10 +160,16 @@ Page({
         if (!this.data.isSelf) return;
         const nickname = (this.data.editNickname || '').trim() || '微信用户';
         let avatarData = this.data.editAvatarUrl || '';
-        if (avatarData && !/^(data:image\/|https?:\/\/)/.test(avatarData)) {
-            // 临时路径（wxfile://tmp_）转 base64，才能跨设备显示。
+        // 严格判定：wxfile://tmp_... 和 iOS 的 http://tmp/... 都是临时路径，必须先转 base64，
+        // 否则存进云端换设备就裂图（之前用 ^https?:// 判断，把 http://tmp/ 漏过去过）。
+        if (avatarData && !avatarUtil.isPersistentImage(avatarData)) {
             wx.showLoading({ title: '保存中…', mask: true });
-            avatarData = await this.readImageAsDataUri(avatarData);
+            avatarData = await avatarUtil.readImageAsDataUri(avatarData);
+            if (!avatarData) {
+                if (wx.hideLoading) wx.hideLoading();
+                wx.showToast({ title: '头像读取失败，请重新选择', icon: 'none' });
+                return;
+            }
         }
         const uid = this.data.userId;
         const result = await profileStore.setProfileInfo(uid, {
@@ -329,21 +321,9 @@ Page({
     },
 
     // 把临时图片路径读成 base64 data URI。压缩图体积可控，适合存云端 JSON 字段。
+    // 具体实现在 utils/avatar-util（含 http://tmp/ 读不到时的兜底），这里只做转发。
     readImageAsDataUri(filePath) {
-        return new Promise(function (resolve) {
-            if (!filePath) { resolve(''); return; }
-            wx.getFileSystemManager().readFile({
-                filePath: filePath,
-                encoding: 'base64',
-                success: function (r) {
-                    const ext = /\.([a-zA-Z0-9]+)$/.exec(filePath);
-                    const raw = ext ? ext[1].toLowerCase() : '';
-                    const mime = raw === 'jpg' || raw === 'jpeg' ? 'jpeg' : (raw === 'gif' ? 'gif' : 'png');
-                    resolve('data:image/' + mime + ';base64,' + (r.data || ''));
-                },
-                fail: function () { resolve(''); },
-            });
-        });
+        return avatarUtil.readImageAsDataUri(filePath);
     },
 
     // 删除自己的照片（相册添加的；预置示例也可删）
@@ -376,15 +356,14 @@ Page({
         const models = profileStore.normalizeBikeModels(profile.bikeModels);
         const patch = {
             photos: Array.isArray(profile.photos) ? profile.photos : [],
-            reviews: decorateReviews(profile.reviews),
             gender: profile.gender || '',
             genderSymbol: profileStore.genderSymbol(profile.gender),
             genderClass: genderClassOf(profile.gender),
             bikeModels: models,
             bikeText: models.join('、'),
-            // 从 store 读最新值，本人恒可见，外人依开关
+            // 从 store 读最新值：默认公开、缺失按公开；公开只对外人生效，本人资料页始终不显示
             recordsPublic: profile.recordsPublic !== false,
-            recordsVisible: this.data.isSelf || profile.recordsPublic !== false,
+            recordsVisible: profile.recordsPublic !== false && !this.data.isSelf,
         };
         // 云端有可用昵称/头像时同步到展示（失效临时路径不覆盖已显示的好头像）。
         if (profile.nickname) patch.userName = profile.nickname;
@@ -392,37 +371,4 @@ Page({
         this.setData(patch);
     },
 
-    // 给对方写评价：仅共同参加过活动、且未评价过的摩友可评价。
-    writeReview() {
-        if (this.data.isSelf || !this.data.canReview) {
-            wx.showToast({ title: '只能评价一起参加过活动的摩友', icon: 'none' });
-            return;
-        }
-        const self = this;
-        wx.showModal({
-            title: '写评价',
-            content: '说说这位摩友怎么样（例如：守时、技术好、路线棒）',
-            editable: true,
-            placeholderText: '输入评价内容',
-            confirmColor: '#ff5a1f',
-            success(res) {
-                if (!res.confirm) return;
-                const text = (res.content || '').trim();
-                if (!text) {
-                    wx.showToast({ title: '请输入评价内容', icon: 'none' });
-                    return;
-                }
-                profileStore.addReview(self.data.userId, {
-                    reviewerId: self.data.myId,
-                    reviewer: self.data.myName || '摩友',
-                    stars: 5,
-                    text: text,
-                });
-                // 已提交后本页不可再评价，刷新列表与按钮态。
-                self.setData({ canReview: false });
-                self.refreshFromStore();
-                wx.showToast({ title: '评价已发布', icon: 'success' });
-            },
-        });
-    },
 });

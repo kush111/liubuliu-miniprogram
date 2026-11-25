@@ -3,7 +3,7 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
-    background: #f7f6f3;
+    background: #161b18;
 }
 
 /* 搜索 */
@@ -16,9 +16,9 @@
     margin: 20rpx 24rpx 16rpx;
     height: 80rpx;
     border-radius: 100rpx;
-    background: #ffffff;
-    border: 2rpx solid #f0f1f3;
-    box-shadow: 0 4rpx 18rpx rgba(27, 29, 33, 0.035);
+    background: #1e2621;
+    border: 2rpx solid #2a332c;
+    box-shadow: 0 4rpx 18rpx rgba(0, 0, 0, 0.28);
     flex-shrink: 0;
 }
 
@@ -30,11 +30,11 @@
 .search-input {
     flex: 1;
     font-size: 28rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .search-ph {
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .search-clear {
@@ -43,8 +43,8 @@
     line-height: 40rpx;
     text-align: center;
     border-radius: 50%;
-    background: #f0f1f3;
-    color: #8a9099;
+    background: #2a332c;
+    color: #8a948c;
     font-size: 32rpx;
 }
 
@@ -61,25 +61,25 @@
     align-items: center;
     justify-content: space-between;
     padding: 28rpx 8rpx;
-    border-bottom: 2rpx solid #f0f1f3;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .result-name {
     font-size: 30rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
     font-weight: 500;
 }
 
 .result-province {
     font-size: 24rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .result-empty {
     padding: 80rpx 0;
     text-align: center;
     font-size: 28rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 /* 主体 */
@@ -103,9 +103,9 @@
     flex-direction: row;
     align-items: center;
     padding: 24rpx;
-    border: 2rpx solid #f0f1f3;
+    border: 2rpx solid #2a332c;
     border-radius: 24rpx;
-    background: #ffffff;
+    background: #1e2621;
     box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.04);
 }
 
@@ -113,7 +113,7 @@
     width: 64rpx;
     height: 64rpx;
     border-radius: 50%;
-    background: #fff0e9;
+    background: rgba(255, 77, 61, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -122,7 +122,7 @@
 
 .locate-icon {
     font-size: 36rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     font-weight: 700;
 }
 
@@ -135,25 +135,25 @@
 .locate-title {
     font-size: 30rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .locate-sub {
     margin-top: 6rpx;
     font-size: 22rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .locate-arrow {
     font-size: 40rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     margin-left: 12rpx;
 }
 
 .locate-retry {
     margin: 14rpx 8rpx 0;
     font-size: 24rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 /* 全国：深墨仪表盘卡 */
@@ -177,7 +177,7 @@
     top: -50rpx;
     width: 180rpx;
     height: 180rpx;
-    border: 1rpx solid rgba(216, 255, 62, 0.22);
+    border: 1rpx solid rgba(216, 240, 74, 0.22);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -196,7 +196,7 @@
 
 .nationwide-arrow {
     font-size: 38rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 /* 分组区块 */
@@ -207,7 +207,7 @@
 
 .section-title {
     font-size: 24rpx;
-    color: #8a9099;
+    color: #8a948c;
     margin-bottom: 16rpx;
     padding-left: 4rpx;
 }
@@ -225,10 +225,10 @@
     margin-bottom: 18rpx;
     padding: 18rpx 0;
     border-radius: 16rpx;
-    background: #ffffff;
+    background: #1e2621;
     text-align: center;
     font-size: 26rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
     border: 2rpx solid transparent;
 }
 
@@ -237,10 +237,10 @@
 }
 
 .hot-item-active {
-    border-color: #ff5a1f;
+    border-color: #ff4d3d;
     color: #ffffff;
     font-weight: 600;
-    background: #ff5a1f;
+    background: #ff4d3d;
 }
 
 /* 字母分组 */
@@ -257,7 +257,7 @@
     padding-top: 20rpx;
     font-size: 26rpx;
     font-weight: 700;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .group-cities {
@@ -273,10 +273,10 @@
     margin-bottom: 16rpx;
     padding: 16rpx 0;
     border-radius: 16rpx;
-    background: #ffffff;
+    background: #1e2621;
     text-align: center;
     font-size: 26rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .city-item:nth-child(3n) {
@@ -286,7 +286,7 @@
 .city-item-active {
     color: #ffffff;
     font-weight: 600;
-    background: #ff5a1f;
+    background: #ff4d3d;
 }
 
 .bottom-space {
@@ -316,7 +316,7 @@
     text-align: center;
     font-size: 20rpx;
     font-weight: 600;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 /* 气泡 */
@@ -329,7 +329,7 @@
     height: 110rpx;
     border-radius: 24rpx;
     background: rgba(27, 29, 33, 0.86);
-    color: #d8ff3e;
+    color: #d8f04a;
     font-size: 52rpx;
     font-weight: 700;
     display: flex;

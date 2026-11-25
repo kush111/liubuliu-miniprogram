@@ -5,13 +5,12 @@
     </view>
 
     <view class="profile-page" wx:else>
-        <!-- 名片头部：头像 + 昵称 + 性别符号 + 履约概览（自己的头像昵称可点击编辑） -->
+        <!-- 名片头部：头像（外圈按性别着色）+ 昵称 + 履约概览（自己的头像昵称可点击编辑） -->
         <view class="hero">
             <view class="hero-top">
-                <view class="hero-avatar-wrap" bindtap="openProfileSheet">
+                <view class="hero-avatar-wrap hero-avatar-ring-{{genderClass}}" bindtap="openProfileSheet">
                     <image wx:if="{{avatarUrl}}" class="hero-avatar" src="{{avatarUrl}}" mode="aspectFill" />
                     <view wx:else class="hero-avatar hero-avatar-text">{{userName}}</view>
-                    <view class="gender-corner gender-corner-{{genderClass}}" wx:if="{{genderSymbol}}">{{genderSymbol}}</view>
                 </view>
                 <view class="hero-info">
                     <view class="hero-name-row" bindtap="openProfileSheet">
@@ -23,14 +22,12 @@
                     </view>
                 </view>
             </view>
+            <!-- 履约概况常驻展示：这是摩友的信用画像，谁都能看到。
+                 「公开记录」开关只控制下方活动记录明细列表，不影响这里的总量数字。 -->
             <view class="hero-stats">
                 <view class="hero-stat">
-                    <text class="hero-stat-num hero-stat-num-absent">{{recordStats.absent}}</text>
-                    <text class="hero-stat-label">缺席</text>
-                </view>
-                <view class="hero-stat">
-                    <text class="hero-stat-num">{{reviews.length}}</text>
-                    <text class="hero-stat-label">评价</text>
+                    <text class="hero-stat-num">{{recordStats.attended}}</text>
+                    <text class="hero-stat-label">已参加</text>
                 </view>
                 <view class="hero-stat">
                     <text class="hero-stat-num">{{recordStats.rate}}%</text>
@@ -91,8 +88,8 @@
             </view>
         </view>
 
-        <!-- 活动记录 -->
-        <view class="section-card">
+        <!-- 活动记录：默认不公开；公开后所有人可见；不公开则整块隐藏 -->
+        <view class="section-card" wx:if="{{recordsVisible}}">
             <view class="section-head">
                 <text class="section-title">活动记录</text>
             </view>
@@ -114,8 +111,7 @@
                     <text class="record-stat-label">违约率</text>
                 </view>
             </view>
-
-            <view class="record-list" wx:if="{{recordsVisible}}">
+            <view class="record-list">
                 <view class="record-item" wx:for="{{recordHistory}}" wx:key="id">
                     <view class="record-line">
                         <text class="record-title">{{item.title}}</text>
@@ -123,42 +119,15 @@
                     </view>
                     <view class="record-line record-line-sub">
                         <text class="record-date">{{item.date || '日期待定'}}</text>
-                        <text class="record-role">{{item.role}}</text>
+                        <text class="record-role {{item.role === '发起人' ? 'record-role-owner' : ''}}">{{item.role}}</text>
                     </view>
                 </view>
             </view>
-
-            <view class="empty-inline" wx:if="{{recordsVisible && recordHistory.length === 0}}">
+            <view class="empty-inline" wx:if="{{recordHistory.length === 0}}">
                 <text>暂无活动记录</text>
             </view>
-
-            <view class="record-hidden-tip" wx:if="{{!recordsVisible}}">
-                <text>这位摩友选择不公开活动记录</text>
-            </view>
         </view>
 
-        <!-- 历史评价 -->
-        <view class="section-card">
-            <view class="section-head">
-                <text class="section-title">历史评价</text>
-                <text class="section-action" wx:if="{{canReview}}" bindtap="writeReview">+ 写评价</text>
-            </view>
-
-            <view class="review-list">
-                <view class="review-item" wx:for="{{reviews}}" wx:key="id">
-                    <view class="review-head">
-                        <text class="reviewer">{{item.reviewer}}</text>
-                        <text class="stars">{{item.starsText}}</text>
-                    </view>
-                    <text class="review-text">{{item.text}}</text>
-                    <text class="review-date">{{item.date}}</text>
-                </view>
-            </view>
-
-            <view class="empty-inline" wx:if="{{reviews.length === 0}}">
-                <text>还没有评价</text>
-            </view>
-        </view>
     </view>
 
     <!-- 编辑头像昵称弹层（仅自己） -->

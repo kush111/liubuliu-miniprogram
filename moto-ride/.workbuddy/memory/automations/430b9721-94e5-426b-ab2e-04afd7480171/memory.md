@@ -16,3 +16,16 @@
 - 写入：exec_sql (mode=write) 批量 UPSERT 成功，返回 `[]`。沿用分段法：按 1419 字符均分 4 段读取后精确拼接提交（5676=1419×4）。
 - 验证：SELECT count/max → total=94, last_update=2026-11-23T09:07:50+08:00。
 - 备注：客户端只读、仅更新 weather 表，未改动其他云端表或项目代码。
+
+## 2026-11-24 09:16 (GMT+8) — 成功
+- 抓取：`node scripts/fetch-weather.js` 成功，94 个城市，生成 weather_batch.b64（5740 字节，单行无换行）。
+- 写入：exec_sql (mode=write) 批量 UPSERT 成功，返回 `[]`。沿用分段法：fold -w 1400 输出 5 段（4×1400+140）后精确拼接提交，未再出现 base64 校验错误。
+- 验证：SELECT count/max → total=94, last_update=2026-11-24T09:17:38+08:00。
+- 备注：仅更新 weather 表，未改动其他云端表或项目代码。
+
+## 2026-11-25 10:34 (GMT+8) — 成功
+- 抓取：`node scripts/fetch-weather.js` 成功，94 个城市，生成 weather_batch.b64（5652 字符，单行无换行）。
+- 写入：exec_sql (mode=write) 批量 UPSERT 成功，返回 `[]`。沿用分段法：fold -w 1131 输出 5 段后精确拼接提交，未出现 base64 校验错误。
+- 验证：SELECT count/max → total=94, last_update=2026-11-25T10:34:42+08:00。
+- 重要排障：直接运行脚本连续两次 `fetch weather failed: read ECONNRESET`。诊断：`curl -4` 强制 IPv4 超时（20s），默认 curl HTTP 200（4s），说明 IPv6 路径可用；Node 22 默认 DNS 顺序选中了超时的 IPv4。解决办法（不改项目代码）：`NODE_OPTIONS="--dns-result-order=ipv6first" node scripts/fetch-weather.js`，一次成功。后续遇 ECONNRESET 直接用此运行参数。
+- 备注：仅更新 weather 表，未改动其他云端表或项目代码。

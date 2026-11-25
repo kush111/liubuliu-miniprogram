@@ -2,15 +2,16 @@
 
 ## 工程与运行
 - **运行模式（2026-11-21 定）：性能模式**——关键岗位配旗舰模型，质量最高。客户可随时说「切廉价 / 换共脑 / 切性能 / 按我配的来」切换，切换后更新本条。派活按三模式模型路由表传 model 参数。
-- 工程路径：`C:/Users/zsh/WorkBuddy/2026-11-19-09-37-55/moto-ride`，原生微信小程序，app.json 注册 index/publish/detail/mine/profile/city，tabBar 仅「发现 / 我的」。
+- 工程路径：`C:/Users/zsh/WorkBuddy/2026-11-19-09-37-55/moto-ride`，原生微信小程序，app.json 注册 index/publish/detail/mine/profile/city/**ride-records**（11-24 新增，履约统计下钻列表），tabBar 仅「发现 / 我的」。
 - 云端已接入：`utils/cloud.js` 已填真实 publicConfig，cloudReady=true、isDemo=false；不再静默降级演示。云应用 `wbapp_0TFHHFqc2KRSf5GzJnvX6C`。
 - 云端 6 张表均建好且 RLS 开启：`rides`、`ride_joiners`、`user_profiles`、`checkins`、`departed`、`weather`。人数从报名名单派生，出发结算幂等。
 - **品牌名最终「溜不溜」**（2026-11-20 由「溜车」全量替换含业务词；历经 摩友约骑→溜溜→约骑→溜车→溜不溜；项目标识 `liuche` 不变，appid/云应用 ID 非中文标识不动）。成员称呼「摩友」保留。勿再出现「溜车」字样。
 - **首次登录承诺弹窗（2026-11-20 新增）**：需求原为「实名扫脸+性别自动认证」，但真扫脸需企业主体+人脸核身类目+服务端域名(此代开发小程序均无)，微信核身接口也不回传身份证/性别，故**不做真扫脸**。折中为用户选定的「实名承诺弹窗」：index 页 restore 成功后 `maybeShowPledge()` 检查本地 storage key `liuche_pledge_ack_v1`，未确认则弹「摩友公约」三条（①资料真实/性别本人选定锁定 ②报名别放鸽子 ③违约绑定个人履约档案可见），点「我已了解，认真赴约」写 storage 仅弹一次。性别仍注册时本人选、锁定不变。
 - **真机域名硬约束（勿踩）**：此小程序已授权 WorkBuddy 代开发（权限集18），公众平台**无法配置服务器域名**，只能第三方接口配；且境外域名无 ICP 备案也加不进。SDK 无云函数/HTTP 代理。故小程序端**不可 wx.request 外部 API**（如天气），必须走云端表。开发者工具能看到外部请求只因关了 urlCheck。
 - **天气走云端表**：`weather(city PK,temp,code,icon,text,updated_at)` 客户端只读(仅 SELECT 策略)。`scripts/fetch-weather.js`(node 服务端跑)抓 open-meteo 批量→生成 `weather_batch.b64`。`utils/weather-store.js` 从云端表按城市读+30min缓存。automation `溜车-每日天气更新`(id 430b9721-94e5-426b-ab2e-04afd7480171)每天 06:30 自动抓取写库。
-- **路线坐标走云端表**：`rides.route_points TEXT`（JSON `[{lat,lng,name}]`，空串=无路线），2026-11-20 加列。`ride-store` 的 parseRoutePoints/serializeRoutePoints 读写；发布页用 wx.chooseLocation 逐点规划+原生 `<map>` 预览；详情页点击路线弹地图缩略图，发起人可 `updateRoute` 改路线。map 原生组件不需 request 域名，符合域名硬约束。
-- **真实骑行路线（2026-11-21 加）**：`rides.route_path TEXT`（沿道路坐标 `[{lat,lng}]`，服务端专属写、客户端只读），ride-store 加 parseRoutePath/fromRow.routePath（toRow 不写）。之前两点只画直线，现服务端 OSRM 算路：脚本 `scripts/fetch-routes.js`（读 routes_input.json→相邻点调 router.project-osrm.org 免key→解压抽稀180点→出 routes_output.sql/.b64），detail.js `routeMapView(points,path)` 优先用 path 画线、无则直线兜底，pollRefresh 检测 routePath 变化即时刷新打开中的路线图。automation「溜不溜-骑行路线算路」id=`7e10ce6a-d83a-4e45-ac25-8cddd95be455` 每小时跑。真即时需服务器域名/云函数，代开发做不到，靠"后台算 + 详情页轮询"折中。
+- **路线功能已整体下线（2026-11-24 定稿，覆盖下方旧记录）**：发布/详情不再显示骑行路线、地图、途经点，改为只填「目的地」。rides 表补 4 列 `destination_point/address/lat/lng`（此前缺列曾致首页加载失败，已补）。旧的 route_points / route_path + OSRM 算路脚本 + 算路 automation + SCF 云资源均已停用/删除，勿再恢复。
+- ~~路线坐标走云端表~~（已作废，见上）：rides.route_points、parseRoutePoints、wx.chooseLocation 逐点规划。
+- ~~真实骑行路线（2026-11-21）~~（已作废，见上）：rides.route_path、scripts/fetch-routes.js、routeMapView、算路 automation。
 
 ## 关键业务口径
 - 发现页只显示 `status != 'ended'`；发起人点「出发」后从首页移除，但详情/我的历史保留。
@@ -29,8 +30,19 @@
   - `delayed`=报备晚到（不自动改发车时间）；结算仍按 `checkStatus==='arrived'?attended:absent`，晚到计违约。checkin-store 的 mark 支持 arrived/delayed/''，summary 带 delayed 计数。
   - detail 页 `POLL_INTERVAL=2000` 轮询（onHide/onUnload 清除），2s 同步别人状态/车型。ensureSession 有缓存、pollRefresh 有 _polling 防重入。data 有 `myCheckStatus`。旧方法 markMyArrival/toggleMyArrival/markCheckin 已删。
 - **履约率口径**：只有已出发结算（departed）的记录才计入 attended/absent 分母；未结算（含日期已过但结算未同步）一律 upcoming 不算已参加。`recordsOf` 无日期兜底。`ride-store.end` 结算前先 `await` 拉云端最新 checkin/名单再 settleDeparture（避免陈旧缓存误判违约）。
+- **活动记录公开规则（2026-11-24 最终）**：默认 `recordsPublic=true`（公开）；公开时别人可在其个人资料页看到记录；不公开则所有用户都看不到；**本人自己的资料页始终不显示活动记录**，但本人在「我的」页始终可见。
+- **自动结算规则（2026-11-24 改）**：到集合时间即自动结算，删除了 `delay_count=0` 的跳过条件（此前活动 16 因 delay_count=1 被永久跳过）；时间条件 `depart_at::timestamp < now()`。automation id `57106884-3731-4b28-831c-67b355a3bd72`。存量未结算活动按用户决定不手动处理。
+- **配色最终定稿（2026-11-24）**：采用 `design-preview-dark-sport.html` 暗黑运动风——深墨绿底 #161b18/#1e2621/#2a332c，荧光绿 #d8f04a 只做点缀，橙红 #ff4d3d 做主视觉（集合时间/主按钮/大数字），红色守破坏/违约/取消。荧光绿约 26 处；首页卡片席位徽章=橄榄绿底+荧光绿字、副文字灰、车型无底色灰字。
+- **履约统计下钻（2026-11-24）**：「我的」页已参加/待参加/缺席三个数字可点，跳 `pages/ride-records` 列表（带 status 参数）再进详情；违约率不可点。
 
-## 当前恢复点（2026-11-20 18:32 保存进度）
+## 当前恢复点（2026-11-24 18:35 保存进度）
+- 最新配色定稿、路线下线、活动记录公开规则、自动结算规则、履约统计下钻见上文「关键业务口径」对应条目（均为 11-24 最终口径，优先于下方 11-20 旧记录）。
+- 挂起项：「点击活动详情没反应」曾派寇豆码排查，被配色需求打断未回传、未改代码；真机若复现需重查（详情页 onLoad 运行时、destination_* 新字段、新增 ride-records 页影响）。
+- 未做/待定：取消报名功能、P2 四项、tabBar 图标（需 PNG 资源）。
+- 所有源码改动均未提交 git、未上传体验版；待真机集中验证（自动结算/目的地/活动记录三态/P1 三项/下钻跳转/配色观感/详情点击）。
+- 详细逐条见当天日志 `2026-11-24.md`。
+
+## 历史恢复点（2026-11-20 18:32 保存进度）
 - 品牌名已最终定为**「溜不溜」**（21 文件全量替换「溜车」，零残留）；项目标识 liuche/appid/云应用 ID 不动。
 - 首页活动卡片：标题置顶 38rpx/800 醒目，删深墨日期仪表条（月/日/周/今天标签不再显示），集合时间保留标题下方 24rpx 小字。日期筛选/月历逻辑未动。
 - 首次登录承诺弹窗已加：storage key `liuche_pledge_ack_v1`，仅首弹一次，「摩友公约」三条。真扫脸不可行已说明，用户选承诺弹窗折中，性别仍注册本人选锁定。**11-21 修复没弹出的真因：pledge-mask 曾被错嵌在 cal-mask(wx:if=calendarOpen) 内，已移到最外层。**

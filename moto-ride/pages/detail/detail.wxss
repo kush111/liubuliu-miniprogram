@@ -2,7 +2,7 @@
     box-sizing: border-box;
     min-height: 100vh;
     padding: 32rpx 28rpx 160rpx;
-    background: #f7f6f3;
+    background: #161b18;
 }
 
 .detail-hero {
@@ -23,7 +23,7 @@
     top: -90rpx;
     width: 280rpx;
     height: 280rpx;
-    border: 1rpx solid rgba(255, 90, 31, 0.22);
+    border: 1rpx solid rgba(255, 77, 61, 0.22);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -35,7 +35,7 @@
     font-size: 22rpx;
     font-weight: 600;
     letter-spacing: 4rpx;
-    color: #d8ff3e;
+    color: #ff4d3d;
 }
 
 /* eyebrow 前的荧光在线点 */
@@ -46,8 +46,8 @@
     height: 10rpx;
     margin-right: 12rpx;
     border-radius: 50%;
-    background: #d8ff3e;
-    box-shadow: 0 0 10rpx rgba(216, 255, 62, 0.8);
+    background: #ff4d3d;
+    box-shadow: 0 0 10rpx rgba(255, 77, 61, 0.8);
 }
 
 .detail-title {
@@ -69,9 +69,9 @@
     margin-top: 20rpx;
     padding: 8rpx 20rpx;
     border-radius: 100rpx;
-    background: rgba(216, 255, 62, 0.12);
-    border: 1rpx solid rgba(216, 255, 62, 0.35);
-    color: #d8ff3e;
+    background: rgba(255, 77, 61, 0.12);
+    border: 1rpx solid rgba(255, 77, 61, 0.35);
+    color: #ff4d3d;
     font-family: 'SF Mono', Menlo, Consolas, monospace;
     font-size: 24rpx;
     font-weight: 700;
@@ -79,25 +79,36 @@
 
 .spots-full {
     background: rgba(255, 255, 255, 0.1);
-    color: #a8aeb8;
+    color: #6b756d;
+}
+
+/* 标题卡内车型：低调浅灰小字，只显示具体车型值 */
+.hero-bike {
+    display: block;
+    position: relative;
+    z-index: 1;
+    margin-top: 16rpx;
+    font-size: 23rpx;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.4;
 }
 
 .info-card,
 .section-card {
     box-sizing: border-box;
-    padding: 32rpx;
-    margin-bottom: 24rpx;
-    border: 2rpx solid #f0f1f3;
-    border-radius: 24rpx;
-    background: #ffffff;
-    box-shadow: 0 6rpx 20rpx rgba(27, 29, 33, 0.045);
+    padding: 30rpx;
+    margin-bottom: 22rpx;
+    border: 2rpx solid #2a332c;
+    border-radius: 28rpx;
+    background: #1e2621;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.16);
 }
 
 .info-row {
     display: flex;
     align-items: flex-start;
     padding: 18rpx 0;
-    border-bottom: 2rpx solid #f2f3f5;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .info-row:first-child {
@@ -123,14 +134,87 @@
 
 .info-label {
     font-size: 23rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .info-value {
     margin-top: 6rpx;
     font-size: 29rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.5;
+}
+
+/* 骑行日期 + 集合时间高亮卡：时间为视觉焦点 */
+.datetime-highlight {
+    display: flex;
+    align-items: flex-start;
+    padding: 26rpx 28rpx;
+    border-radius: 20rpx;
+    background: linear-gradient(120deg, rgba(255, 77, 61, 0.12) 0%, rgba(255, 77, 61, 0.06) 100%);
+    border: 2rpx solid rgba(255, 77, 61, 0.12);
+    margin-bottom: 8rpx;
+}
+
+/* 集合时间：主视觉，固定在左侧，占据主要宽度 */
+.dt-primary {
+    flex: 1.2;
+    min-width: 0;
+}
+
+.dt-secondary {
+    flex: 1;
+    min-width: 0;
+    padding-top: 4rpx;
+}
+
+.dt-label {
+    display: block;
+    font-size: 23rpx;
+    color: #6b756d;
+}
+
+.dt-date {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #f5f6f2;
+    line-height: 1.3;
+}
+
+.dt-divider {
+    width: 2rpx;
+    align-self: stretch;
+    margin: 6rpx 26rpx;
+    background: rgba(255, 77, 61, 0.12);
+    flex-shrink: 0;
+}
+
+.dt-time-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6rpx;
+}
+
+.dt-clock {
+    font-size: 26rpx;
+    line-height: 1;
+}
+
+.dt-time-label {
+    color: #ff7a4d;
+    font-weight: 600;
+}
+
+.dt-time {
+    display: block;
+    margin-top: 6rpx;
+    font-size: 68rpx;
+    font-weight: 800;
+    color: #ff4d3d;
+    line-height: 1.1;
+    letter-spacing: -2rpx;
 }
 
 .info-row-tappable {
@@ -138,20 +222,20 @@
 }
 
 .loc-hint {
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .loc-address {
     margin-top: 4rpx;
     font-size: 24rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     line-height: 1.5;
 }
 
 .loc-arrow {
     align-self: center;
     margin-left: 12rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     font-size: 44rpx;
     line-height: 1;
 }
@@ -163,7 +247,7 @@
     margin-bottom: 20rpx;
     font-size: 30rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 /* 仪表风标题左竖条 */
@@ -175,44 +259,11 @@
     bottom: 4rpx;
     width: 6rpx;
     border-radius: 6rpx;
-    background: linear-gradient(180deg, #ff9a6b, #ff5a1f);
-}
-
-.meta-grid {
-    display: flex;
-    flex-direction: column;
-}
-
-.meta-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16rpx 0;
-    border-bottom: 2rpx solid #f2f3f5;
-}
-
-.meta-item:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-}
-
-.meta-label {
-    font-size: 26rpx;
-    color: #8a9099;
-}
-
-.meta-value {
-    font-size: 27rpx;
-    font-weight: 500;
-    color: #1b1d21;
-}
-
-.meta-item-tappable {
-    position: relative;
+    background: linear-gradient(180deg, #ff4d3d, #e8432f);
 }
 
 .owner-hint {
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .owner-box {
@@ -222,7 +273,7 @@
 
 .owner-arrow {
     margin-left: 10rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     font-size: 40rpx;
     line-height: 1;
 }
@@ -230,7 +281,7 @@
 .note-text {
     font-size: 27rpx;
     line-height: 1.7;
-    color: #5a616b;
+    color: #f5f6f2;
 }
 
 .join-bar {
@@ -241,9 +292,10 @@
     display: flex;
     flex-direction: row;
     gap: 16rpx;
-    padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
-    background: #ffffff;
-    box-shadow: 0 -8rpx 24rpx rgba(27, 29, 33, 0.06);
+    padding: 18rpx 28rpx calc(18rpx + env(safe-area-inset-bottom));
+    background: #121713;
+    border-top: 2rpx solid #2a332c;
+    box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.18);
 }
 
 /* 邀请好友按钮（次要按钮，描边样式） */
@@ -255,10 +307,10 @@
     margin: 0;
     font-size: 28rpx;
     font-weight: 600;
-    color: #ff5a1f;
-    background: #fff2ea;
-    border: 2rpx solid #ff5a1f;
-    border-radius: 20rpx;
+    color: #ff4d3d;
+    background: rgba(255, 77, 61, 0.12);
+    border: 2rpx solid #ff4d3d;
+    border-radius: 22rpx;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -282,11 +334,11 @@
     gap: 12rpx;
     margin: 20rpx 24rpx 0;
     padding: 20rpx 24rpx;
-    background: #fff2ea;
-    border: 2rpx solid #ffd9c2;
+    background: rgba(255, 77, 61, 0.12);
+    border: 2rpx solid rgba(255, 77, 61, 0.35);
     border-radius: 16rpx;
     font-size: 25rpx;
-    color: #e8460c;
+    color: #e8432f;
     line-height: 1.5;
 }
 
@@ -300,15 +352,15 @@
     height: 92rpx;
     line-height: 92rpx;
     font-size: 32rpx;
-    font-weight: 600;
+    font-weight: 700;
     color: #ffffff;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
-    border-radius: 20rpx;
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
+    border-radius: 22rpx;
 }
 
 .join-disabled {
-    background: #f2f3f5;
-    color: #a8aeb8;
+    background: #2a332c;
+    color: #6b756d;
 }
 
 .join-done {
@@ -321,10 +373,10 @@
     height: 92rpx;
     padding: 0;
     margin: 0;
-    border: 2rpx solid #e0a13a;
-    border-radius: 20rpx;
-    background: #fff8ec;
-    color: #b9761a;
+    border: 2rpx solid rgba(217, 122, 31, 0.45);
+    border-radius: 22rpx;
+    background: rgba(217, 122, 31, 0.12);
+    color: #f0a35e;
     font-size: 28rpx;
     font-weight: 600;
     display: flex;
@@ -335,14 +387,14 @@
 .late-btn::after { border: none; }
 .late-btn-icon { font-size: 30rpx; margin-right: 8rpx; line-height: 1; }
 .late-btn-done {
-    background: #f2f3f5;
-    border-color: #e2e5e9;
-    color: #8a9099;
+    background: #2a332c;
+    border-color: #3a443c;
+    color: #8a948c;
 }
 .late-btn-off {
-    background: #f2f3f5;
-    border-color: #e2e5e9;
-    color: #a8aeb8;
+    background: #2a332c;
+    border-color: #3a443c;
+    color: #6b756d;
 }
 
 /* 右下角大模块：我的到达状态 */
@@ -364,13 +416,15 @@
     box-shadow: 0 8rpx 20rpx rgba(61, 91, 217, 0.22);
 }
 .status-ready {
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
     color: #ffffff;
-    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.22);
+    box-shadow: 0 8rpx 20rpx rgba(255, 77, 61, 0.22);
 }
 .status-arrived {
-    background: #1f7a4d;
-    color: #ffffff;
+    background: #d8f04a;
+    color: #161b18;
+    font-weight: 800;
+    box-shadow: 0 8rpx 20rpx rgba(216, 240, 74, 0.20);
 }
 .status-delayed {
     background: #d9a441;
@@ -390,7 +444,7 @@
     flex-direction: row;
     align-items: center;
     padding: 24rpx;
-    border-radius: 18rpx;
+    border-radius: 20rpx;
     background: linear-gradient(135deg, #e8504f 0%, #d32f2f 100%);
     box-shadow: 0 8rpx 20rpx rgba(211, 47, 47, 0.28);
 }
@@ -400,7 +454,7 @@
     line-height: 56rpx;
     text-align: center;
     border-radius: 50%;
-    background: #ffffff;
+    background: #1e2621;
     color: #d32f2f;
     font-size: 34rpx;
     font-weight: 700;
@@ -447,7 +501,7 @@
     line-height: 44rpx;
     text-align: center;
     border-radius: 50%;
-    background: #ffffff;
+    background: #1e2621;
     color: #c62828;
     font-size: 26rpx;
     font-weight: 700;
@@ -484,8 +538,8 @@
     margin-left: 12rpx;
     padding: 4rpx 14rpx;
     border-radius: 100rpx;
-    background: #fff0e9;
-    color: #ff5a1f;
+    background: rgba(255, 77, 61, 0.12);
+    color: #ff4d3d;
     font-size: 20rpx;
     font-weight: 600;
 }
@@ -493,30 +547,30 @@
 .member-demo {
     margin-left: 10rpx;
     font-size: 20rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .member-hint {
     font-size: 22rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     margin-right: 6rpx;
 }
 
 .member-hint-accent {
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .member-list {
     margin-top: 20rpx;
-    border-top: 2rpx solid #f2f3f5;
+    border-top: 2rpx solid #2a332c;
 }
 
 .member-item {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 20rpx 0;
-    border-bottom: 2rpx solid #f2f3f5;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .member-item:last-child {
@@ -528,7 +582,7 @@
     height: 72rpx;
     border-radius: 50%;
     margin-right: 20rpx;
-    background: #f2f3f5;
+    background: #2a332c;
     flex-shrink: 0;
 }
 
@@ -560,7 +614,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
     color: #ffffff;
     font-size: 34rpx;
     font-weight: 700;
@@ -605,33 +659,34 @@
 }
 
 .arrival-pending {
-    background: #f2f3f5;
-    color: #8a9099;
+    background: #2a332c;
+    color: #8a948c;
 }
 
 .arrival-arrived {
-    background: #eaf7ee;
-    color: #2e9e5b;
+    background: #38451d;
+    color: #d8f04a;
+    font-weight: 700;
 }
 
 .arrival-delayed {
-    background: #fff2e8;
-    color: #d97a1f;
+    background: rgba(217, 122, 31, 0.16);
+    color: #f0a35e;
 }
 
 .arrival-onway {
-    background: #eef2ff;
-    color: #3d5bd9;
+    background: rgba(61, 91, 217, 0.18);
+    color: #9db8ff;
 }
 
 .arrival-absent {
-    background: #d32f2f;
+    background: #e05252;
     color: #ffffff;
     font-weight: 700;
 }
 
 .arrival-editable {
-    border: 2rpx dashed rgba(255, 90, 31, 0.45);
+    border: 2rpx dashed rgba(255, 77, 61, 0.45);
 }
 
 .arrival-act {
@@ -644,21 +699,22 @@
 }
 
 .arrival-act-ok {
-    background: #2e9e5b;
-    color: #ffffff;
+    background: #d8f04a;
+    color: #161b18;
+    font-weight: 800;
     margin-right: 10rpx;
 }
 
 .arrival-act-late {
-    background: #fff2e8;
-    color: #d97a1f;
-    border: 2rpx solid #f0b982;
+    background: rgba(217, 122, 31, 0.16);
+    color: #f0a35e;
+    border: 2rpx solid rgba(217, 122, 31, 0.40);
 }
 
 .arrival-act-onway {
-    background: #eef2ff;
-    color: #3d5bd9;
-    border: 2rpx solid #aab8f0;
+    background: rgba(61, 91, 217, 0.18);
+    color: #9db8ff;
+    border: 2rpx solid rgba(61, 91, 217, 0.40);
     margin-right: 10rpx;
 }
 
@@ -671,24 +727,24 @@
 .member-name {
     font-size: 28rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .member-sub {
     margin-top: 6rpx;
     font-size: 22rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .member-go {
     font-size: 22rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     flex-shrink: 0;
 }
 
 /* ===== 集合点名 ===== */
 .checkin-card {
-    border: 2rpx solid #ffd9c2;
+    border: 2rpx solid rgba(255, 77, 61, 0.35);
 }
 
 .checkin-head {
@@ -712,15 +768,15 @@
     margin-left: 12rpx;
     padding: 4rpx 14rpx;
     border-radius: 100rpx;
-    background: #eaf7ee;
-    color: #2e9e5b;
+    background: rgba(255, 77, 61, 0.12);
+    color: #ff4d3d;
     font-size: 20rpx;
     font-weight: 600;
 }
 
 .checkin-arrow {
     font-size: 34rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     line-height: 1;
 }
 
@@ -738,7 +794,7 @@
 .checkin-lock-text {
     margin-top: 16rpx;
     font-size: 24rpx;
-    color: #8a9099;
+    color: #8a948c;
     line-height: 1.6;
     text-align: center;
 }
@@ -746,10 +802,10 @@
 .checkin-demo-btn {
     margin-top: 24rpx;
     padding: 14rpx 32rpx;
-    border: 2rpx solid #ff5a1f;
+    border: 2rpx solid #ff4d3d;
     border-radius: 100rpx;
-    background: #ffffff;
-    color: #ff5a1f;
+    background: #1e2621;
+    color: #ff4d3d;
     font-size: 24rpx;
     line-height: 1.4;
 }
@@ -758,9 +814,9 @@
     margin-top: 16rpx;
     padding: 20rpx;
     border-radius: 14rpx;
-    background: #fff2ea;
+    background: rgba(255, 77, 61, 0.12);
     font-size: 24rpx;
-    color: #e8460c;
+    color: #e8432f;
     text-align: center;
 }
 
@@ -770,7 +826,7 @@
     margin-top: 20rpx;
     padding: 20rpx 0;
     border-radius: 18rpx;
-    background: #f4f2ee;
+    background: #2a332c;
 }
 
 .checkin-stat {
@@ -785,12 +841,12 @@
     font-variant-numeric: tabular-nums;
     font-size: 40rpx;
     font-weight: 800;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1;
 }
 
 .checkin-stat-ok {
-    color: #2e9e5b;
+    color: #ff4d3d;
 }
 
 .checkin-stat-no {
@@ -808,7 +864,7 @@
 .checkin-stat-label {
     margin-top: 10rpx;
     font-size: 22rpx;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .checkin-all {
@@ -817,9 +873,9 @@
     align-items: center;
     padding: 22rpx 24rpx;
     margin-top: 20rpx;
-    border: 2rpx solid #ff5a1f;
+    border: 2rpx solid #ff4d3d;
     border-radius: 16rpx;
-    background: #fff2ea;
+    background: rgba(255, 77, 61, 0.12);
 }
 
 .checkin-all-check {
@@ -827,9 +883,9 @@
     height: 40rpx;
     line-height: 36rpx;
     text-align: center;
-    border: 2rpx solid #ff5a1f;
+    border: 2rpx solid #ff4d3d;
     border-radius: 8rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     font-size: 28rpx;
     margin-right: 16rpx;
 }
@@ -837,27 +893,27 @@
 .checkin-all-text {
     font-size: 28rpx;
     font-weight: 600;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .checkin-all-done {
-    border-color: #2e9e5b;
-    background: #eaf7ee;
+    border-color: rgba(216, 240, 74, 0.45);
+    background: rgba(216, 240, 74, 0.10);
 }
 
 .checkin-all-done .checkin-all-check {
-    border-color: #2e9e5b;
-    color: #2e9e5b;
+    border-color: #d8f04a;
+    color: #d8f04a;
 }
 
 .checkin-all-done .checkin-all-text {
-    color: #2e9e5b;
+    color: #d8f04a;
 }
 
 .checkin-tip {
     margin: 18rpx 0 8rpx;
     font-size: 21rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     text-align: center;
 }
 
@@ -871,7 +927,7 @@
     flex-direction: row;
     align-items: center;
     padding: 18rpx 0;
-    border-bottom: 2rpx solid #f2f3f5;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .checkin-item:last-child {
@@ -883,7 +939,7 @@
     height: 64rpx;
     border-radius: 50%;
     margin-right: 18rpx;
-    background: #f2f3f5;
+    background: #2a332c;
     flex-shrink: 0;
 }
 
@@ -891,7 +947,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
     color: #ffffff;
     font-size: 28rpx;
     font-weight: 700;
@@ -906,13 +962,13 @@
 .checkin-name {
     font-size: 27rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .checkin-marked {
     margin-top: 6rpx;
     font-size: 20rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .checkin-status {
@@ -923,62 +979,19 @@
 }
 
 .checkin-status-arrived {
-    background: #eaf7ee;
-    color: #2e9e5b;
+    background: #38451d;
+    color: #d8f04a;
+    font-weight: 700;
 }
 
 .checkin-status-absent {
-    background: #fdecec;
-    color: #e05252;
+    background: rgba(224, 82, 82, 0.18);
+    color: #ff8a8a;
 }
 
 .checkin-status-pending {
-    background: #f2f3f5;
-    color: #8a9099;
-}
-
-/* ===== 活动结束 ===== */
-.ended-banner {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 24rpx 28rpx;
-    margin-bottom: 20rpx;
-    border-radius: 18rpx;
-    background: #eaf7ee;
-    border: 2rpx solid #c6e9d2;
-}
-
-.ended-banner-icon {
-    width: 52rpx;
-    height: 52rpx;
-    line-height: 52rpx;
-    text-align: center;
-    border-radius: 50%;
-    background: #2e9e5b;
-    color: #ffffff;
-    font-size: 30rpx;
-    font-weight: 700;
-    margin-right: 18rpx;
-    flex-shrink: 0;
-}
-
-.ended-banner-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.ended-banner-title {
-    font-size: 30rpx;
-    font-weight: 700;
-    color: #227a48;
-}
-
-.ended-banner-sub {
-    margin-top: 6rpx;
-    font-size: 21rpx;
-    color: #5a9c74;
+    background: #2a332c;
+    color: #8a948c;
 }
 
 /* 发起人出发操作：延迟 / 直接出发 双按钮（现用于底部操作栏） */
@@ -995,21 +1008,21 @@
 /* 延迟出发：对齐「晚到」次要按钮——浅黄底描边黄字，占小头 */
 .depart-delay {
     flex: 0 0 220rpx;
-    background: #fff8ec;
+    background: rgba(255, 77, 61, 0.12);
     border: 2rpx solid #e0a13a;
 }
 
 /* 立即出发：对齐「报名」主按钮——橙底白字，占大头 */
 .depart-now {
     flex: 1;
-    background: #ff5a1f;
-    border: 2rpx solid #ff5a1f;
+    background: #ff4d3d;
+    border: 2rpx solid #ff4d3d;
 }
 
 .depart-btn-main {
     font-size: 27rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .depart-delay .depart-btn-main {
@@ -1023,7 +1036,7 @@
 .depart-btn-sub {
     margin-top: 6rpx;
     font-size: 19rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .depart-delay .depart-btn-sub {
@@ -1036,18 +1049,13 @@
 
 /* 签到列表中"我"这一行高亮 */
 .checkin-item-self {
-    background: #fff2ea;
+    background: rgba(255, 77, 61, 0.12);
     border-radius: 16rpx;
     padding-left: 12rpx;
     padding-right: 12rpx;
 }
 
 /* 实时同步提示 */
-.checkin-live {
-    font-size: 20rpx;
-    color: #2e9e5b;
-    font-weight: 600;
-}
 
 /* 一键签到主按钮 */
 .my-arrive-btn {
@@ -1058,8 +1066,8 @@
     height: 96rpx;
     margin-top: 24rpx;
     border-radius: 18rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
-    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.24);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
+    box-shadow: 0 8rpx 20rpx rgba(255, 77, 61, 0.24);
 }
 
 .my-arrive-btn:active {
@@ -1078,19 +1086,19 @@
 }
 
 .my-arrive-done {
-    background: #eaf7ee;
+    background: rgba(216, 240, 74, 0.10);
     box-shadow: none;
-    border: 2rpx solid #2e9e5b;
+    border: 2rpx solid rgba(216, 240, 74, 0.45);
 }
 
 .my-arrive-done .my-arrive-text {
-    color: #2e9e5b;
+    color: #d8f04a;
 }
 
 .my-arrive-hint {
     margin-top: 16rpx;
     font-size: 21rpx;
-    color: #a8aeb8;
+    color: #6b756d;
     text-align: center;
 }
 
@@ -1102,23 +1110,23 @@
     justify-content: space-between;
     margin-top: 28rpx;
     padding-top: 20rpx;
-    border-top: 2rpx solid #f2f3f5;
+    border-top: 2rpx solid #2a332c;
 }
 
 .checkin-roster-title {
     font-size: 26rpx;
     font-weight: 600;
-    color: #5a616b;
+    color: #f5f6f2;
 }
 
 .checkin-roster-live {
     font-size: 20rpx;
-    color: #2e9e5b;
+    color: #d8f04a;
 }
 
 .join-ended {
-    background: #f2f3f5 !important;
-    color: #8a9099 !important;
+    background: #2a332c !important;
+    color: #8a948c !important;
 }
 
 /* ===== 车型（发起人与参加人员） ===== */
@@ -1126,295 +1134,14 @@
     display: block;
     margin-top: 8rpx;
     font-size: 22rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     font-weight: 500;
 }
 
 .member-bike {
     margin-top: 6rpx;
     font-size: 21rpx;
-    color: #ff5a1f;
-}
-
-/* ===== 骑行路线地图缩略图 / 编辑弹层 ===== */
-.route-mask {
-    position: fixed;
-    inset: 0;
-    z-index: 130;
-    background: rgba(20, 22, 28, 0.52);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.route-panel {
-    box-sizing: border-box;
-    position: relative;
-    width: 620rpx;
-    max-height: 88vh;
-    padding: 32rpx 30rpx 30rpx;
-    border-radius: 32rpx;
-    background: #ffffff;
-    box-shadow: 0 16rpx 48rpx rgba(27, 29, 33, 0.18);
-    display: flex;
-    flex-direction: column;
-}
-
-/* 弹层顶部三色品牌条 */
-.route-panel::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 6rpx;
-    border-radius: 32rpx 32rpx 0 0;
-    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
-}
-
-.route-panel-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.route-panel-title {
-    font-size: 34rpx;
-    font-weight: 700;
-    color: #1b1d21;
-}
-
-.route-panel-close {
-    width: 52rpx;
-    height: 52rpx;
-    line-height: 48rpx;
-    text-align: center;
-    border-radius: 50%;
-    background: #f2f3f5;
-    color: #8a9099;
-    font-size: 36rpx;
-}
-
-.route-panel-sub {
-    margin-top: 10rpx;
-    font-size: 25rpx;
-    color: #5a616b;
-    line-height: 1.5;
-}
-
-.route-preview-map {
-    width: 100%;
-    height: 420rpx;
-    margin-top: 20rpx;
-    border-radius: 18rpx;
-    overflow: hidden;
-    background: #f0f1f3;
-}
-
-.route-preview-canvas {
-    width: 100%;
-    height: 420rpx;
-}
-
-.route-legend {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 28rpx;
-    margin-top: 18rpx;
-}
-
-.route-legend-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    font-size: 23rpx;
-    color: #8a9099;
-}
-
-.route-legend-dot {
-    width: 18rpx;
-    height: 18rpx;
-    border-radius: 50%;
-    margin-right: 8rpx;
-}
-
-.legend-start { background: #2e9e5b; }
-.legend-end { background: #e05252; }
-
-.route-export-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 16rpx;
-    margin-top: 28rpx;
-}
-
-.route-export-row > button {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-}
-
-.route-nav-btn {
-    height: 84rpx;
-    line-height: 84rpx;
-    margin-top: 0;
-    border-radius: 18rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
-    color: #ffffff;
-    font-size: 29rpx;
-    font-weight: 600;
-}
-
-.route-amap-btn {
-    height: 84rpx;
-    line-height: 84rpx;
-    margin-top: 0;
-    border-radius: 18rpx;
-    border: 2rpx solid #ff5a1f;
-    background: #ffffff;
-    color: #ff5a1f;
-    font-size: 29rpx;
-    font-weight: 600;
-}
-
-.route-edit-btn {
-    height: 84rpx;
-    line-height: 84rpx;
-    margin-top: 0;
-    border-radius: 18rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
-    color: #ffffff;
-    font-size: 29rpx;
-    font-weight: 600;
-}
-
-.route-edit-input {
-    width: 100%;
-    height: 80rpx;
-    margin-top: 18rpx;
-    padding: 0 22rpx;
-    box-sizing: border-box;
-    border: 2rpx solid #e2e5e9;
-    border-radius: 14rpx;
-    background: #f4f2ee;
-    font-size: 27rpx;
-    color: #1b1d21;
-}
-
-.route-draft-list {
-    max-height: 220rpx;
-    overflow-y: auto;
-    margin-top: 16rpx;
-}
-
-.route-draft-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 12rpx 16rpx;
-    margin-bottom: 8rpx;
-    border: 2rpx solid #f0f1f3;
-    border-radius: 12rpx;
-    background: #f4f2ee;
-}
-
-.route-draft-index {
-    width: 40rpx;
-    height: 40rpx;
-    line-height: 40rpx;
-    text-align: center;
-    border-radius: 50%;
-    background: #2e9e5b;
-    color: #ffffff;
-    font-size: 21rpx;
-    font-weight: 700;
-    margin-right: 14rpx;
-    flex-shrink: 0;
-}
-
-.route-draft-end { background: #e05252; }
-
-.route-draft-name {
-    flex: 1;
-    min-width: 0;
-    font-size: 25rpx;
-    color: #5a616b;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.route-draft-del {
-    width: 44rpx;
-    text-align: center;
-    font-size: 34rpx;
-    color: #a8aeb8;
-    flex-shrink: 0;
-}
-
-.route-edit-actions {
-    display: flex;
-    flex-direction: row;
-    gap: 14rpx;
-    margin-top: 14rpx;
-}
-
-.route-save-row {
-    display: flex;
-    flex-direction: row;
-    gap: 16rpx;
-    margin-top: 22rpx;
-}
-
-.route-cancel {
-    width: 180rpx;
-    height: 84rpx;
-    line-height: 84rpx;
-    text-align: center;
-    border-radius: 16rpx;
-    background: #ffffff;
-    border: 2rpx solid #e2e5e9;
-    color: #5a616b;
-    font-size: 28rpx;
-}
-
-.route-save-btn {
-    flex: 1;
-    height: 84rpx;
-    line-height: 84rpx;
-    border-radius: 16rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 68%, #e8460c 100%);
-    color: #ffffff;
-    font-size: 28rpx;
-    font-weight: 600;
-}
-
-.route-edit-actions .route-add {
-    flex: 1;
-    height: 76rpx;
-    line-height: 76rpx;
-    text-align: center;
-    border: 2rpx dashed #ff5a1f;
-    border-radius: 14rpx;
-    background: #fff2ea;
-    color: #ff5a1f;
-    font-size: 26rpx;
-    font-weight: 600;
-}
-
-.route-edit-actions .route-clear {
-    padding: 0 28rpx;
-    height: 76rpx;
-    line-height: 76rpx;
-    text-align: center;
-    border-radius: 14rpx;
-    background: #ffffff;
-    border: 2rpx solid #e2e5e9;
-    color: #5a616b;
-    font-size: 25rpx;
+    color: #ff4d3d;
 }
 
 /* ===== 无法到达 / 取消活动 二次确认弹层 ===== */
@@ -1434,7 +1161,7 @@
     max-width: 620rpx;
     padding: 44rpx 40rpx 36rpx;
     border-radius: 28rpx;
-    background: #ffffff;
+    background: #1e2621;
     box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.18);
     display: flex;
     flex-direction: column;
@@ -1447,8 +1174,8 @@
     line-height: 88rpx;
     text-align: center;
     border-radius: 50%;
-    background: #fdecec;
-    color: #d32f2f;
+    background: rgba(224, 82, 82, 0.18);
+    color: #ff8a8a;
     font-size: 48rpx;
     font-weight: 700;
 }
@@ -1457,14 +1184,14 @@
     margin-top: 24rpx;
     font-size: 36rpx;
     font-weight: 800;
-    color: #1b1d21;
+    color: #f5f6f2;
     text-align: center;
 }
 
 .absent-dialog-content {
     margin-top: 18rpx;
     font-size: 27rpx;
-    color: #5a616b;
+    color: #f5f6f2;
     line-height: 1.65;
     text-align: center;
 }
@@ -1495,8 +1222,8 @@
 }
 
 .absent-dialog-cancel {
-    background: #f2f3f5;
-    color: #5a616b;
+    background: #2a332c;
+    color: #f5f6f2;
 }
 
 .absent-dialog-confirm {
@@ -1508,14 +1235,15 @@
     opacity: 0.6;
 }
 
-/* 正面操作（确认出发/报名）：橙色主题 */
+/* 正面操作（确认出发/报名）：荧光绿主题 */
 .absent-dialog-icon-primary {
-    background: #fff2ea;
-    color: #ff5a1f;
+    background: rgba(255, 77, 61, 0.12);
+    color: #ff4d3d;
 }
 
 .absent-dialog-confirm-primary {
-    background: linear-gradient(135deg, #ff7a45 0%, #ff5a1f 100%);
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
 }
 
 /* 分享封面海报画布：离屏绘制，不遮挡页面 */
@@ -1599,7 +1327,7 @@
 
 .status-unit {
     font-size: 22rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .status-cancelled {
@@ -1612,7 +1340,7 @@
     display: block;
     margin-top: 10rpx;
     font-size: 20rpx;
-    color: #8a9099;
+    color: #8a948c;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1634,50 +1362,14 @@
     background: rgba(255, 255, 255, 0.16);
 }
 
-.seg-done  { background: #d8ff3e; }   /* 已到 / 履约 */
+.seg-done  { background: #d8f04a; }   /* 已到 / 履约 */
 .seg-onway { background: #3d7fe0; }   /* 在途：蓝 */
-.seg-warn  { background: #ff5a1f; }   /* 晚到：橙 */
+.seg-warn  { background: #ff4d3d; }   /* 晚到：橙 */
 .seg-bad   { background: #e05252; }   /* 违约：红 */
 .seg-idle  { background: rgba(255, 255, 255, 0.16); } /* 未确认：灰 */
 
 /* 状态色（dot/label 用 currentColor 继承） */
-.status-signup    { color: #d8ff3e; }
-.status-checkin   { color: #ff5a1f; }
-.status-ended     { color: #a8aeb8; }
+.status-signup    { color: #d8f04a; }
+.status-checkin   { color: #ff4d3d; }
+.status-ended     { color: #6b756d; }
 .status-cancelled { color: #e05252; }
-
-/* 路线计算中提示：真实道路曲线尚未算好时的临时态说明 */
-.route-pending {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10rpx;
-    margin-top: 14rpx;
-    padding: 12rpx 16rpx;
-    border-radius: 12rpx;
-    background: rgba(255, 90, 31, 0.08);
-    color: #d14a17;
-    font-size: 22rpx;
-    line-height: 1.5;
-}
-
-.route-pending-dot {
-    flex: 0 0 12rpx;
-    width: 12rpx;
-    height: 12rpx;
-    border-radius: 50%;
-    background: #ff5a1f;
-    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5);
-    animation: route-pending-pulse 1.6s ease-out infinite;
-}
-
-@keyframes route-pending-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5); }
-    70%  { box-shadow: 0 0 0 12rpx rgba(255, 90, 31, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); }
-}
-
-/* 骑行路线行的轻量「计算中」标记（无需打开地图即可见） */
-.route-pending-inline {
-    color: #d14a17;
-}

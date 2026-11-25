@@ -1,7 +1,7 @@
 .page {
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 36rpx 28rpx 60rpx;
+    padding: 32rpx 28rpx 60rpx;
 }
 
 /* 未登录品牌区 */
@@ -21,7 +21,7 @@
     font-size: 76rpx;
     font-weight: 800;
     letter-spacing: 6rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.1;
 }
 
@@ -31,14 +31,14 @@
     height: 8rpx;
     margin-top: 16rpx;
     border-radius: 10rpx;
-    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
+    background: linear-gradient(90deg, #f5f6f2 0%, #ff4d3d 55%, #d8f04a 100%);
 }
 
 .brand-slogan {
     margin-top: 20rpx;
     font-size: 27rpx;
     letter-spacing: 3rpx;
-    color: #9aa1ab;
+    color: #8a948c;
 }
 
 /* ===== 顶部：品牌 + 天气 + 城市胶囊 ===== */
@@ -49,7 +49,7 @@
     justify-content: space-between;
     margin-bottom: 28rpx;
     padding: 4rpx 0 24rpx;
-    border-bottom: 2rpx solid #f0f1f3;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .top-brand {
@@ -62,7 +62,7 @@
     font-size: 46rpx;
     font-weight: 800;
     letter-spacing: 2rpx;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.1;
     white-space: nowrap;
 }
@@ -72,7 +72,7 @@
     width: 84rpx;
     height: 7rpx;
     border-radius: 10rpx;
-    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
+    background: linear-gradient(90deg, #f5f6f2 0%, #ff4d3d 55%, #d8f04a 100%);
 }
 
 .top-right {
@@ -103,13 +103,13 @@
 .weather-temp {
     font-size: 32rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.1;
 }
 
 .weather-desc {
     font-size: 20rpx;
-    color: #8a9099;
+    color: #8a948c;
     line-height: 1.2;
 }
 
@@ -118,9 +118,9 @@
     flex-direction: row;
     align-items: center;
     padding: 12rpx 24rpx;
-    border: 2rpx solid #e8eaed;
+    border: 2rpx solid #2a332c;
     border-radius: 100rpx;
-    background: #ffffff;
+    background: #1e2621;
 }
 
 .city-chip-pin {
@@ -131,7 +131,7 @@
 .city-chip-name {
     font-size: 26rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 /* ===== 简约分区标题（替代深色 hero） ===== */
@@ -160,27 +160,27 @@
     height: 34rpx;
     margin-right: 14rpx;
     border-radius: 8rpx;
-    background: linear-gradient(180deg, #ff9a6b 0%, #ff5a1f 100%);
-    box-shadow: 0 2rpx 8rpx rgba(255, 90, 31, 0.28);
+    background: linear-gradient(180deg, #ff4d3d 0%, #e8432f 100%);
+    box-shadow: 0 2rpx 8rpx rgba(255, 77, 61, 0.28);
 }
 
 .section-heading-title {
     font-size: 38rpx;
     font-weight: 800;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .section-heading-sub {
     margin-top: 8rpx;
     font-size: 24rpx;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .section-heading-count {
     font-family: 'SF Mono', Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
     font-size: 24rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     font-weight: 700;
 }
 
@@ -203,9 +203,9 @@
     height: 88rpx;
     padding: 0 8rpx;
     box-sizing: border-box;
-    border: 2rpx solid #e8eaed;
+    border: 2rpx solid #2a332c;
     border-radius: 18rpx;
-    background: #ffffff;
+    background: #1e2621;
 }
 
 .date-chip-day {
@@ -213,37 +213,37 @@
     font-variant-numeric: tabular-nums;
     font-size: 30rpx;
     line-height: 1.1;
-    color: #3a3f47;
+    color: #f5f6f2;
     font-weight: 700;
 }
 
 .date-chip-week {
     margin-top: 4rpx;
     font-size: 20rpx;
-    color: #9aa0a8;
+    color: #8a948c;
     line-height: 1.2;
 }
 
 .date-chip-active {
-    background: linear-gradient(145deg, #ff9a6b, #ff5a1f);
-    border-color: #ff5a1f;
-    box-shadow: 0 8rpx 20rpx rgba(255, 90, 31, 0.28);
+    background: linear-gradient(145deg, #ff4d3d, #e8432f);
+    border-color: #ff4d3d;
+    box-shadow: 0 8rpx 20rpx rgba(255, 77, 61, 0.28);
 }
 
-.date-chip-active .date-chip-day { color: #ffffff; }
-.date-chip-active .date-chip-week { color: rgba(255, 255, 255, 0.85); }
+.date-chip-active .date-chip-day { color: #161b18; }
+.date-chip-active .date-chip-week { color: rgba(22, 27, 24, 0.85); }
 
 /* 第 6 格：日历入口，橙色描边突出 */
 .date-chip-cal {
-    border-color: #ffd0ba;
-    background: #fff8f3;
+    border-color: rgba(255, 77, 61, 0.35);
+    background: rgba(255, 77, 61, 0.12);
 }
 .date-cal-icon {
     font-size: 34rpx;
     line-height: 1;
 }
 .date-chip-cal .date-chip-week {
-    color: #ff5a1f;
+    color: #d8f04a;
 }
 .cal-actions {
     display: flex;
@@ -254,9 +254,9 @@
 .cal-all {
     padding: 10rpx 26rpx;
     border-radius: 100rpx;
-    border: 2rpx solid #ff5a1f;
-    background: #fff5ef;
-    color: #ff5a1f;
+    border: 2rpx solid #ff4d3d;
+    background: rgba(255, 77, 61, 0.12);
+    color: #ff4d3d;
     font-size: 24rpx;
     font-weight: 600;
 }
@@ -280,7 +280,7 @@
     width: 640rpx;
     padding: 36rpx 32rpx 32rpx;
     border-radius: 32rpx;
-    background: #ffffff;
+    background: #1e2621;
 }
 
 /* 本页月历是居中弹层，非底部抽屉：屏蔽全局底部抓手条 */
@@ -301,20 +301,20 @@
     line-height: 52rpx;
     text-align: center;
     border-radius: 50%;
-    background: #f4f5f7;
-    color: #5a616b;
+    background: #2a332c;
+    color: #f5f6f2;
     font-size: 34rpx;
 }
 
 .cal-nav-disabled {
-    color: #c8ccd2;
-    background: #fafbfc;
+    color: #6b756d;
+    background: #2a332c;
 }
 
 .cal-title {
     font-size: 32rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .cal-week {
@@ -327,7 +327,7 @@
     width: 14.285%;
     text-align: center;
     font-size: 24rpx;
-    color: #9aa0a8;
+    color: #8a948c;
 }
 
 .cal-grid {
@@ -345,14 +345,14 @@
     align-items: center;
     justify-content: center;
     font-size: 27rpx;
-    color: #3a3f47;
+    color: #f5f6f2;
 }
 
 .cal-cell-empty { background: transparent; }
-.cal-cell-disabled { color: #ccd0d6; }
+.cal-cell-disabled { color: #6b756d; }
 
 .cal-cell-selected {
-    background: #ff5a1f;
+    background: #ff4d3d;
     color: #ffffff;
     font-weight: 700;
     border-radius: 14rpx;
@@ -368,14 +368,14 @@
 
 .cal-tip {
     font-size: 22rpx;
-    color: #9aa0a8;
+    color: #8a948c;
 }
 
 .cal-close {
     padding: 10rpx 26rpx;
     border-radius: 100rpx;
-    background: #f4f5f7;
-    color: #5a616b;
+    background: #2a332c;
+    color: #f5f6f2;
     font-size: 24rpx;
 }
 
@@ -395,11 +395,11 @@
 
 .city-sheet {
     position: relative;
-    background: #ffffff;
+    background: #1e2621;
     border-radius: 32rpx 32rpx 0 0;
     padding: 48rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
     max-height: 76vh;
-    box-shadow: 0 -8rpx 32rpx rgba(20, 22, 28, 0.10);
+    box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.30);
 }
 
 .city-sheet-head {
@@ -413,7 +413,7 @@
 .city-sheet-title {
     font-size: 34rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .city-sheet-close {
@@ -422,8 +422,8 @@
     line-height: 52rpx;
     text-align: center;
     border-radius: 50%;
-    background: #f4f2ee;
-    color: #8a9099;
+    background: #2a332c;
+    color: #8a948c;
     font-size: 40rpx;
 }
 
@@ -433,13 +433,13 @@
     align-items: center;
     padding: 24rpx 28rpx;
     margin-bottom: 24rpx;
-    background: #fff5f0;
+    background: rgba(255, 77, 61, 0.12);
     border-radius: 16rpx;
 }
 
 .city-locate-icon {
     font-size: 32rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
     margin-right: 16rpx;
 }
 
@@ -447,12 +447,12 @@
     flex: 1;
     font-size: 28rpx;
     font-weight: 600;
-    color: #e8460c;
+    color: #e8432f;
 }
 
 .city-locate-arrow {
     font-size: 34rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 /* 全国入口：收进城市弹层，选中时深墨高亮 */
@@ -462,8 +462,8 @@
     align-items: center;
     padding: 24rpx 28rpx;
     margin-bottom: 24rpx;
-    background: #f7f8fa;
-    border: 2rpx solid #e8eaed;
+    background: #2a332c;
+    border: 2rpx solid #2a332c;
     border-radius: 16rpx;
 }
 
@@ -486,30 +486,30 @@
 .city-nationwide-title {
     font-size: 28rpx;
     font-weight: 600;
-    color: #1b1d21;
+    color: #f5f6f2;
 }
 
 .city-nationwide-sub {
     margin-top: 4rpx;
     font-size: 22rpx;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .city-nationwide-check {
     font-size: 34rpx;
-    color: #ff5a1f;
+    color: #ff4d3d;
 }
 
 .city-nationwide-active .city-nationwide-title {
-    color: #d8ff3e;
+    color: #d8f04a;
 }
 
 .city-nationwide-active .city-nationwide-sub {
-    color: #a8b0b8;
+    color: #6b756d;
 }
 
 .city-nationwide-active .city-nationwide-check {
-    color: #d8ff3e;
+    color: #d8f04a;
 }
 
 .city-grid {
@@ -524,17 +524,17 @@
     box-sizing: border-box;
     text-align: center;
     padding: 18rpx 0;
-    border: 2rpx solid #e8eaed;
+    border: 2rpx solid #2a332c;
     border-radius: 100rpx;
     font-size: 26rpx;
-    color: #5a616b;
-    background: #ffffff;
+    color: #f5f6f2;
+    background: #1e2621;
 }
 
 .city-grid-item-active {
     background: #1b1d21;
     border-color: #1b1d21;
-    color: #d8ff3e;
+    color: #d8f04a;
     font-weight: 700;
 }
 
@@ -545,9 +545,9 @@
     justify-content: center;
     margin-top: 32rpx;
     padding: 20rpx 0;
-    border-top: 2rpx solid #f2f3f5;
+    border-top: 2rpx solid #2a332c;
     font-size: 26rpx;
-    color: #8a9099;
+    color: #8a948c;
 }
 
 .city-more-arrow {
@@ -559,18 +559,20 @@
 .ride-list {
     display: flex;
     flex-direction: column;
+    /* 给右下角悬浮「发布」按钮留出空间，否则它会压住最后一张卡片的「分享」按钮 */
+    padding-bottom: 180rpx;
 }
 
 .ride-card {
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
-    padding: 30rpx 30rpx 28rpx;
-    margin-bottom: 20rpx;
-    border: 2rpx solid #f0f1f3;
-    border-radius: 24rpx;
-    background: #ffffff;
-    box-shadow: 0 4rpx 18rpx rgba(27, 29, 33, 0.035);
+    padding: 28rpx 28rpx 26rpx;
+    margin-bottom: 18rpx;
+    border: 2rpx solid #2a332c;
+    border-radius: 32rpx;
+    background: #1e2621;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.22);
 }
 
 /* 标题置顶醒目：主标题加粗放大，集合时间保留为标题下方小字 */
@@ -591,15 +593,41 @@
 
 .card-title {
     font-size: 36rpx;
-    font-weight: 700;
-    color: #1b1d21;
+    font-weight: 800;
+    letter-spacing: 0.5rpx;
+    color: #f5f6f2;
     line-height: 1.35;
 }
 
+/* 日期 + 集合时间同一行：日期在前，集合时间在后 */
+.card-when {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8rpx;
+}
+
+.card-date {
+    flex: none;
+    margin-right: 12rpx;
+    padding: 2rpx 10rpx;
+    border-radius: 8rpx;
+    background: #2a332c;
+    font-size: 22rpx;
+    font-weight: 600;
+    color: #c2cbc4;
+    line-height: 1.5;
+}
+
+/* 今天的活动用荧光绿点一下，扫列表时最先被看到 */
+.card-date-today {
+    background: #38451d;
+    color: #d8f04a;
+}
+
 .card-meet-time {
-    margin-top: 10rpx;
     font-size: 24rpx;
-    color: #8a9099;
+    color: #8a948c;
     line-height: 1.2;
 }
 
@@ -607,15 +635,15 @@
     flex-shrink: 0;
     padding: 8rpx 18rpx;
     border-radius: 100rpx;
-    background: #fff0e9;
-    color: #ff5a1f;
+    background: #38451d;
+    color: #d8f04a;
     font-size: 22rpx;
     font-weight: 600;
 }
 
 .spots-full {
-    background: #f2f3f5;
-    color: #8a9099;
+    background: #2a332c;
+    color: #8a948c;
 }
 
 .card-row {
@@ -632,16 +660,31 @@
 .card-text {
     flex: 1;
     font-size: 27rpx;
-    color: #5a616b;
+    color: #8a948c;
+}
+
+/* 补充说明：可能较长，最多两行，超出省略；图标与首行对齐而不是垂直居中 */
+.card-row-note {
+    align-items: flex-start;
+}
+
+.card-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.5;
+    color: #c2cbc4;
+    word-break: break-word;
 }
 
 .card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 24rpx;
-    padding-top: 20rpx;
-    border-top: 2rpx solid #f2f3f5;
+    margin-top: 20rpx;
+    padding-top: 16rpx;
+    border-top: 2rpx solid #2a332c;
 }
 
 .tags {
@@ -653,14 +696,14 @@
     padding: 6rpx 16rpx;
     margin-right: 12rpx;
     border-radius: 100rpx;
-    background: #f4f5f7;
-    color: #5a616b;
+    background: transparent;
+    color: #8a948c;
     font-size: 22rpx;
 }
 
 .tag-ghost {
-    background: #ffffff;
-    border: 2rpx solid #e8eaed;
+    background: #1e2621;
+    border: 2rpx solid #2a332c;
 }
 
 /* 人数进度徽标：当前人数醒目、满员高亮 */
@@ -668,54 +711,49 @@
     display: inline-flex;
     flex-direction: row;
     align-items: center;
-    padding: 4rpx 14rpx 4rpx 10rpx;
+    padding: 4rpx 14rpx;
     border-radius: 100rpx;
-    background: #fff2ea;
-    border: 2rpx solid #ffd9c2;
+    background: rgba(255, 77, 61, 0.12);
+    border: 2rpx solid rgba(255, 77, 61, 0.35);
     box-sizing: border-box;
-}
-
-.count-badge-icon {
-    font-size: 20rpx;
-    margin-right: 6rpx;
 }
 
 .count-badge-cur {
     font-size: 25rpx;
     font-weight: 800;
-    color: #ff5a1f;
+    color: #ff4d3d;
     line-height: 1;
 }
 
 .count-badge-sep {
     font-size: 20rpx;
-    color: #d8a58c;
+    color: #8a948c;
     margin: 0 2rpx;
 }
 
 .count-badge-max {
     font-size: 21rpx;
     font-weight: 600;
-    color: #b07455;
+    color: #8a948c;
     line-height: 1;
 }
 
 .count-badge-unit {
     font-size: 20rpx;
-    color: #b07455;
+    color: #8a948c;
     margin-left: 2rpx;
 }
 
 .count-badge-full {
-    background: #ff5a1f;
-    border-color: #ff5a1f;
+    background: #ff4d3d;
+    border-color: #ff4d3d;
 }
 
 .count-badge-full .count-badge-cur,
 .count-badge-full .count-badge-max,
 .count-badge-full .count-badge-unit,
 .count-badge-full .count-badge-sep {
-    color: #ffffff;
+    color: #161b18;
 }
 
 /* ===== 已参加摩友头像堆叠：男蓝女粉区分 ===== */
@@ -731,7 +769,7 @@
     width: 48rpx;
     height: 48rpx;
     margin-right: -12rpx;
-    border: 3rpx solid #ffffff;
+    border: 3rpx solid #2a332c;
     border-radius: 50%;
     box-sizing: content-box;
     flex-shrink: 0;
@@ -741,7 +779,7 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: #f4f5f7;
+    background: #2a332c;
 }
 
 .member-avatar-fallback {
@@ -767,7 +805,7 @@
     width: 16rpx;
     height: 16rpx;
     border-radius: 50%;
-    border: 2rpx solid #ffffff;
+    border: 2rpx solid #2a332c;
     box-sizing: content-box;
 }
 
@@ -780,8 +818,8 @@
     padding: 0 14rpx;
     margin-left: 18rpx;
     border-radius: 100rpx;
-    background: #f4f5f7;
-    color: #8a9099;
+    background: #2a332c;
+    color: #8a948c;
     font-size: 22rpx;
     font-weight: 600;
 }
@@ -789,7 +827,7 @@
 .member-strip-label {
     margin-left: 16rpx;
     font-size: 22rpx;
-    color: #9aa0a8;
+    color: #8a948c;
 }
 
 /* 卡片分享按钮：实心渐变橙，阻止冒泡到卡片详情 */
@@ -806,10 +844,10 @@
     font-size: 23rpx;
     font-weight: 600;
     color: #ffffff;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 100%);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
     border: none;
     border-radius: 100rpx;
-    box-shadow: 0 8rpx 18rpx rgba(255, 90, 31, 0.24);
+    box-shadow: 0 8rpx 18rpx rgba(255, 77, 61, 0.24);
 }
 
 .card-share-btn::after {
@@ -830,7 +868,7 @@
     align-items: center;
     padding: 8rpx 0 20rpx;
     margin-bottom: 4rpx;
-    border-bottom: 2rpx solid #f2f3f5;
+    border-bottom: 2rpx solid #2a332c;
 }
 
 .owner-avatar {
@@ -838,7 +876,7 @@
     height: 48rpx;
     border-radius: 50%;
     margin-right: 14rpx;
-    background: #f4f5f7;
+    background: #2a332c;
     flex-shrink: 0;
 }
 
@@ -846,7 +884,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #ff9a6b, #ff5a1f);
+    background: linear-gradient(135deg, #ff4d3d, #e8432f);
     color: #ffffff;
     font-size: 24rpx;
     font-weight: 700;
@@ -855,22 +893,22 @@
 .owner-name {
     font-size: 26rpx;
     font-weight: 600;
-    color: #3a3f47;
+    color: #f5f6f2;
     margin-right: 12rpx;
 }
 
 .owner-tag {
     padding: 4rpx 12rpx;
     border-radius: 100rpx;
-    background: #fff0e9;
-    color: #ff5a1f;
+    background: rgba(255, 77, 61, 0.12);
+    color: #ff4d3d;
     font-size: 20rpx;
 }
 
 .owner-arrow {
     margin-left: auto;
     font-size: 34rpx;
-    color: #c4c9d0;
+    color: #6b756d;
 }
 
 .state-actions {
@@ -881,14 +919,14 @@
 }
 
 .state-button-ghost {
-    background: #ffffff;
-    color: #5a616b;
-    border: 2rpx solid #e2e5e9;
+    background: #1e2621;
+    color: #f5f6f2;
+    border: 2rpx solid #3a443c;
 }
 
 .owner {
     font-size: 22rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 .demo-banner {
@@ -897,10 +935,10 @@
     align-items: center;
     padding: 16rpx 20rpx;
     margin-bottom: 20rpx;
-    background: #fff5ee;
-    border: 2rpx solid #ffd9c2;
+    background: rgba(255, 77, 61, 0.12);
+    border: 2rpx solid rgba(255, 77, 61, 0.35);
     border-radius: 12rpx;
-    color: #e8460c;
+    color: #e8432f;
     font-size: 24rpx;
     line-height: 1.5;
 }
@@ -910,7 +948,7 @@
     height: 12rpx;
     margin-right: 12rpx;
     border-radius: 50%;
-    background: #ff5a1f;
+    background: #ff4d3d;
     flex-shrink: 0;
 }
 
@@ -927,8 +965,8 @@
     width: 116rpx;
     height: 116rpx;
     border-radius: 50%;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 70%, #e8460c 100%);
-    box-shadow: 0 12rpx 32rpx rgba(255, 90, 31, 0.38), inset 0 2rpx 0 rgba(255, 255, 255, 0.35);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
+    box-shadow: 0 12rpx 32rpx rgba(255, 77, 61, 0.38), inset 0 2rpx 0 rgba(255, 255, 255, 0.35);
     color: #ffffff;
 }
 
@@ -975,7 +1013,7 @@
     max-width: 720rpx;
     padding: 56rpx 48rpx 46rpx;
     border-radius: 36rpx;
-    background: #ffffff;
+    background: #1e2621;
     box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.24);
 }
 
@@ -986,7 +1024,7 @@
     right: 0;
     top: 0;
     height: 8rpx;
-    background: linear-gradient(90deg, #1b1d21 0%, #ff5a1f 55%, #d8ff3e 100%);
+    background: linear-gradient(90deg, #f5f6f2 0%, #ff4d3d 55%, #d8f04a 100%);
 }
 
 .pledge-badge {
@@ -994,7 +1032,7 @@
     padding: 10rpx 24rpx;
     border-radius: 100rpx;
     background: #1b1d21;
-    color: #d8ff3e;
+    color: #d8f04a;
     font-size: 23rpx;
     font-weight: 700;
     letter-spacing: 2rpx;
@@ -1005,7 +1043,7 @@
     margin-top: 24rpx;
     font-size: 42rpx;
     font-weight: 800;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.3;
 }
 
@@ -1013,7 +1051,7 @@
     display: block;
     margin-top: 10rpx;
     font-size: 24rpx;
-    color: #8a9099;
+    color: #8a948c;
     line-height: 1.5;
 }
 
@@ -1026,7 +1064,7 @@
     flex-direction: row;
     align-items: flex-start;
     padding: 22rpx 0;
-    border-top: 2rpx solid #f2f3f5;
+    border-top: 2rpx solid #2a332c;
 }
 
 .pledge-item-icon {
@@ -1038,7 +1076,7 @@
     margin-right: 18rpx;
     border-radius: 14rpx;
     background: #1b1d21;
-    color: #d8ff3e;
+    color: #d8f04a;
     font-size: 26rpx;
     font-weight: 700;
 }
@@ -1052,14 +1090,14 @@
 .pledge-item-title {
     font-size: 28rpx;
     font-weight: 700;
-    color: #1b1d21;
+    color: #f5f6f2;
     line-height: 1.4;
 }
 
 .pledge-item-desc {
     margin-top: 6rpx;
     font-size: 23rpx;
-    color: #7a818b;
+    color: #8a948c;
     line-height: 1.55;
 }
 
@@ -1074,12 +1112,12 @@
     white-space: nowrap;
     border: none;
     border-radius: 100rpx;
-    background: linear-gradient(135deg, #ff9a6b 0%, #ff5a1f 70%, #e8460c 100%);
+    background: linear-gradient(135deg, #ff4d3d 0%, #e8432f 100%);
     color: #ffffff;
     font-size: 32rpx;
     font-weight: 700;
     letter-spacing: 1rpx;
-    box-shadow: 0 10rpx 24rpx rgba(255, 90, 31, 0.28);
+    box-shadow: 0 10rpx 24rpx rgba(255, 77, 61, 0.28);
 }
 
 .pledge-confirm::after {
@@ -1091,7 +1129,7 @@
     margin-top: 18rpx;
     text-align: center;
     font-size: 21rpx;
-    color: #a8aeb8;
+    color: #6b756d;
 }
 
 /* 分享封面海报画布：移出可视区但仍可绘制，避免遮挡页面 */

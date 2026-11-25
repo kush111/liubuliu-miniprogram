@@ -1,0 +1,52 @@
+<view class="page">
+    <view class="fb-head">
+        <text class="fb-title">说说你的想法</text>
+        <text class="fb-desc">功能建议、用起来别扭的地方、发现的 bug，都可以写在这里。每一条我们都会看。</text>
+    </view>
+
+    <view class="fb-card">
+        <text class="fb-label">反馈类型</text>
+        <view class="fb-chips">
+            <view
+                class="fb-chip {{category === item.key ? 'fb-chip-on' : ''}}"
+                wx:for="{{categories}}"
+                wx:key="key"
+                data-key="{{item.key}}"
+                bindtap="onCategoryTap"
+                hover-class="fb-chip-hover"
+            >{{item.label}}</view>
+        </view>
+
+        <text class="fb-label">反馈内容</text>
+        <view class="fb-textarea-wrap">
+            <textarea
+                class="fb-textarea"
+                value="{{content}}"
+                placeholder="例如：想按城市筛选活动 / 报名后收不到提醒 / 详情页人数对不上…"
+                placeholder-class="fb-placeholder"
+                maxlength="{{contentMax}}"
+                bindinput="onContentInput"
+            />
+            <text class="fb-count">{{content.length}}/{{contentMax}}</text>
+        </view>
+
+        <text class="fb-label">联系方式<text class="fb-label-opt">（选填）</text></text>
+        <input
+            class="fb-input"
+            value="{{contact}}"
+            placeholder="微信号或手机号，方便我们回复你"
+            placeholder-class="fb-placeholder"
+            maxlength="60"
+            bindinput="onContactInput"
+        />
+
+        <button
+            class="fb-submit {{canSubmit ? '' : 'fb-submit-off'}}"
+            bindtap="onSubmit"
+            loading="{{submitting}}"
+            disabled="{{submitting}}"
+        >{{submitting ? '提交中…' : '提交反馈'}}</button>
+
+        <text class="fb-tip">提交时会带上机型与小程序版本，仅用于定位问题。</text>
+    </view>
+</view>

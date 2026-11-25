@@ -6,8 +6,12 @@
 
 const { cloud, cloudReady, isDemo } = require('./cloud');
 const { createTableAccess } = require('./workbuddy-data-access');
+const avatarUtil = require('./avatar-util');
 
 const JOINERS_COLS = ['id', 'ride_id', 'owner_id', 'user_name', 'avatar_url', 'ride_title', 'ride_date', 'created_at'];
+// 列表场景用的窄列：不含 avatar_url（每行 5~6KB 的 base64 头像，25 行就 134KB）。
+// 卡片头像改从 user_profiles 取（一次拉全部用户、可复用），这里只留关系与人数信息。
+const JOINERS_LIGHT_COLS = ['id', 'ride_id', 'owner_id', 'user_name', 'ride_title', 'ride_date', 'created_at'];
 const DEPARTED_COLS = ['id', 'ride_id', 'ride_title', 'ride_date', 'outcomes', 'created_at'];
 
 // 预置示例摩友：仅演示模式（本地）用于展示；云端模式不注入假用户。
@@ -23,6 +27,20 @@ const SAMPLE_HISTORY = [
     { id: 'h4', title: '雨夜山路', date: '2026-07-05', role: '参加者', status: 'absent' },
 ];
 
+// 活动的极小投影（id / 发起人 / 状态）：只给「履约记录标身份」和「区分已取消」用。
+// 不查标题、时间、头像等任何宽字段，几十行也就几百字节。
+const ridesMetaAccess = cloudReady ? createTableAccess(cloud, {
+    table: 'rides',
+    columns: ['id', 'owner_id', 'status'],
+    fromRow(row) {
+        return {
+            id: String(row.id),
+            ownerId: row.owner_id ? String(row.owner_id) : '',
+            status: row.status || '',
+        };
+    },
+}) : null;
+
 const joinersAccess = cloudReady ? createTableAccess(cloud, {
     table: 'ride_joiners',
     columns: JOINERS_COLS,
@@ -30,7 +48,8 @@ const joinersAccess = cloudReady ? createTableAccess(cloud, {
         const row = {};
         if (p.rideId !== undefined) row.ride_id = String(p.rideId);
         if (p.userName !== undefined) row.user_name = String(p.userName || '');
-        if (p.avatarUrl !== undefined) row.avatar_url = String(p.avatarUrl || '');
+        // 头像快照同样只存可跨设备显示的地址，临时路径写进名单会让其他成员看到裂图
+        if (p.avatarUrl !== undefined) row.avatar_url = avatarUtil.normalizeImageUrl(p.avatarUrl);
         if (p.rideTitle !== undefined) row.ride_title = String(p.rideTitle || '');
         if (p.rideDate !== undefined) row.ride_date = String(p.rideDate || '');
         return row;
@@ -41,7 +60,7 @@ const joinersAccess = cloudReady ? createTableAccess(cloud, {
             rideId: String(row.ride_id),
             userId: row.owner_id ? String(row.owner_id) : '',
             name: row.user_name || '摩友',
-            avatarUrl: row.avatar_url || '',
+            avatarUrl: avatarUtil.normalizeImageUrl(row.avatar_url),
             rideTitle: row.ride_title || '',
             rideDate: row.ride_date || '',
             joinedAt: row.created_at || '',
@@ -78,6 +97,49 @@ const joinerCache = {};
 const departedCache = {};
 let departedLoaded = false;
 
+// 活动元信息缓存（rideId -> { status, ownerId }），由 ride-store 拉列表时回填。
+// 两个用途：
+// 1. 履约统计要能区分「已取消」——取消的活动既不算待参加、也不产生违约，
+//    而名单/结算表本身都不带状态；
+// 2. 活动记录里要标出「发起人」还是「参加者」——名单只记报名者，不知道谁是发起人。
+const rideMetaCache = {};
+
+function setRideMeta(rides) {
+    (Array.isArray(rides) ? rides : []).forEach(ride => {
+        if (!ride || !ride.id) return;
+        rideMetaCache[String(ride.id)] = {
+            status: ride.status || '',
+            ownerId: ride.ownerId ? String(ride.ownerId) : '',
+        };
+    });
+}
+
+// 拉活动元信息（id / 发起人 / 状态）填进缓存。
+// 资料页、履约明细页不经过活动列表，必须单独拉一次，
+// 否则记录里所有人都显示「参加者」、已取消的活动也被算成待参加。
+async function loadRideMeta() {
+    if (!ridesMetaAccess) return;
+    const result = await ridesMetaAccess.list();
+    if (result.error || !Array.isArray(result.data)) return;
+    setRideMeta(result.data);
+}
+
+function rideMetaOf(rideId) {
+    return rideMetaCache[String(rideId)] || null;
+}
+
+function rideStatusOf(rideId) {
+    const meta = rideMetaOf(rideId);
+    return meta ? meta.status : '';
+}
+
+// 某人在某场活动里的身份：owner_id 与本人一致即发起人，否则参加者。
+function roleOf(rideId, userId) {
+    const meta = rideMetaOf(rideId);
+    const me = String(userId || '');
+    return meta && meta.ownerId && me && meta.ownerId === me ? '发起人' : '参加者';
+}
+
 // 从云端加载全部报名名单到缓存（数据量小，拉全表后本地分组）。
 async function load() {
     if (!joinersAccess) return;
@@ -91,6 +153,37 @@ async function load() {
     });
 }
 
+// 列表页轻量版：只拉关系字段，不拉头像快照。发现页/我的页只需知道「谁报了哪场」，
+// 头像统一由 user_profiles 提供，一次拉全部用户可复用，比每条报名记录各存一份 base64 省得多。
+async function loadLight() {
+    if (!joinersAccess) return;
+    const result = await joinersAccess.listSelect(JOINERS_LIGHT_COLS);
+    if (result.error || !Array.isArray(result.data)) return;
+    Object.keys(joinerCache).forEach(k => delete joinerCache[k]);
+    result.data.forEach(r => {
+        const key = String(r.rideId);
+        if (!joinerCache[key]) joinerCache[key] = [];
+        if (!joinerCache[key].some(u => String(u.id) === String(r.id))) joinerCache[key].push(r);
+    });
+}
+
+// 只刷「本场活动」的报名名单：详情页打开时不必把全部活动的报名记录都拉一遍。
+// 只替换该活动的缓存键，其它活动已缓存的名单保持不动（不像 load() 那样整体清空）。
+async function loadForRide(rideId) {
+    const key = String(rideId || '');
+    if (!key || !joinersAccess) return;
+    const result = await joinersAccess.listWhere('ride_id', key);
+    if (result.error || !Array.isArray(result.data)) return;
+    joinerCache[key] = result.data;
+}
+
+// 名单缓存里是否已经有这场活动的记录。
+// 详情页改单条查询后不再预拉全表名单，用于判断「人数该按名单算还是按 join_count 字段」。
+function hasRoster(rideId) {
+    const key = String(rideId || '');
+    return Object.prototype.hasOwnProperty.call(joinerCache, key) && Array.isArray(joinerCache[key]);
+}
+
 // 从云端加载全部出发结算到缓存。
 async function loadDeparted() {
     if (!departedAccess) return;
@@ -101,15 +194,18 @@ async function loadDeparted() {
     departedLoaded = true;
 }
 
+// 报名：先把当前用户写进本地名单即时反馈，再异步落库 ride_joiners。
+// 返回 Promise：落库成功 resolve(true)；失败/异常时回滚刚加进缓存的那行并 resolve(false)，
+// 调用方据此决定是否报成功，避免"本地显示已报名、云端没写"在弱网下被误判成功。
 function addJoiner(rideId, ride, user) {
-    if (!rideId || !user || !user.id) return;
+    if (!rideId || !user || !user.id) return Promise.resolve(true);
     const key = String(rideId);
     const list = Array.isArray(joinerCache[key]) ? joinerCache[key] : [];
     const uid = String(user.id);
     // 去重口径必须与 listJoiners 一致：云端 fromRow 的记录 id 是数据库自增 id，
     // 真正的用户标识在 userId（owner_id）。只比 item.id 会漏判 → 重复报名产生重复记录、
     // 人数虚高（影响满员判断与签到汇总）。本地新加的行 id 可能为空，故两种字段都比对。
-    if (list.some(item => String(item.userId || item.id) === uid)) return;
+    if (list.some(item => String(item.userId || item.id) === uid)) return Promise.resolve(true);
     const row = {
         rideId: key,
         userId: uid,
@@ -120,15 +216,24 @@ function addJoiner(rideId, ride, user) {
         joinedAt: new Date().toISOString(),
     };
     joinerCache[key] = list.concat([row]);
-    if (joinersAccess) {
-        joinersAccess.create({
-            rideId: key,
-            userName: row.name,
-            avatarUrl: row.avatarUrl,
-            rideTitle: row.rideTitle,
-            rideDate: row.rideDate,
-        });
-    }
+    // demo 模式无云端访问对象：只更新本地缓存即可，视为成功。
+    if (!joinersAccess) return Promise.resolve(true);
+    return joinersAccess.create({
+        rideId: key,
+        userName: row.name,
+        avatarUrl: row.avatarUrl,
+        rideTitle: row.rideTitle,
+        rideDate: row.rideDate,
+    }).then(result => {
+        if (result && result.error) {
+            joinerCache[key] = list; // 落库失败：回滚本地显示，避免"假报名"残留
+            return false;
+        }
+        return true;
+    }).catch(() => {
+        joinerCache[key] = list; // 网络异常：同样回滚
+        return false;
+    });
 }
 
 function listJoiners(rideId, currentUserId, maxRiders) {
@@ -182,41 +287,6 @@ function outcomeOf(rideId, userId) {
     return rec && rec.status ? rec.status : null;
 }
 
-// 和我"共同参加过"的摩友：至少有一场已结算活动里双方都被判为 attended（真正到场）。
-// 依赖 departedCache，调用前需 await loadDeparted()。返回 [{ id, name }]，用于评价权限与待评价列表。
-function coAttendedRiders(myId) {
-    const me = String(myId || '');
-    const found = {};
-    if (me) {
-        Object.keys(departedCache).forEach(rideId => {
-            const entry = departedCache[rideId];
-            const outcomes = (entry && entry.outcomes) || {};
-            const mine = outcomes[me];
-            if (!mine || mine.status !== 'attended') return; // 我没真正到场，这场不算
-            Object.keys(outcomes).forEach(uid => {
-                if (uid === me) return;
-                const other = outcomes[uid];
-                if (!other || other.status !== 'attended') return; // 对方未到场，不算共同参加
-                if (!found[uid]) found[uid] = { id: uid, name: other.name || '摩友' };
-            });
-        });
-    }
-    return Object.keys(found).map(k => found[k]);
-}
-
-// 判断两名摩友是否共同参加过活动（双方均 attended）。
-function hasCoAttended(myId, otherId) {
-    const me = String(myId || '');
-    const other = String(otherId || '');
-    if (!me || !other || me === other) return false;
-    return Object.keys(departedCache).some(rideId => {
-        const outcomes = (departedCache[rideId] && departedCache[rideId].outcomes) || {};
-        const a = outcomes[me];
-        const b = outcomes[other];
-        return !!(a && a.status === 'attended' && b && b.status === 'attended');
-    });
-}
-
 function recordsOf(userId) {
     const key = String(userId || '');
     const history = isDemo ? SAMPLE_HISTORY.map(h => Object.assign({}, h)) : [];
@@ -233,11 +303,14 @@ function recordsOf(userId) {
                 // 只有真正完成出发结算的记录才计入履约率。
                 // 未结算（含日期已过但尚未出发/结算未同步）一律不计 attended，
                 // 避免"未更新状态"下把未结算活动误算成已参加、虚增履约率。
-                const status = settled || 'upcoming';
+                // 已取消的活动单列 cancelled：既不算「待参加」（用户不用再等），
+                // 也不进违约分母（取消时已承诺不计违约）。
+                const rideStatus = rideStatusOf(rideId);
+                const status = rideStatus === 'cancelled' ? 'cancelled' : (settled || 'upcoming');
                 history.push({
                     id: 'join_' + rideId,
                     title: u.rideTitle || (departed[rideId] && departed[rideId].rideTitle) || '溜车活动',
-                    date, role: '参加者', status, rideId: String(rideId), settled: !!settled,
+                    date, role: roleOf(rideId, key), status, rideId: String(rideId), settled: !!settled,
                 });
                 seen[rideId] = true;
             });
@@ -251,7 +324,7 @@ function recordsOf(userId) {
                 id: 'join_' + rideId,
                 title: entry.rideTitle || '溜车活动',
                 date: entry.rideDate || '',
-                role: '参加者', status: rec.status, rideId: String(rideId), settled: true,
+                role: roleOf(rideId, key), status: rec.status, rideId: String(rideId), settled: true,
             });
         });
     }
@@ -270,13 +343,18 @@ function recordsOf(userId) {
 
 module.exports = {
     load,
+    loadLight,
+    loadForRide,
+    hasRoster,
     loadDeparted,
+    setRideMeta,
+    loadRideMeta,
+    rideStatusOf,
+    roleOf,
     addJoiner,
     listJoiners,
     countFor,
     settleDeparture,
     outcomeOf,
     recordsOf,
-    coAttendedRiders,
-    hasCoAttended,
 };

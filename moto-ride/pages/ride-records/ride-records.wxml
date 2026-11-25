@@ -1,0 +1,39 @@
+<view class="page">
+    <view class="state-card" wx:if="{{loading}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在加载</text>
+    </view>
+
+    <block wx:else>
+        <view class="summary">共 {{list.length}} 场{{title}}的活动</view>
+
+        <view class="rec-list" wx:if="{{list.length > 0}}">
+            <view
+                class="rec-item"
+                wx:for="{{list}}"
+                wx:key="id"
+                data-rideid="{{item.rideId}}"
+                bindtap="openDetail"
+                hover-class="rec-item-hover"
+            >
+                <view class="rec-main">
+                    <view class="rec-title-row">
+                        <text class="rec-title">{{item.title}}</text>
+                        <text class="rec-badge {{item.statusCls}}">{{item.statusLabel}}</text>
+                    </view>
+                    <view class="rec-meta">
+                        <text>{{item.date || '日期待定'}}</text>
+                        <text class="rec-sep">·</text>
+                        <text class="{{item.role === '发起人' ? 'rec-role-owner' : ''}}">{{item.role || '参加者'}}</text>
+                    </view>
+                </view>
+                <text class="rec-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="empty" wx:else>
+            <text class="empty-icon">🏍️</text>
+            <text class="empty-title">{{loadFailed ? '加载失败，请稍后重试' : emptyText}}</text>
+        </view>
+    </block>
+</view>

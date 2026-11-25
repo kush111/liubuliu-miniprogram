@@ -120,7 +120,8 @@ const USERS = {
 function form(title, date, max, extra) {
     return Object.assign({
         title, rideDate: date, meetTime: '09:00', meetPoint: '集合点',
-        route: '测试路线', city: '成都', bikeType: '不限', maxRiders: max, note: '',
+        destinationPoint: '目的地', destinationAddress: '', destinationLat: null, destinationLng: null,
+        city: '成都', bikeType: '不限', maxRiders: max, note: '',
     }, extra || {});
 }
 

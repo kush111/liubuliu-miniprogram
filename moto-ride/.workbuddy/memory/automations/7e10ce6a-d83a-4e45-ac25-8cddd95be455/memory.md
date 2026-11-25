@@ -122,3 +122,40 @@
 - 代码修复（防复发）：route-planner.js 的 planRoute 改为「任一段失败即返回空数组」，joinSegments 去掉关键点直线兜底，
   保证失败绝不把直线写进 route_path；check-route-planner.js 断言同步更新，30 项全 PASS。
 - 提醒：真机即时算路仍不可用（域名硬约束），曲线主要靠本 automation 每小时算 + 详情页 2s 轮询，属既定折中。
+
+## 2026-11-24 09:02 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与 11-23 多次 id=13 相同，纯幂等重算。routes_input.json 原含 id=13+17，本次覆盖收敛为仅 id=13。
+- 脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，本地 JSON len=2253 md5=dbdfe61323c81ca08a8461a93415743d，routes_output.b64 约 3104 字符。
+- 写回：`cat` 读取 b64 单行完整，直接以 sqlBase64 整串传参一次成功（返回 []），未出现 illegal base64 data。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212，与本地 md5 完全一致、JSON 合法、route_points 未改动。未产出需交付的成品文件。
+
+## 2026-11-24 10:09 (GMT+8)
+- 查询 rides：1 场待算路活动（id=13，3 途经点：正商·航海广场A座 → 郑州住房公积金管理中心铁路分中心 → 機車精酿，郑州），与 09:02 那次相同，纯幂等重算。routes_input.json 原内容与查询结果一致，覆盖写入仍为幂等操作。
+- 脚本执行成功，OSRM 正常、无兜底告警；生成 65 点，本地 JSON len=2253 md5=dbdfe61323c81ca08a8461a93415743d，routes_output.b64 共 3104 字符。
+- 写回：`cat` 读取 b64 单行完整，写库前用 node 校验解码（sql_len=2327、json_len=2253、points=65、md5 一致），直接以 sqlBase64 整串传参一次成功（返回 []），未出现 illegal base64 data。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212，与本地 md5 完全一致、JSON 合法、route_points 未改动。未产出需交付的成品文件。
+
+## 2026-11-24 11:13 (GMT+8)
+- 查询 rides：2 场待算路活动——id=13（3 途经点，幂等重算）；id=23 新活动（4 途经点：正商·航海广场A座 → 河南中晟互联网创客大厦 → 汇泉景悦城6号院 → 藤原豆腐店(晋城店)，郑州→晋城长距离）。routes_input.json 原仅 id=13，本次覆盖为 id=13+23。
+- 脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点、id=23 生成 180 点（达上限）。完整 routes_output.b64 共 11484 字符（CASE 批量 SQL）；本地 md5：id13=dbdfe61323c81ca08a8461a93415743d(len2253)、id23=7ea9495cce2245e0151af1682336b178(len6266)。
+- 写回：因 b64 超长沿用按 id 拆分法——node 把 CASE SQL 拆成两条独立 `UPDATE ... WHERE id=N`，各自生成短 b64（id13=3068、id23=8416 字符），写入临时 _b64_13.txt/_b64_23.txt，cat 读取后分别以 sqlBase64 整串传参，两条均一次成功（返回 []）。临时文件用后已删除。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212；id=23 len=6266 pts=180 md5=7ea949… rp_len=283。两场 md5 与本地完全一致、JSON 合法、route_points 未改动。未产出需交付的成品文件。
+
+## 2026-11-24 12:16 (GMT+8)
+- 查询 rides：2 场待算路活动——id=13（3 途经点，幂等重算）；id=23（4 途经点：正商·航海广场A座 → 河南中晟互联网创客大厦 → 汇泉景悦城6号院 → 藤原豆腐店(晋城店)，郑州→晋城长距离），与 11:13 那次相同。routes_input.json 内容与查询结果一致，覆盖写入为幂等操作。
+- 脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点、id=23 生成 180 点（达上限）。完整 routes_output.b64 共 11484 字符（CASE 批量 SQL）；本地 md5：id13=dbdfe61323c81ca08a8461a93415743d(len2253)、id23=7ea9495cce2245e0151af1682336b178(len6266)。
+- 写回：沿用按 id 拆分法——node 把 CASE SQL 拆成两条独立 `UPDATE ... WHERE id=N`，各自生成短 b64（id13=3068、id23=8416 字符），写入临时 _b64_13.txt/_b64_23.txt，写库前先 node 校验解码（decode_ok=true、md5 一致），cat 读取后分别以 sqlBase64 整串传参，两条均一次成功（返回 []）。临时文件用后已删除。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212；id=23 len=6266 pts=180 md5=7ea949… rp_len=283。两场 md5 与本地完全一致、JSON 合法、route_points 未改动。未产出需交付的成品文件。
+
+## 2026-11-24 13:18 (GMT+8)
+- 查询 rides：2 场待算路活动——id=13（3 途经点，幂等重算）；id=23（4 途经点：正商·航海广场A座 → 河南中晟互联网创客大厦 → 汇泉景悦城6号院 → 藤原豆腐店(晋城店)，郑州→晋城长距离），与 11:13/12:16 两次相同。routes_input.json 原内容与查询结果一致，覆盖写入为幂等操作。
+- 脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点、id=23 生成 180 点（达上限）。完整 routes_output.b64 共 11484 字符（CASE 批量 SQL）；本地 md5：id13=dbdfe61323c81ca08a8461a93415743d(len2253)、id23=7ea9495cce2245e0151af1682336b178(len6266)。
+- 写回：沿用按 id 拆分法——临时脚本 _split_tmp.js 把 CASE SQL 拆成两条独立 `UPDATE ... WHERE id=N`，各生成短 b64（id13=3068、id23=8416 字符），写库前先 node 校验解码（decode_ok=true、md5 一致），cat 读取后分别以 sqlBase64 整串传参，两条均一次成功（返回 []）。
+- 【小坑】临时脚本回读校验首版误用 `Buffer.from(x,'utf8')` 导致 decode_ok=false，改为 `'base64'` 后正常；b64 文件本身无误。历史偶发的 base64 转义坑本次未复现。
+- 验证（加强版）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212；id=23 len=6266 pts=180 md5=7ea949… rp_len=283。两场 md5 与本地完全一致、JSON 合法、route_points 未改动。临时文件 _split_tmp.js/_b64_13.txt/_b64_23.txt 用后已删除。未产出需交付的成品文件。
+
+## 2026-11-24 14:30 (GMT+8)
+- 查询 rides：2 场待算路活动——id=13（3 途经点，幂等重算）、id=23（4 途经点：郑州→晋城长距离），与 11:13/12:16/13:18 三次相同。routes_input.json 原内容与查询结果一致，覆盖写入为幂等操作。
+- 脚本执行成功，OSRM 正常、无兜底告警；id=13 生成 65 点、id=23 生成 180 点（达上限）。本地 md5：id13=dbdfe61323c81ca08a8461a93415743d(len2253)、id23=7ea9495cce2245e0151af1682336b178(len6266)。
+- 写回：沿用按 id 拆分法——临时 _split_tmp.js 从 CASE SQL 提取两条独立 UPDATE，各生成短 b64（id13=3060、id23=8412 字符），node 校验 decode_ok=true、md5 一致，cat 读取后分别以 sqlBase64 整串传参，两条均一次成功（返回 []）。
+- 验证（加强版 + 指定标准 SQL）：id=13 len=2253 pts=65 md5=dbdfe6… rp_len=212；id=23 len=6266 pts=180 md5=7ea949… rp_len=283。两场 md5 与本地完全一致、JSON 合法、route_points 未改动；标准 SQL 返回 [{id:13,len:2253},{id:23,len:6266}]。临时文件用后已删除，未产出需交付的成品文件。

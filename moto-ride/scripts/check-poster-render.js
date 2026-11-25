@@ -26,7 +26,7 @@ const ride = {
     dateLabel: '11月28日 周六',
     meetTime: '16:00',
     meetPoint: '正弘·奥特莱斯广场',
-    route: '郑开大道往返',
+    destinationPoint: '郑开大道观景台',
     bikeType: '仿赛',
     joinCount: 3,
     maxRiders: 8,
