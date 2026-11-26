@@ -7,6 +7,7 @@
 const { cloud } = require('../../utils/cloud');
 const profileStore = require('../../utils/user-profile-store');
 const avatarUtil = require('../../utils/avatar-util');
+const silentSignin = require('../../utils/silent-signin');
 
 function loginCode() {
     return new Promise((resolve, reject) => {
@@ -106,6 +107,9 @@ Component({
                 getApp().saveProfile(avatarData
                     ? { nickname: nickname, avatarUrl: avatarData }
                     : { nickname: nickname });
+                // 写「本机已注册」标记并缓存 user：供冷启动静默重登录 + 资料兜底 + id 稳定性对比。
+                // 放在 saveProfile 之后、云端资料写入之前：只要微信身份建立就算注册，避免云端写入失败导致下次仍要重填。
+                if (user) silentSignin.markRegistered(user);
                 // 注册时把性别写入云端资料层并锁定；昵称头像一并上云。
                 // 先 load 一次确保读到云端已有的资料（老用户不会被重复写入，已锁定会被拒）。
                 const uid = user ? String(user.id) : '';

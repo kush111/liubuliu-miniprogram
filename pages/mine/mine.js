@@ -45,13 +45,20 @@ Page({
                 riderRecords.loadDeparted(),
             ]);
             const stats = riderRecords.recordsOf(userId).stats;
+            // 头像/昵称优先取云端资料（上面已 profileStore.load）：删小程序后本地资料被清、
+            // 会话里往往没带头像，若用 session.user.avatarUrl 就会显示成文字占位；
+            // 资料页正是这个口径，所以点进去反而正常。这里对齐，会话仅作兜底。
+            const profile = profileStore.get(userId);
+            const usable = profileStore.isUsableAvatar;
+            const avatarUrl = usable(profile.avatarUrl) ? profile.avatarUrl
+                : (usable(user.avatarUrl) ? user.avatarUrl : '');
             this.setData({
                 authState: 'signed-in',
-                userName: user.name || '微信用户',
-                avatarUrl: user.avatarUrl || '',
+                userName: profile.nickname || user.name || '微信用户',
+                avatarUrl: avatarUrl,
                 userId: userId,
                 recordStats: stats,
-                recordsPublic: profileStore.get(userId).recordsPublic !== false,
+                recordsPublic: profile.recordsPublic !== false,
             });
             this.loadJoinedRides(result.session);
         } catch (error) {
@@ -86,8 +93,9 @@ Page({
 
     // 活动记录公开开关：只控制他人能否看到我的活动记录明细
     // （资料页顶部「缺席 / 履约率」总量始终公开，属于信用画像）
-    onRecordsPublicChange(event) {
-        const value = !!(event && event.detail && event.detail.value);
+    // 自绘开关：点按取反（原生 switch 的 event.detail.value 已不再有）
+    onRecordsPublicChange() {
+        const value = !this.data.recordsPublic;
         if (!this.data.userId) return;
         this.setData({ recordsPublic: value });
         profileStore.setRecordsPublic(this.data.userId, value);

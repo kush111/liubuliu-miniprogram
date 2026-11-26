@@ -17,10 +17,11 @@ Page({
     },
 
     onLoad() {
-        this.locate();
+        // 位置授权改为手动触发：进入城市页不再主动调 wx.getLocation。
+        // 用户想定位时点页面顶部「点击自动定位」行或「重新定位」按钮即可。
     },
 
-    // 自动定位当前城市
+    // 手动定位当前城市（用户点定位行/重新定位按钮时触发）
     locate() {
         this.setData({ locating: true, locateError: '' });
         cityStore.locateCity().then(result => {

@@ -172,9 +172,38 @@
     color: #8a948c;
 }
 
-.record-privacy switch {
-    transform: scale(0.75);
-    transform-origin: right center;
+/* 自绘开关：轨道底色可见，暗黑主题下也能看出是开关（原生 switch 关闭态改不了色） */
+.record-switch {
+    position: relative;
+    width: 72rpx;
+    height: 40rpx;
+    margin-left: 14rpx;
+    border-radius: 20rpx;
+    background: #414a45; /* 关闭态轨道底色：比页面深底亮一档，清晰可辨 */
+    border: 2rpx solid #5a655e;
+    box-sizing: border-box;
+    transition: background 0.2s, border-color 0.2s;
+}
+.record-switch.is-on {
+    background: #ff4d3d; /* 开启态：主题橙红，与全站主按钮同色 */
+    border-color: #ff4d3d;
+}
+.record-switch-thumb {
+    position: absolute;
+    top: 2rpx;
+    left: 2rpx;
+    width: 32rpx;
+    height: 32rpx;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s;
+}
+.record-switch.is-on .record-switch-thumb {
+    transform: translateX(32rpx);
+}
+.record-switch-hover {
+    opacity: 0.8;
 }
 
 /* 轻量空提示：单组列表为空但页面整体非空时使用 */

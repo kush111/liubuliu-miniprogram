@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>溜车不 · 业务运营数据看板</title>
+<style>
+  :root{
+    --bg:#f5f6f2; --card:#ffffff; --ink:#1c211d; --sub:#6b756d;
+    --accent:#ff4d3d; --accent-soft:#fff0ed; --green:#d8f04a; --green-ink:#4a5a00;
+    --blue:#3d7fe0; --line:#e8ebe5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 20px;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:24px}
+  h1{font-size:26px;letter-spacing:.5px}
+  h1 .mark{display:inline-block;width:6px;height:26px;background:linear-gradient(180deg,#ff4d3d,#e8432f);border-radius:3px;vertical-align:-4px;margin-right:12px}
+  .meta{color:var(--sub);font-size:13px;margin-top:6px}
+  .note{background:var(--accent-soft);border:1px solid #ffd9d2;color:#a73426;padding:10px 14px;border-radius:10px;font-size:13px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+  .kpi .num{font-size:32px;font-weight:800;line-height:1.1}
+  .kpi .lbl{color:var(--sub);font-size:13px;margin-top:6px}
+  .kpi.hot .num{color:var(--accent)}
+  .kpi.g .num{color:#7a9c00}
+  .section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:16px 0}
+  .section h2{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section h2::before{content:"";width:6px;height:16px;background:var(--accent);border-radius:3px}
+  .row{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:14px}
+  .row .name{width:90px;color:var(--sub);flex:none}
+  .bar-wrap{flex:1;background:#eef0eb;border-radius:6px;height:20px;overflow:hidden}
+  .bar{height:100%;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:12px;font-weight:700;min-width:28px}
+  .bar.blue{background:var(--blue)} .bar.green{background:#8fb400} .bar.gray{background:#98a29a} .bar.orange{background:#d97a1f}
+  .row .val{width:44px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:12px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;background:var(--green);color:var(--green-ink);font-size:12px;padding:2px 9px;border-radius:20px;font-weight:700}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="mark"></span>溜车不 · 业务运营数据</h1>
+    <div class="meta">数据源：WorkBuddy Cloud（wbapp_0TFHHFqc2KRSf5GzJnvX6C） · 统计截至 2026-11-26 · 数据区间 2026-11-20 ~ 11-25</div>
+    <div class="note">说明：以下为云端业务库真实数据，当前样本均为开发/测试阶段录入（发起人为同一测试账号），非真实用户规模。</div>
+  </header>
+
+  <div class="grid">
+    <div class="kpi"><div class="num">4</div><div class="lbl">注册用户</div></div>
+    <div class="kpi hot"><div class="num">16</div><div class="lbl">活动总数</div></div>
+    <div class="kpi g"><div class="num">26</div><div class="lbl">报名记录</div></div>
+    <div class="kpi"><div class="num">20</div><div class="lbl">签到记录</div></div>
+    <div class="kpi"><div class="num">13</div><div class="lbl">已出发结算</div></div>
+    <div class="kpi"><div class="num">0</div><div class="lbl">反馈建议</div></div>
+  </div>
+
+  <div class="section">
+    <h2>活动状态分布（共 16 场）</h2>
+    <div class="row"><span class="name">已结束</span><div class="bar-wrap"><div class="bar green" style="width:81%">13</div></div><span class="val">81%</span></div>
+    <div class="row"><span class="name">已取消</span><div class="bar-wrap"><div class="bar gray" style="width:13%">2</div></div><span class="val">13%</span></div>
+    <div class="row"><span class="name">进行中</span><div class="bar-wrap"><div class="bar" style="width:6%">1</div></div><span class="val">6%</span></div>
+  </div>
+
+  <div class="section">
+    <h2>签到状态分布（共 20 条）</h2>
+    <div class="row"><span class="name">已到达</span><div class="bar-wrap"><div class="bar green" style="width:60%">12</div></div><span class="val">60%</span></div>
+    <div class="row"><span class="name">未签到</span><div class="bar-wrap"><div class="bar gray" style="width:10%">2</div></div><span class="val">10%</span></div>
+    <div class="row"><span class="name">在途</span><div class="bar-wrap"><div class="bar blue" style="width:10%">2</div></div><span class="val">10%</span></div>
+    <div class="row"><span class="name">晚到</span><div class="bar-wrap"><div class="bar orange" style="width:5%">1</div></div><span class="val">5%</span></div>
+    <div class="row"><span class="name">违约/未到</span><div class="bar-wrap"><div class="bar" style="width:15%">3</div></div><span class="val">15%</span></div>
+  </div>
+
+  <div class="section">
+    <h2>发布趋势（按天）</h2>
+    <table>
+      <tr><th>日期</th><th>新发布活动</th><th>分布</th></tr>
+      <tr><td>11-20</td><td class="num">4</td><td><div class="bar-wrap"><div class="bar" style="width:100%">4</div></div></td></tr>
+      <tr><td>11-21</td><td class="num">3</td><td><div class="bar-wrap"><div class="bar" style="width:75%">3</div></div></td></tr>
+      <tr><td>11-22</td><td class="num">0</td><td><div class="bar-wrap"><div class="bar gray" style="width:1%"></div></div></td></tr>
+      <tr><td>11-23</td><td class="num">4</td><td><div class="bar-wrap"><div class="bar" style="width:100%">4</div></div></td></tr>
+      <tr><td>11-24</td><td class="num">2</td><td><div class="bar-wrap"><div class="bar" style="width:50%">2</div></div></td></tr>
+      <tr><td>11-25</td><td class="num">3</td><td><div class="bar-wrap"><div class="bar" style="width:75%">3</div></div></td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>用户画像 & 城市</h2>
+    <table>
+      <tr><th>维度</th><th>明细</th></tr>
+      <tr><td>城市分布</td><td>郑州 16 场（100%）</td></tr>
+      <tr><td>性别</td><td>男 3 / 女 1</td></tr>
+      <tr><td>头像设置率</td><td>4/4（100%）</td></tr>
+      <tr><td>车型填写</td><td>1/4（25%）</td></tr>
+      <tr><td>发起人</td><td>世豪SiuytApxker（16 场，测试账号）</td></tr>
+      <tr><td>单场报名峰值</td><td>3 人（多场并列）</td></tr>
+    </table>
+    <p style="margin-top:14px;color:var(--sub);font-size:13px">履约表现：已签到 20 条中已到达 12 条（<span class="tag">60%</span>），违约/未到 3 条（15%）。</p>
+  </div>
+
+  <footer>由云端业务库实时查询生成 · 需要最新数据时重新查询即可</footer>
+</div>
+</body>
+</html>

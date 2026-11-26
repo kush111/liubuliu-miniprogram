@@ -181,6 +181,26 @@ async function load(userId) {
     return profile;
 }
 
+// 判断某 uid 在云端是否已有注册资料（用于冷启动静默登录区分老用户/新用户）。
+// 判据：user_profiles 表存在 owner_id=uid 的行。老用户即便删了小程序、本地标记清空，
+// 云端这行仍在（openid 生成的 uid 稳定），据此仍能识别为已注册、自动恢复登录。
+// 返回 true/false；顺带把云端资料种进缓存，供恢复后的首屏直接渲染。
+async function hasCloudProfile(userId) {
+    const key = String(userId || '');
+    if (!key || !access) return false;
+    const result = await access.listWhere('owner_id', key, { columns: LIGHT_COLUMNS });
+    const rows = (result && !result.error && Array.isArray(result.data)) ? result.data : [];
+    if (rows.length === 0) return false;
+    const prev = cache[key];
+    const profile = Object.assign({}, rows[0]);
+    if (prev && Array.isArray(prev.photos)) profile.photos = prev.photos;
+    if (!isUsableAvatar(profile.avatarUrl) && prev && isUsableAvatar(prev.avatarUrl)) {
+        profile.avatarUrl = prev.avatarUrl;
+    }
+    cache[key] = profile;
+    return true;
+}
+
 // 一次拉全部用户的轻量资料并写进缓存。
 // 卡片头像/昵称按 userId 同步读取，所以不需要「先拿到成员 id 再查资料」——
 // 可以和活动列表并行发起，把两轮往返压成一轮。
@@ -360,6 +380,7 @@ function clearCache() {
 
 module.exports = {
     load,
+    hasCloudProfile,
     loadAll,
     loadMany,
     loadPhotos,

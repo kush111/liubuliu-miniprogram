@@ -1,4 +1,5 @@
 const { cloud, isDemo } = require('./utils/cloud');
+const silentSignin = require('./utils/silent-signin');
 
 // 微信昵称/头像：登录页不再提供手动选择或填写入口，保持一键登录体验。
 // 登录身份走 wx.login + auth.signInWithWechat；若会话返回微信头像昵称则自动沿用，
@@ -25,26 +26,39 @@ App({
         rideCache: {},
     },
 
+    // 给会话合并本地昵称头像：静默重登录与正常恢复走同一套展示逻辑。
+    _mergeProfile(result) {
+        if (result && result.session && result.session.user) {
+            const profile = readProfile();
+            const user = result.session.user;
+            if (profile.nickname) user.name = profile.nickname;
+            if (profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
+            user.provider = 'wechat';
+        }
+        return result;
+    },
+
     // 会话缓存：登录或退出后重置，避免各页面重复请求会话。
     ensureSession() {
         if (!this.sessionPromise) {
             this.sessionPromise = cloud.auth.getSession().then(result => {
-                // 把用户填写的微信昵称头像合并进会话，供发布/我的等页面统一展示。
-                const profile = readProfile();
                 if (result && result.session && result.session.user) {
-                    const user = result.session.user;
-                    if (profile.nickname) user.name = profile.nickname;
-                    if (profile.avatarUrl) user.avatarUrl = profile.avatarUrl;
-                    user.provider = 'wechat';
-                    return result;
+                    return this._mergeProfile(result);
                 }
-                // 冷启动（尤其从分享链接直达详情页、不经过首页 restore）时，
-                // SDK 可能尚未恢复会话而返回空。空结果绝不缓存：否则后续轮询一直拿到
-                // 这个空值，uid 恒为空 → 已报名用户被误判为未报名、满员时无法操作。
-                this.sessionPromise = null;
-                return result && result.error ? result : { session: null, error: null };
+                // 会话为空：冷启动无条件尝试静默重登录（wx.login 无感换票）。
+                // 判据在 silentSignIn 内部改成「云端是否已有该微信用户的资料行」：
+                // 微信里删除小程序会清空本地标记，但 openid 与云端资料都还在，老用户仍能自动恢复；
+                // 只有真新用户才返回 needsRegistration、落到注册表单。
+                // sessionPromise 天然防并发：restore 与轮询共享同一 Promise，只换一次票。
+                return silentSignin.silentSignIn().then(fresh => {
+                    if (fresh && fresh.session && fresh.session.user) {
+                        return this._mergeProfile(fresh);
+                    }
+                    // 真新用户 / 静默失败都落到登录页：空结果不缓存，给下次调用重试机会。
+                    this.sessionPromise = null;
+                    return fresh && fresh.error ? fresh : { session: null, error: null };
+                });
             }).catch(err => {
-                // 请求失败同样不缓存，给下次调用（含轮询）重试机会。
                 this.sessionPromise = null;
                 return { session: null, error: err };
             });

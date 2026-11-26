@@ -9,8 +9,10 @@ const { demoCloud, isDemo: demoIsDemo } = require('./demo-cloud');
 
 const CONFIG = {
     endpoint: 'https://mp-api.app.workbuddy.host',
-    publishableKey: 'wbpk_0TFHHFqc2KRSf5GzJnvX6C_Sasus89I2WBR2KdVF5viv8VgCUm7R9Vh',
-    workBuddyOAuthClientId: 'cb_jq6QyEPkOkJXPcpz0JxS_wbapp_0TFHHFqc2KRSf5GzJnvX6C',
+    // 真实凭据不入库：本地开发从 .workbuddy/secrets/cloud.js.real 恢复；
+    // clone 后需在此填入自己的 publishableKey / workBuddyOAuthClientId。
+    publishableKey: 'wbpk_REPLACE_WITH_YOUR_KEY',
+    workBuddyOAuthClientId: 'cb_REPLACE_WITH_YOUR_CLIENT_ID',
 };
 
 const NOT_READY = {

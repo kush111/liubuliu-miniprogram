@@ -170,7 +170,10 @@ Page({
 
     onLoad() {
         this.restore();
-        this.autoLocate();
+        // 位置授权改为手动触发：冷启动不再主动调 wx.getLocation。
+        // 否则删小程序后本地城市缓存被清、每次重进都会弹一次位置授权框。
+        // 默认显示上次选择的城市（getCurrentCity），没有则用「全国」；
+        // 用户想定位时在首页城市弹层点「点击定位当前城市」或在城市页手动触发。
     },
 
     onShow() {
@@ -206,18 +209,6 @@ Page({
         weatherStore.load(city).then(weather => {
             if (this._weatherCity !== city) return; // 城市已切换，丢弃过期结果
             this.setData({ weather: weather || null });
-        });
-    },
-
-    // 首次进入：若用户还没选过城市，自动定位并设为当前城市
-    autoLocate() {
-        if (cityStore.getCurrentCity()) return; // 尊重用户此前的选择（含"全国"）
-        cityStore.locateCity().then(result => {
-            if (result.error || !result.city) return;
-            cityStore.setCurrentCity(result.city);
-            this.locatedCity = result.city; // 记住定位城市：注册完成后默认展示它当天的活动
-            this.setData({ currentCity: result.city });
-            if (this.data.authState === 'signed-in') this.loadRides();
         });
     },
 
@@ -497,9 +488,9 @@ Page({
     },
 
     // 打开底部城市选择弹层（简约网格，模仿主流出行小程序）
+    // 不再自动定位：只有用户主动点弹层里的「点击定位当前城市」才请求授权。
     changeCity() {
         this.setData({ cityPickerOpen: true });
-        if (!this.data.locatedCity && !this.data.locating) this.locateCity();
     },
 
     closeCityPicker() {

@@ -28,3 +28,7 @@ design-preview-*.html
 
 # 微信开发者工具个人配置
 project.private.config.json
+
+# 云端凭据备份 + 清空前数据备份（含个人资料，不入库）
+.workbuddy/secrets/
+docs/data-backup/

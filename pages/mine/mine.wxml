@@ -82,7 +82,14 @@
                 <text>历史活动</text>
                 <view class="record-privacy">
                     <text class="record-privacy-label">{{recordsPublic ? '公开记录' : '隐藏记录'}}</text>
-                    <switch checked="{{recordsPublic}}" bindchange="onRecordsPublicChange" color="#ff5a1f" />
+                    <!-- 自绘开关：原生 switch 关闭态轨道色系统写死、暗黑下看不出是开关 -->
+                    <view
+                        class="record-switch {{recordsPublic ? 'is-on' : 'is-off'}}"
+                        bindtap="onRecordsPublicChange"
+                        hover-class="record-switch-hover"
+                    >
+                        <view class="record-switch-thumb"></view>
+                    </view>
                 </view>
             </view>
             <view class="list-empty-hint" wx:if="{{historyRides.length === 0}}">暂无历史活动</view>
